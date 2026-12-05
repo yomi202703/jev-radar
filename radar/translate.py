@@ -26,7 +26,7 @@ from . import store
 
 DEFAULT_MODEL = "@cf/meta/m2m100-1.2b"
 API_BASE = "https://api.cloudflare.com/client/v4"
-BATCH = 20
+BATCH = 10
 
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
 KANA = re.compile(r"[぀-ヿㇰ-ㇿｦ-ﾟ]")
@@ -52,6 +52,20 @@ def _looks_translated(src: str, ja: str) -> bool:
     return han <= 0.6 * max(1, len(re.sub(r"\s", "", ja)))
 
 
+def _text(res: dict) -> str:
+    """The reply of a chat model, in either shape Workers AI answers with:
+    its own (`response`) or the OpenAI-compatible one newer models use."""
+    out = res.get("response")
+    if out is None and res.get("choices"):
+        out = (res["choices"][0].get("message") or {}).get("content")
+    if out is not None and not isinstance(out, str):
+        out = json.dumps(out, ensure_ascii=False)
+    if out is None:
+        # Names only, never content: enough to see which shape came back.
+        print(f"  translate: unrecognised reply, keys={sorted(res)}")
+    return out or ""
+
+
 def _clean(text: str) -> str:
     text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
     return text.strip().strip("「」\"'").strip()
@@ -75,7 +89,7 @@ class Client:
             })
             self.calls += 1
             try:
-                with urllib.request.urlopen(req, timeout=60) as r:
+                with urllib.request.urlopen(req, timeout=120) as r:
                     return json.loads(r.read().decode("utf-8"))["result"]
             except urllib.error.HTTPError as exc:
                 # The body names the problem (an unknown model, a used-up free
@@ -94,7 +108,7 @@ class Client:
         res = self._post({"messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": title}], "max_tokens": 256})
-        return _clean(res.get("response", ""))
+        return _clean(_text(res))
 
     def many(self, titles: list[str]) -> list[str]:
         if "m2m100" in self.model or len(titles) == 1:
@@ -105,8 +119,7 @@ class Client:
             {"role": "user", "content":
                 f"次の{len(titles)}件をそれぞれ訳し、訳文だけを同じ順の JSON 配列で返してください。\n"
                 + listing}], "max_tokens": 160 * len(titles)})
-        text = _clean(res.get("response", "") if isinstance(res.get("response"), str)
-                      else json.dumps(res.get("response"), ensure_ascii=False))
+        text = _clean(_text(res))
         m = re.search(r"\[.*\]", text, flags=re.S)
         try:
             out = json.loads(m.group(0)) if m else None
@@ -178,6 +191,7 @@ def run(limit: int = 200, dry_run: bool = False, days: int = 30) -> dict:
                 stats["same"] = stats.get("same", 0) + 1
             else:
                 stats["failed"] += 1
+                stats["rejected"] = stats.get("rejected", 0) + 1
         with store.connect() as conn:
             conn.executemany("INSERT OR REPLACE INTO translations VALUES (?, ?, ?, ?)", rows)
         stats["translated"] += len(rows)

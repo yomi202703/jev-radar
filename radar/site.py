@@ -1,4 +1,4 @@
-"""Publish the radar's selected links as a static, company-first reading list.
+"""Publish the radar's selected links as static company pages and a timeline.
 
 The digest decides which stories are worth reading. The site keeps those links
 available after delivery and uses the roster to file them without another
@@ -88,6 +88,7 @@ class Article:
     date: datetime
     source: str
     topic: str
+    score: float
     also: tuple[tuple[str, str], ...]
 
 
@@ -202,6 +203,7 @@ def _article(story: dict, route: str) -> Article:
         "item-" + _token(story["cluster_id"] or story["id"]),
         story["title"], story["url"], datetime.fromisoformat(story["posted_at"]).astimezone(JST),
         SOURCE_LABELS.get(story["source"], "出典"), topics.LABELS_JA.get(subject, ""),
+        story["priority"] or 0,  # digest._stories picks the highest-priority member.
         tuple(also),
     )
 
@@ -276,16 +278,25 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
     rows = []
     for company, articles in groups.items():
         latest = f"最新 {_time(articles[0].date, date_only=True)}" if articles else "掲載なし"
+        timestamp = articles[0].date.timestamp() if articles else ""
+        slug = escape(company.slug)
         rows.append(
-            f'<li><a href="c/{company.slug}.html">{escape(company.name)}</a>'
+            f'<li data-slug="{slug}" data-latest="{timestamp}">'
+            f'<a href="c/{slug}.html">{escape(company.name)}</a>'
             f'<span class="meta">{len(articles)}件 · {latest}</span></li>')
     company_list = "\n".join(rows)
     return _page("企業別一覧", f"""
 <header><h1>ニュースレーダー</h1><p>{len(groups) - 1}社 · {count}件</p>
+<p><strong><a href="timeline.html">全記事タイムライン</a></strong></p>
 <p>{_external_link("https://linux.do/latest", "linux.do の最新スレッド")}（ここには載らないので直接）</p></header>
 <section class="search" id="search" hidden>
 <label for="query">企業名・記事タイトルで検索</label>
 <input id="query" type="search" autocomplete="off">
+<div class="fields">
+<div><label for="sort">並び順</label><select id="sort">
+<option value="count">件数順</option><option value="latest">最新更新順</option><option value="name">名前順</option>
+</select></div>
+</div>
 <p class="meta" id="search-status" role="status"></p>
 </section>
 <ul class="rows companies" id="companies">
@@ -298,6 +309,93 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
 
 def _external_link(url: str, label: str) -> str:
     return f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(label)}</a>'
+
+
+def _options(options: list[tuple[str, str]]) -> str:
+    return "\n".join(f'<option value="{escape(value)}">{escape(label)}</option>'
+                     for value, label in options)
+
+
+def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str, days: int) -> int:
+    companies = sorted(groups, key=lambda c: (c == OTHER, c.name.casefold(), c.slug))
+    by_story: dict[str, tuple[Article, list[int]]] = {}
+    for index, company in enumerate(companies):
+        for article in groups[company]:
+            by_story.setdefault(article.anchor, (article, []))[1].append(index)
+
+    # The serialized order preserves exact scores. The browser can sort by date
+    # independently while the public numeric scores are rounded.
+    entries = sorted(by_story.values(), key=lambda entry: (
+        entry[0].score, entry[0].date, entry[0].anchor), reverse=True)
+    sources = sorted({article.source for article, _ in entries}, key=str.casefold)
+    labels = sorted({article.topic or "未分類" for article, _ in entries})
+    source_indices = {label: index for index, label in enumerate(sources)}
+    topic_indices = {label: index for index, label in enumerate(labels)}
+    data = {
+        "sources": sources,
+        "topics": labels,
+        "companies": [(company.name, company.slug) for company in companies],
+        "items": [
+            (article.title, article.url, article.date.timestamp(), source_indices[article.source],
+             topic_indices[article.topic or "未分類"], indices, round(article.score, 3))
+            for article, indices in entries
+        ],
+    }
+    _write(out / "items.json", json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+    latest = sorted(entries, key=lambda entry: entry[0].date, reverse=True)[:100]
+    rows = []
+    for article, indices in latest:
+        links = " · ".join(f'<a href="c/{escape(companies[i].slug)}.html">'
+                           f'{escape(companies[i].name)}</a>' for i in indices)
+        rows.append(
+            f'<li>{_external_link(article.url, article.title)}'
+            f'<div class="meta">{_time(article.date)} JST · {escape(article.source)} · '
+            f'{escape(article.topic or "未分類")}</div>'
+            f'<div class="meta article-companies">{links}</div></li>')
+
+    # Both The Information feeds share one displayed source and one checkbox.
+    source_keys = {label: key for key, label in reversed(SOURCE_LABELS.items())}
+    checkboxes = "\n".join(
+        f'<label><input type="checkbox" name="source" data-source="{i}" '
+        f'value="{escape(source_keys.get(label, "other"))}">{escape(label)}</label>'
+        for i, label in enumerate(sources))
+    source_field = (f'<fieldset><legend>出典</legend><div class="choices">{checkboxes}</div></fieldset>'
+                    if checkboxes else "")
+    topic_options = _options([(label, label) for label in labels])
+    company_options = _options([(company.slug, company.name) for company in companies])
+    article_list = "\n".join(rows)
+    count = len(entries)
+    all_period = "30日（すべて）" if days == 30 else "すべて"
+    _write(out / "timeline.html", _page("全記事タイムライン", f"""
+<nav><a href="index.html">← 企業別一覧</a></nav>
+<header><h1>全記事タイムライン</h1></header>
+<form class="search" id="filters" hidden>
+<label for="query">記事タイトルで検索</label>
+<input id="query" name="q" type="search" autocomplete="off">
+<div class="fields">
+<div><label for="days">期間</label><select id="days" name="days">
+<option value="30">{all_period}</option><option value="1">24時間</option>
+<option value="3">3日</option><option value="7">7日</option>
+</select></div>
+<div><label for="topic">トピック</label><select id="topic" name="topic">
+<option value="">すべて</option>{topic_options}</select></div>
+<div><label for="company">企業</label><select id="company" name="company">
+<option value="">すべて</option>{company_options}</select></div>
+<div><label for="sort">並び順</label><select id="sort" name="sort">
+<option value="new">新しい順</option><option value="score">注目度順</option>
+</select></div>
+</div>
+{source_field}
+</form>
+<p class="meta" id="timeline-status" role="status">全{count}件 · 最新{len(rows)}件を表示</p>
+<ul class="rows" id="timeline">
+{article_list}
+</ul>
+<button type="button" id="more" aria-controls="timeline" hidden>さらに表示</button>
+<script>{TIMELINE_SCRIPT}</script>
+""", footer))
+    return count
 
 
 def _company_page(company: Company, articles: list[Article], footer: str) -> str:
@@ -315,7 +413,7 @@ def _company_page(company: Company, articles: list[Article], footer: str) -> str
     article_list = "\n".join(rows)
     items = f'<ul class="rows">\n{article_list}\n</ul>' if rows else "<p>掲載記事はありません。</p>"
     return _page(company.name, f"""
-<nav><a href="../index.html">← 企業別一覧</a></nav>
+<nav><a href="../index.html">← 企業別一覧</a> · <a href="../timeline.html">全記事タイムライン</a></nav>
 <header><h1>{escape(company.name)}</h1><p>{len(articles)}件</p></header>
 {items}
 """, footer, "../")
@@ -325,10 +423,13 @@ SEARCH_SCRIPT = """
 (() => {
   const search = document.getElementById("search");
   const query = document.getElementById("query");
+  const sort = document.getElementById("sort");
   const companies = document.getElementById("companies");
   const results = document.getElementById("results");
   const status = document.getElementById("search-status");
   const normalize = text => text.normalize("NFKC").toLowerCase();
+  const byName = new Intl.Collator("ja", { sensitivity: "base" });
+  const companyRows = new Map(Array.from(companies.children, row => [row.dataset.slug, row]));
   const link = (href, title) => {
     const a = document.createElement("a");
     a.href = href;
@@ -340,6 +441,15 @@ SEARCH_SCRIPT = """
     if (!response.ok) throw new Error("一覧を読み込めません");
     return response.json();
   }).then(index => {
+    let ordered = index.companies;
+    const sortCompanies = () => {
+      ordered = [...index.companies];
+      const latest = company => Number(companyRows.get(company.slug).dataset.latest || -Infinity);
+      if (sort.value === "latest") ordered.sort((a, b) => latest(b) - latest(a));
+      if (sort.value === "name") ordered.sort((a, b) => byName.compare(a.name, b.name));
+      companies.append(...ordered.map(company => companyRows.get(company.slug)));
+    };
+
     const filter = () => {
       const term = normalize(query.value.trim());
       companies.hidden = Boolean(term);
@@ -350,7 +460,7 @@ SEARCH_SCRIPT = """
 
       const matches = document.createDocumentFragment();
       let count = 0;
-      for (const company of index.companies) {
+      for (const company of ordered) {
         const items = company.items.filter(item => normalize(item.title).includes(term));
         if (!normalize(company.name).includes(term) && !items.length) continue;
         const href = "c/" + company.slug + ".html";
@@ -371,10 +481,150 @@ SEARCH_SCRIPT = """
       results.append(matches);
       status.textContent = count ? count + "件の掲載先が見つかりました" : "一致する企業や記事がありません";
     };
-    query.addEventListener("input", filter);
+    const save = () => {
+      const url = new URL(location.href);
+      for (const [key, value] of [["q", query.value.trim()], ["sort", sort.value === "count" ? "" : sort.value]]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(null, "", url);
+    };
+    const restore = () => {
+      const params = new URLSearchParams(location.search);
+      query.value = params.get("q") || "";
+      const order = params.get("sort");
+      sort.value = ["latest", "name"].includes(order) ? order : "count";
+      sortCompanies();
+      filter();
+    };
+    query.addEventListener("input", () => { save(); filter(); });
+    sort.addEventListener("change", () => { save(); sortCompanies(); filter(); });
+    window.addEventListener("popstate", restore);
+    restore();
     search.hidden = false;
-    filter();
   }).catch(() => {});
+})();
+"""
+
+
+TIMELINE_SCRIPT = """
+(() => {
+  const form = document.getElementById("filters");
+  const { q: query, days, topic, company, sort } = form.elements;
+  const sources = Array.from(form.querySelectorAll('[name="source"]'));
+  const list = document.getElementById("timeline");
+  const status = document.getElementById("timeline-status");
+  const more = document.getElementById("more");
+  const batchSize = 200;
+  const normalize = text => text.normalize("NFKC").toLowerCase();
+
+  const restore = () => {
+    const params = new URLSearchParams(location.search);
+    query.value = params.get("q") || "";
+    for (const [control, fallback] of [[days, "30"], [topic, ""], [company, ""], [sort, "new"]]) {
+      control.value = params.get(control.name) || fallback;
+      if (control.selectedIndex === -1) control.value = fallback;
+    }
+    const selected = new Set((params.get("src") || "").split(","));
+    for (const source of sources) source.checked = selected.has(source.value);
+  };
+
+  const save = () => {
+    const url = new URL(location.href);
+    const values = {
+      q: query.value.trim(),
+      days: days.value === "30" ? "" : days.value,
+      src: sources.filter(source => source.checked).map(source => source.value).join(","),
+      topic: topic.value,
+      company: company.value,
+      sort: sort.value === "new" ? "" : sort.value,
+    };
+    for (const [key, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history.replaceState(null, "", url);
+  };
+
+  fetch("items.json").then(response => {
+    if (!response.ok) throw new Error("一覧を読み込めません");
+    return response.json();
+  }).then(data => {
+    const scored = data.items.map(([title, url, date, source, topic, companies]) => ({
+      title, url, date, source, topic, companies, searchTitle: normalize(title),
+    }));
+    const newest = [...scored].sort((a, b) => b.date - a.date);
+    let matches = [];
+
+    const row = article => {
+      const listItem = document.createElement("li");
+      const title = document.createElement("a");
+      title.href = article.url;
+      title.textContent = article.title;
+      title.target = "_blank";
+      title.rel = "noopener";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const time = document.createElement("time");
+      const jst = new Date(article.date * 1000 + 9 * 3600000).toISOString().slice(0, 16);
+      time.dateTime = jst + "+09:00";
+      time.textContent = jst.replace("T", " ");
+      meta.append(time, " JST · " + data.sources[article.source] + " · " + data.topics[article.topic]);
+
+      const companyLinks = document.createElement("div");
+      companyLinks.className = "meta article-companies";
+      for (const index of article.companies) {
+        const [name, slug] = data.companies[index];
+        const link = document.createElement("a");
+        link.href = "c/" + slug + ".html";
+        link.textContent = name;
+        if (companyLinks.childNodes.length) companyLinks.append(" · ");
+        companyLinks.append(link);
+      }
+      listItem.append(title, meta, companyLinks);
+      return listItem;
+    };
+
+    const showNext = () => {
+      const start = list.childElementCount;
+      const batch = document.createDocumentFragment();
+      for (const article of matches.slice(start, start + batchSize)) batch.append(row(article));
+      list.append(batch);
+      more.hidden = list.childElementCount >= matches.length;
+    };
+
+    const filter = () => {
+      const term = normalize(query.value.trim());
+      const cutoff = days.value === "30" ? -Infinity : Date.now() / 1000 - Number(days.value) * 86400;
+      const selectedSources = new Set(sources.filter(input => input.checked).map(input => Number(input.dataset.source)));
+      const companyIndex = data.companies.findIndex(([, slug]) => slug === company.value);
+      const ordered = sort.value === "score" ? scored : newest;
+      matches = ordered.filter(article => article.date >= cutoff
+        && (!selectedSources.size || selectedSources.has(article.source))
+        && (!topic.value || data.topics[article.topic] === topic.value)
+        && (companyIndex === -1 || article.companies.includes(companyIndex))
+        && article.searchTitle.includes(term));
+
+      status.textContent = matches.length + "件";
+      list.replaceChildren();
+      showNext();
+    };
+
+    form.addEventListener("submit", event => event.preventDefault());
+    form.addEventListener("input", () => { save(); filter(); });
+    more.addEventListener("click", () => {
+      const first = list.childElementCount;
+      showNext();
+      list.children[first]?.firstElementChild.focus();
+    });
+    window.addEventListener("popstate", () => { restore(); filter(); });
+    restore();
+    filter();
+    form.hidden = false;
+  }).catch(() => {
+    status.textContent += " · 全記事の読み込みに失敗しました";
+  });
 })();
 """
 
@@ -418,8 +668,8 @@ a { color: var(--link); text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: .13em; }
 nav { font-size: .92rem; }
 .search { margin: 0 0 1.25rem; }
-.search label { display: block; font-weight: 600; }
-.search input {
+.search > label, .fields label, legend { font-weight: 600; }
+.search input[type="search"], .search select, button {
   width: 100%;
   margin-top: .35rem;
   padding: .65rem .75rem;
@@ -429,6 +679,25 @@ nav { font-size: .92rem; }
   color: var(--ink);
   font: inherit;
 }
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: .65rem;
+  margin-top: .65rem;
+}
+.fields > div { min-width: 0; }
+.fields select, button { min-height: 2.75rem; }
+.search fieldset {
+  min-width: 0;
+  margin: .65rem 0 0;
+  padding: .2rem .65rem .45rem;
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+}
+.choices { display: flex; flex-wrap: wrap; column-gap: .9rem; }
+.choices label { display: flex; align-items: center; gap: .25rem; min-height: 2.75rem; }
+.choices input { margin: 0; flex: none; }
+#more { width: auto; max-width: 100%; margin-top: 1rem; cursor: pointer; }
 .search p { margin: .35rem 0 0; }
 .search p:empty { display: none; }
 .rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
@@ -472,7 +741,6 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
         rows = digest._rows(days * 24, resend=True, conn=conn, fixed_window=True, now=now)
 
     groups = _groups(rows)
-    count = len({a.anchor for articles in groups.values() for a in articles})
     footer = f"生成 {_time(now.astimezone(JST))}（日本時間） · 直近{days}日間"
     index = {"companies": [{
         "name": company.name,
@@ -483,6 +751,7 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
     } for company, articles in groups.items()]}
     company_dir.mkdir(parents=True, exist_ok=True)
     _write(out / "style.css", STYLE.lstrip())
+    count = _write_timeline(out, groups, footer, days)
     pages = set()
     for company, articles in groups.items():
         path = company_dir / f"{company.slug}.html"

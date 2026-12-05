@@ -139,6 +139,15 @@ CREATE TABLE IF NOT EXISTS sent_digests (
 );
 CREATE INDEX IF NOT EXISTS idx_sent_digests_at ON sent_digests(attempted_at);
 
+-- Japanese renderings of Chinese titles shown on the site (radar/translate.py),
+-- keyed by the exact title so each one is paid for once.
+CREATE TABLE IF NOT EXISTS translations (
+  src        TEXT PRIMARY KEY,
+  ja         TEXT NOT NULL,
+  model      TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 """
 
 

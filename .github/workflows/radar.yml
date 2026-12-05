@@ -20,6 +20,9 @@ on:
       cadence:
         description: fast / slow / all
         default: fast
+      translate_model:
+        description: Workers AI model for titles (empty = the default in radar/translate.py)
+        default: ""
 
 # One run at a time: two runs would each restore the same database and the
 # second save would drop the first one's items.
@@ -112,6 +115,16 @@ jobs:
           fi
 
       - run: python -m radar.cli run --days 3 --cadence ${{ steps.cadence.outputs.value }}
+
+      # Never in the way of the deploy: a failed or skipped translation only
+      # leaves those titles in the original until the next run.
+      - name: translate
+        continue-on-error: true
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          RADAR_TRANSLATE_MODEL: ${{ inputs.translate_model }}
+        run: python -m radar.cli translate
 
       - run: python -m radar.cli site --out out/site
 

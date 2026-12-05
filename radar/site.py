@@ -14,7 +14,7 @@ import tempfile
 import unicodedata
 from collections import defaultdict
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -90,6 +90,7 @@ class Article:
     topic: str
     score: float
     also: tuple[tuple[str, str], ...]
+    ja: str | None = None  # Japanese rendering of a Chinese title (radar/translate.py)
 
 
 def _token(text: str) -> str:
@@ -255,7 +256,11 @@ def _time(date: datetime, date_only: bool = False) -> str:
     return f'<time datetime="{date.isoformat(timespec="minutes")}">{date:%Y-%m-%d %H:%M}</time>'
 
 
-def _page(title: str, content: str, footer: str, prefix: str = "") -> str:
+def _page(title: str, content: str, footer: str, prefix: str = "",
+          toggle: bool = False) -> str:
+    # The translation toggle is offered on pages that can show a translated
+    # title: every list page, and a company page that has one.
+    lang = LANG_TOGGLE if toggle else ""
     return f"""<!doctype html>
 {PAGE_MARKER}<html lang="ja">
 <head>
@@ -263,10 +268,11 @@ def _page(title: str, content: str, footer: str, prefix: str = "") -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | ニュースレーダー</title>
 <link rel="stylesheet" href="{prefix}style.css">
+<script>{LANG_EARLY}</script>
 </head>
 <body>
 <main>
-{content}
+{lang}{content}
 </main>
 <footer>{footer}</footer>
 </body>
@@ -304,11 +310,24 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
 </ul>
 <ul class="rows" id="results" hidden></ul>
 <script>{SEARCH_SCRIPT}</script>
-""", footer)
+""", footer, toggle=True)
 
 
 def _external_link(url: str, label: str) -> str:
     return f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(label)}</a>'
+
+
+def _title_link(article: "Article") -> str:
+    """The article's link; a translated title carries both renderings and the
+    page's toggle decides which one shows. Without JS the translation shows and
+    the original is the link's tooltip."""
+    if not article.ja:
+        return _external_link(article.url, article.title)
+    return (f'<a href="{escape(article.url)}" target="_blank" rel="noopener" '
+            f'title="{escape(article.title)}">'
+            f'<span class="tr-ja" lang="ja">{escape(article.ja)}</span>'
+            f'<span class="tr-zh" lang="zh">{escape(article.title)}</span></a>'
+            '<span class="tr-mark" title="機械翻訳">訳</span>')
 
 
 def _options(options: list[tuple[str, str]]) -> str:
@@ -337,7 +356,8 @@ def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str
         "companies": [(company.name, company.slug) for company in companies],
         "items": [
             (article.title, article.url, article.date.timestamp(), source_indices[article.source],
-             topic_indices[article.topic or "未分類"], indices, round(article.score, 3))
+             topic_indices[article.topic or "未分類"], indices, round(article.score, 3),
+             *((article.ja,) if article.ja else ()))
             for article, indices in entries
         ],
     }
@@ -349,7 +369,7 @@ def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str
         links = " · ".join(f'<a href="c/{escape(companies[i].slug)}.html">'
                            f'{escape(companies[i].name)}</a>' for i in indices)
         rows.append(
-            f'<li>{_external_link(article.url, article.title)}'
+            f'<li>{_title_link(article)}'
             f'<div class="meta">{_time(article.date)} JST · {escape(article.source)} · '
             f'{escape(article.topic or "未分類")}</div>'
             f'<div class="meta article-companies">{links}</div></li>')
@@ -394,7 +414,7 @@ def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str
 </ul>
 <button type="button" id="more" aria-controls="timeline" hidden>さらに表示</button>
 <script>{TIMELINE_SCRIPT}</script>
-""", footer))
+""", footer, toggle=True))
     return count
 
 
@@ -408,7 +428,7 @@ def _company_page(company: Company, articles: list[Article], footer: str) -> str
             links = " · ".join(_external_link(url, source) for source, url in article.also)
             also = f'<div class="meta also">関連リンク {links}</div>'
         rows.append(
-            f'<li id="{article.anchor}">{_external_link(article.url, article.title)}'
+            f'<li id="{article.anchor}">{_title_link(article)}'
             f'<div class="meta">{meta}</div>{also}</li>')
     article_list = "\n".join(rows)
     items = f'<ul class="rows">\n{article_list}\n</ul>' if rows else "<p>掲載記事はありません。</p>"
@@ -416,10 +436,66 @@ def _company_page(company: Company, articles: list[Article], footer: str) -> str
 <nav><a href="../index.html">← 企業別一覧</a> · <a href="../timeline.html">全記事タイムライン</a></nav>
 <header><h1>{escape(company.name)}</h1><p>{len(articles)}件</p></header>
 {items}
-""", footer, "../")
+""", footer, "../", toggle=any(a.ja for a in articles))
 
 
-SEARCH_SCRIPT = """
+# Builds the same two-rendering title as _title_link, for rows made in the page.
+TITLE_JS = """
+const titled = (a, title, ja) => {
+  a.title = title;
+  const jaText = document.createElement("span");
+  jaText.className = "tr-ja";
+  jaText.lang = "ja";
+  jaText.textContent = ja;
+  const original = document.createElement("span");
+  original.className = "tr-zh";
+  original.lang = "zh";
+  original.textContent = title;
+  a.append(jaText, original);
+  return a;
+};
+const mark = () => {
+  const span = document.createElement("span");
+  span.className = "tr-mark";
+  span.title = "機械翻訳";
+  span.textContent = "訳";
+  return span;
+};
+"""
+
+# Applied in <head> so a viewer who chose the original never sees a flash of
+# translations. Storage can throw (private windows, blocked site data).
+LANG_EARLY = ('try{if(localStorage.getItem("radar-lang")==="zh")'
+              'document.documentElement.classList.add("orig")}catch(e){}')
+LANG_TOGGLE = """<div class="lang" id="lang" hidden><span>表示</span>
+<button type="button" data-lang="ja" aria-pressed="true">日本語訳</button>
+<button type="button" data-lang="zh" aria-pressed="false">原文</button>
+</div>
+<script>
+(() => {
+  const box = document.getElementById("lang");
+  const root = document.documentElement;
+  const buttons = Array.from(box.querySelectorAll("button"));
+  const show = () => {
+    const original = root.classList.contains("orig");
+    for (const b of buttons) b.setAttribute("aria-pressed", String((b.dataset.lang === "zh") === original));
+  };
+  box.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const original = button.dataset.lang === "zh";
+    root.classList.toggle("orig", original);
+    try { localStorage.setItem("radar-lang", original ? "zh" : "ja"); } catch (e) {}
+    show();
+  });
+  show();
+  box.hidden = false;
+})();
+</script>
+"""
+
+
+SEARCH_SCRIPT = TITLE_JS + """
 (() => {
   const search = document.getElementById("search");
   const query = document.getElementById("query");
@@ -430,11 +506,10 @@ SEARCH_SCRIPT = """
   const normalize = text => text.normalize("NFKC").toLowerCase();
   const byName = new Intl.Collator("ja", { sensitivity: "base" });
   const companyRows = new Map(Array.from(companies.children, row => [row.dataset.slug, row]));
-  const link = (href, title) => {
+  const link = (href, title, ja) => {
     const a = document.createElement("a");
     a.href = href;
-    a.textContent = title;
-    return a;
+    return ja ? titled(a, title, ja) : (a.textContent = title, a);
   };
 
   fetch("index.json").then(response => {
@@ -461,7 +536,8 @@ SEARCH_SCRIPT = """
       const matches = document.createDocumentFragment();
       let count = 0;
       for (const company of ordered) {
-        const items = company.items.filter(item => normalize(item.title).includes(term));
+        const items = company.items.filter(item =>
+          normalize(item.title).includes(term) || normalize(item.ja || "").includes(term));
         if (!normalize(company.name).includes(term) && !items.length) continue;
         const href = "c/" + company.slug + ".html";
         const row = document.createElement("li");
@@ -470,7 +546,7 @@ SEARCH_SCRIPT = """
           const list = document.createElement("ul");
           for (const item of items) {
             const entry = document.createElement("li");
-            entry.append(link(href + "#" + item.anchor, item.title));
+            entry.append(link(href + "#" + item.anchor, item.title, item.ja));
             list.append(entry);
           }
           row.append(list);
@@ -507,7 +583,7 @@ SEARCH_SCRIPT = """
 """
 
 
-TIMELINE_SCRIPT = """
+TIMELINE_SCRIPT = TITLE_JS + """
 (() => {
   const form = document.getElementById("filters");
   const { q: query, days, topic, company, sort } = form.elements;
@@ -550,8 +626,9 @@ TIMELINE_SCRIPT = """
     if (!response.ok) throw new Error("一覧を読み込めません");
     return response.json();
   }).then(data => {
-    const scored = data.items.map(([title, url, date, source, topic, companies]) => ({
-      title, url, date, source, topic, companies, searchTitle: normalize(title),
+    const scored = data.items.map(([title, url, date, source, topic, companies, , ja]) => ({
+      title, url, date, source, topic, companies, ja,
+      searchTitle: normalize(ja ? title + " " + ja : title),
     }));
     const newest = [...scored].sort((a, b) => b.date - a.date);
     let matches = [];
@@ -560,7 +637,8 @@ TIMELINE_SCRIPT = """
       const listItem = document.createElement("li");
       const title = document.createElement("a");
       title.href = article.url;
-      title.textContent = article.title;
+      if (article.ja) titled(title, article.title, article.ja);
+      else title.textContent = article.title;
       title.target = "_blank";
       title.rel = "noopener";
 
@@ -582,7 +660,9 @@ TIMELINE_SCRIPT = """
         if (companyLinks.childNodes.length) companyLinks.append(" · ");
         companyLinks.append(link);
       }
-      listItem.append(title, meta, companyLinks);
+      listItem.append(title);
+      if (article.ja) listItem.append(mark());
+      listItem.append(meta, companyLinks);
       return listItem;
     };
 
@@ -710,6 +790,20 @@ nav { font-size: .92rem; }
 .meta { margin-top: .22rem; }
 .companies .meta { margin-top: 0; font-variant-numeric: tabular-nums; }
 footer { margin-top: 1.75rem; }
+.tr-zh, .orig .tr-ja, .orig .tr-mark { display: none; }
+.orig .tr-zh { display: inline; }
+.tr-mark {
+  margin-left: .4rem;
+  padding: 0 .3rem;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+  color: var(--muted);
+  font-size: .72rem;
+  vertical-align: .1em;
+}
+.lang { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem; color: var(--muted); font-size: .875rem; }
+.lang button { width: auto; min-height: 2.25rem; margin: 0; padding: .25rem .7rem; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--link); border-color: var(--link); color: var(--background); }
 """
 
 
@@ -726,6 +820,23 @@ def _write(path: Path, content: str) -> None:
         tmp.unlink(missing_ok=True)
 
 
+def _translations(conn: sqlite3.Connection) -> dict[str, str]:
+    try:
+        return dict(conn.execute("SELECT src, ja FROM translations WHERE ja != src").fetchall())
+    except sqlite3.OperationalError:  # a database from before the table existed
+        return {}
+
+
+def published_titles(days: int = 30) -> list[str]:
+    """The titles `build` would publish over the same window, one per story."""
+    now = datetime.now(timezone.utc)
+    with closing(sqlite3.connect(DB.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = digest._rows(days * 24, resend=True, conn=conn, fixed_window=True, now=now)
+    return [s["title"] for s in digest._stories(rows)
+            if digest._key_for(s) and _web_url(s["url"])]
+
+
 def build(out: Path, days: int = 30) -> dict[str, int]:
     """Write the site and return counts of companies, stories and unassigned stories."""
     if days < 1:
@@ -739,15 +850,18 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
     with closing(sqlite3.connect(DB.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
         conn.row_factory = sqlite3.Row
         rows = digest._rows(days * 24, resend=True, conn=conn, fixed_window=True, now=now)
+        translations = _translations(conn)
 
-    groups = _groups(rows)
+    groups = {company: [replace(a, ja=translations.get(a.title)) for a in articles]
+              for company, articles in _groups(rows).items()}
     footer = f"生成 {_time(now.astimezone(JST))}（日本時間） · 直近{days}日間"
     index = {"companies": [{
         "name": company.name,
         "slug": company.slug,
         "count": len(articles),
         "latest": articles[0].date.date().isoformat() if articles else None,
-        "items": [{"title": a.title, "anchor": a.anchor} for a in articles],
+        "items": [{"title": a.title, "anchor": a.anchor, **({"ja": a.ja} if a.ja else {})}
+                  for a in articles],
     } for company, articles in groups.items()]}
     company_dir.mkdir(parents=True, exist_ok=True)
     _write(out / "style.css", STYLE.lstrip())

@@ -8,6 +8,7 @@
   run [--days N]         collect + classify + cluster
   digest [--send]        build one prompt per company; --send posts them to ChatGPT or Gemini
   site [--out DIR] [--days N]  build a company index and static article pages
+  translate [--limit N]  Japanese renderings of the site's Chinese titles (Workers AI)
   deliver-to [SITE]      show or set where --send delivers (chatgpt | gemini)
   login <site>           open a headed browser to sign a site in
   status                 last run per source
@@ -210,6 +211,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="出力先（既定 out/site）")
     p_site.add_argument("--days", type=int, default=30, metavar="N",
                         help="掲載する日数（既定 30）")
+
+    p_tr = sub.add_parser("translate", help="サイトに載る中国語の題名を日本語に訳す")
+    p_tr.add_argument("--limit", type=int, default=200, metavar="N", help="今回訳す上限（既定 200）")
+    p_tr.add_argument("--dry-run", action="store_true", help="対象を数えるだけで訳さない")
 
     p_to = sub.add_parser("deliver-to", help="--send の送信先を見る・変える")
     p_to.add_argument("site", nargs="?", choices=("chatgpt", "gemini"))
@@ -523,6 +528,11 @@ def main(argv: list[str] | None = None) -> int:
         print("== dupcheck ==")
         from . import duplicates
         duplicates.check()
+        return 0
+
+    if args.cmd == "translate":
+        from . import translate
+        translate.run(limit=args.limit, dry_run=args.dry_run)
         return 0
 
     if args.cmd == "deliver-to":

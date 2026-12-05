@@ -119,9 +119,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # The first deploy creates the project; afterwards `create` fails
-          # harmlessly and only the deploy matters.
-          preCommands: npx wrangler pages project create jev-radar --production-branch=main || true
           command: pages deploy out/site --project-name=jev-radar --branch=main
 
       # Never save a database that is not the real one: the newest entry is the

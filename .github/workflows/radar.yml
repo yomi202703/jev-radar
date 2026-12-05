@@ -123,6 +123,7 @@ jobs:
       # leaves those titles in the original until the next run.
       - name: translate
         continue-on-error: true
+        timeout-minutes: 20   # a backstop; translate.py stops itself at 15
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}

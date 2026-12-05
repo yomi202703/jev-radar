@@ -179,7 +179,14 @@ def run(limit: int = 200, dry_run: bool = False, days: int = 30) -> dict:
     stats["chars"] = sum(len(t) for t in todo)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     samples = []
+    # The run's other steps (site, deploy, saving the database) come after this
+    # one, so it stops on a clock rather than eat the job's time limit; what
+    # it has done is already stored, and the rest waits for the next run.
+    deadline = time.monotonic() + float(os.environ.get("RADAR_TRANSLATE_BUDGET", "900"))
     for i in range(0, len(todo), BATCH):
+        if time.monotonic() > deadline:
+            stats["stopped_at"] = i
+            break
         batch = todo[i:i + BATCH]
         try:
             outs = client.many(batch)

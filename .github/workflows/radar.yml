@@ -13,7 +13,7 @@ name: radar
 
 on:
   schedule:
-    - cron: "5 * * * *"     # hourly: fast sources
+    - cron: "23 * * * *"    # hourly: fast sources (off the top of the hour, where GitHub drops scheduled runs under load; :05 never fired on 2026-12-05)
     - cron: "30 22 * * *"   # 07:30 JST: every source, daily judging
   workflow_dispatch:
     inputs:

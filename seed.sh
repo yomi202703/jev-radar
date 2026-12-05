@@ -30,7 +30,7 @@ tar -czf - -C "$tmp/state" . \
   | openssl enc -e -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -out "$tmp/state.enc"
 # Open it again before anything is uploaded.
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in "$tmp/state.enc" \
-  | tar -tzf - | grep -q 'radar.db$'
+  | tar -tzf - | grep 'radar.db$' >/dev/null
 
 printf %s "$KEY" | gh secret set STATE_KEY
 unset KEY

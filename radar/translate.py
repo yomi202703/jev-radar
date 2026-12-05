@@ -6,6 +6,10 @@ translation. Each title is translated once and kept in `translations`, keyed by
 its exact text; the site shows the translation with the original one click
 away (radar/site.py).
 
+The default is Gemma 4 (2026-12-05): on the same titles m2m100 turned
+科普向 into コップ and 美团 into 米団, and Gemma read them as a person would.
+It reasons before answering, so it is given room for that (max_tokens).
+
 The engine is Cloudflare Workers AI, on the account that already serves the
 site, called with its own token (CLOUDFLARE_AI_TOKEN, Workers AI only). The
 model is a setting, not a choice made here: `m2m100` is a translation model
@@ -24,7 +28,7 @@ from datetime import datetime, timezone
 
 from . import store
 
-DEFAULT_MODEL = "@cf/meta/m2m100-1.2b"
+DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 API_BASE = "https://api.cloudflare.com/client/v4"
 BATCH = 10
 

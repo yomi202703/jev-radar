@@ -23,6 +23,9 @@ on:
       translate_model:
         description: Workers AI model for titles (empty = the default in radar/translate.py)
         default: ""
+      translate_limit:
+        description: Titles to translate this run (empty = 200)
+        default: ""
 
 # One run at a time: two runs would each restore the same database and the
 # second save would drop the first one's items.
@@ -124,7 +127,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
           RADAR_TRANSLATE_MODEL: ${{ inputs.translate_model }}
-        run: python -m radar.cli translate
+          TRANSLATE_LIMIT: ${{ inputs.translate_limit }}
+        run: python -m radar.cli translate --limit "${TRANSLATE_LIMIT:-200}"
 
       - run: python -m radar.cli site --out out/site
 

@@ -57,7 +57,15 @@ def _text(res: dict) -> str:
     its own (`response`) or the OpenAI-compatible one newer models use."""
     out = res.get("response")
     if out is None and res.get("choices"):
-        out = (res["choices"][0].get("message") or {}).get("content")
+        choice = res["choices"][0]
+        message = choice.get("message") or {}
+        out = message.get("content")
+        if not out:
+            # A reasoning model that spent the whole budget thinking ends with
+            # finish_reason "length" and no content. Names only, no text.
+            print(f"  translate: empty reply, finish_reason={choice.get('finish_reason')} "
+                  f"message keys={sorted(message)} usage={res.get('usage')}")
+            return ""
     if out is not None and not isinstance(out, str):
         out = json.dumps(out, ensure_ascii=False)
     if out is None:
@@ -107,7 +115,7 @@ class Client:
             return _clean(res.get("translated_text", ""))
         res = self._post({"messages": [
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": title}], "max_tokens": 256})
+            {"role": "user", "content": title}], "max_tokens": 2048})
         return _clean(_text(res))
 
     def many(self, titles: list[str]) -> list[str]:
@@ -118,7 +126,7 @@ class Client:
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content":
                 f"次の{len(titles)}件をそれぞれ訳し、訳文だけを同じ順の JSON 配列で返してください。\n"
-                + listing}], "max_tokens": 160 * len(titles)})
+                + listing}], "max_tokens": 4096 + 160 * len(titles)})
         text = _clean(_text(res))
         m = re.search(r"\[.*\]", text, flags=re.S)
         try:

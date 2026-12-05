@@ -130,8 +130,13 @@ def candidates(days: int = 30) -> list[str]:
 def run(limit: int = 200, dry_run: bool = False, days: int = 30) -> dict:
     store.init()
     titles = candidates(days)
+    model = os.environ.get("RADAR_TRANSLATE_MODEL") or DEFAULT_MODEL
+    # A translation counts as done for the model that made it: changing the
+    # model re-translates every title once, which is how two models are
+    # compared on the same titles and how a better one replaces a worse one.
     with store.connect() as conn:
-        done = {r[0] for r in conn.execute("SELECT src FROM translations")}
+        done = {r[0] for r in conn.execute(
+            "SELECT src FROM translations WHERE model = ?", (model,))}
     todo = [t for t in titles if t not in done]
     stats: dict = {"candidates": len(titles), "cached": len(titles) - len(todo),
              "todo": len(todo), "translated": 0, "failed": 0}
@@ -144,7 +149,6 @@ def run(limit: int = 200, dry_run: bool = False, days: int = 30) -> dict:
         print("translate: CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_AI_TOKEN がないので訳さない")
         return stats
 
-    model = os.environ.get("RADAR_TRANSLATE_MODEL") or DEFAULT_MODEL
     client = Client(model)
     todo = todo[:limit]
     stats["chars"] = sum(len(t) for t in todo)

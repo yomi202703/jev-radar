@@ -281,7 +281,8 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
             f'<span class="meta">{len(articles)}件 · {latest}</span></li>')
     company_list = "\n".join(rows)
     return _page("企業別一覧", f"""
-<header><h1>ニュースレーダー</h1><p>{len(groups) - 1}社 · {count}件</p></header>
+<header><h1>ニュースレーダー</h1><p>{len(groups) - 1}社 · {count}件</p>
+<p>{_external_link("https://linux.do/latest", "linux.do の最新スレッド")}（ここには載らないので直接）</p></header>
 <section class="search" id="search" hidden>
 <label for="query">企業名・記事タイトルで検索</label>
 <input id="query" type="search" autocomplete="off">

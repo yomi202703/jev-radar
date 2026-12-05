@@ -1,0 +1,3296 @@
+[
+  {
+    "source_id": "s_deepmind_blog",
+    "kind": "org_blog",
+    "name": "DeepMind Blog",
+    "url": "https://deepmind.google/blog/",
+    "org": "Google DeepMind",
+    "group_name": "DeepMind",
+    "enabled": 1,
+    "extra_urls": [
+      "https://deepmind.google/blog/rss.xml"
+    ]
+  },
+  {
+    "source_id": "s_openai_research",
+    "kind": "org_blog",
+    "name": "OpenAI Research",
+    "url": "https://openai.com/research/index/",
+    "org": "OpenAI",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://openai.com/news/research/"
+    ]
+  },
+  {
+    "source_id": "s_openai_alignment",
+    "kind": "org_blog",
+    "name": "OpenAI Alignment Blog",
+    "url": "https://alignment.openai.com/",
+    "org": "OpenAI",
+    "group_name": "Alignment",
+    "enabled": 1,
+    "extra_urls": [
+      "https://alignment.openai.com/rss.xml"
+    ]
+  },
+  {
+    "source_id": "s_anthropic_research",
+    "kind": "org_blog",
+    "name": "Anthropic Research",
+    "url": "https://www.anthropic.com/research",
+    "org": "Anthropic",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_anthropic_alignment",
+    "kind": "org_blog",
+    "name": "Anthropic Alignment Science Blog",
+    "url": "https://alignment.anthropic.com/",
+    "org": "Anthropic",
+    "group_name": "Alignment",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_msr_blog",
+    "kind": "org_blog",
+    "name": "Microsoft Research Blog",
+    "url": "https://www.microsoft.com/en-us/research/blog/",
+    "org": "Microsoft",
+    "group_name": "Microsoft Research",
+    "enabled": 1,
+    "extra_urls": [
+      "https://www.microsoft.com/en-us/research/blog/feed/"
+    ]
+  },
+  {
+    "source_id": "s_bytedance_seed",
+    "kind": "org_blog",
+    "org": "ByteDance",
+    "group_name": "Seed",
+    "enabled": 1,
+    "name": "ByteDance Seed Research",
+    "url": "https://seed.bytedance.com/en/research",
+    "render": 1,
+    "honest_ua": 1,
+    "post_prefix": [
+      "/en/blog/",
+      "/en/public_papers/"
+    ],
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_qwen_blog",
+    "kind": "org_blog",
+    "name": "Qwen Blog",
+    "url": "https://qwenlm.github.io/",
+    "org": "Alibaba",
+    "group_name": "Qwen",
+    "enabled": 0,
+    "disabled_reason": "JS-drawn; a plain headless browser drew no article links either (2026-09-29). Releases read from Alibaba on Hugging Face."
+  },
+  {
+    "source_id": "s_deepseek",
+    "kind": "org_blog",
+    "name": "DeepSeek",
+    "url": "https://www.deepseek.com/en/news/",
+    "org": "DeepSeek",
+    "group_name": "DeepSeek",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_moonshot_kimi",
+    "kind": "org_blog",
+    "name": "Moonshot / Kimi",
+    "url": "https://www.kimi.ai/blog/",
+    "org": "Moonshot AI",
+    "group_name": "Kimi Team",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_tencent_ailab",
+    "kind": "org_blog",
+    "name": "Tencent AI Lab",
+    "url": "https://ailab.tencent.com/ailab/en/news/",
+    "org": "Tencent",
+    "group_name": "Tencent AI Lab",
+    "enabled": 0,
+    "disabled_reason": "domain does not resolve (2026-09-29)"
+  },
+  {
+    "source_id": "s_openai_news",
+    "kind": "org_blog",
+    "name": "OpenAI Newsroom",
+    "url": "https://openai.com/news/rss.xml",
+    "org": "OpenAI",
+    "group_name": "Newsroom",
+    "enabled": 1,
+    "extra_urls": [
+      "https://openai.com/news/"
+    ]
+  },
+  {
+    "source_id": "s_anthropic_news",
+    "kind": "org_blog",
+    "name": "Anthropic News",
+    "url": "https://www.anthropic.com/news",
+    "org": "Anthropic",
+    "group_name": "Newsroom",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_anthropic_engineering",
+    "kind": "org_blog",
+    "org": "Anthropic",
+    "group_name": "Engineering",
+    "enabled": 1,
+    "name": "Anthropic Engineering",
+    "url": "https://www.anthropic.com/engineering",
+    "honest_ua": 1,
+    "post_prefix": "/engineering/",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_transformer_circuits",
+    "kind": "org_blog",
+    "name": "Transformer Circuits",
+    "url": "https://transformer-circuits.pub/",
+    "org": "Anthropic",
+    "group_name": "Interpretability",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_deepmind_research",
+    "kind": "org_blog",
+    "name": "DeepMind Research Publications",
+    "url": "https://deepmind.google/research/",
+    "org": "Google DeepMind",
+    "group_name": "Research",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_deepmind_google_blog",
+    "kind": "org_blog",
+    "name": "DeepMind on Google Blog",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/",
+    "org": "Google DeepMind",
+    "group_name": "Google Blog",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_deepmind_safety",
+    "kind": "org_blog",
+    "name": "DeepMind Safety Research",
+    "url": "https://deepmindsafetyresearch.medium.com/",
+    "org": "Google DeepMind",
+    "group_name": "Safety",
+    "enabled": 1,
+    "extra_urls": [
+      "https://deepmindsafetyresearch.medium.com/feed"
+    ]
+  },
+  {
+    "source_id": "s_google_research_blog",
+    "kind": "org_blog",
+    "name": "Google Research Blog",
+    "url": "https://research.google/blog/rss/",
+    "org": "Google",
+    "group_name": "Google Research",
+    "enabled": 1,
+    "extra_urls": [
+      "https://research.google/blog/"
+    ]
+  },
+  {
+    "source_id": "s_google_ai_blog",
+    "kind": "org_blog",
+    "name": "Google AI Blog",
+    "url": "https://blog.google/innovation-and-ai/technology/ai/",
+    "org": "Google",
+    "group_name": "AI",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_google_developers",
+    "kind": "org_blog",
+    "name": "Google Developers Blog",
+    "url": "https://developers.googleblog.com/",
+    "org": "Google",
+    "group_name": "Developers",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_microsoft_ai",
+    "kind": "org_blog",
+    "name": "Microsoft AI Blog",
+    "url": "https://microsoft.ai/blog/",
+    "org": "Microsoft",
+    "group_name": "Microsoft AI",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_qwen_ai_blog",
+    "kind": "org_blog",
+    "name": "Qwen.ai Blog",
+    "url": "https://qwen.ai/blog",
+    "org": "Alibaba",
+    "group_name": "Qwen",
+    "enabled": 0,
+    "disabled_reason": "JS-drawn; a plain headless browser drew no article links either (2026-09-29). Releases read from Alibaba on Hugging Face."
+  },
+  {
+    "source_id": "s_nvidia_tech_blog",
+    "kind": "org_blog",
+    "name": "NVIDIA Technical Blog",
+    "url": "https://developer.nvidia.com/blog",
+    "org": "NVIDIA",
+    "group_name": "Technical Blog",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_nvidia_tech_genai",
+    "kind": "org_blog",
+    "name": "NVIDIA Technical Blog Generative AI",
+    "url": "https://developer.nvidia.com/blog/category/generative-ai/",
+    "org": "NVIDIA",
+    "group_name": "Technical Blog",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_moonshot_platform",
+    "kind": "org_blog",
+    "name": "Moonshot Platform Blog",
+    "url": "https://platform.kimi.com/blog",
+    "org": "Moonshot AI",
+    "group_name": "Platform",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_tencent_hunyuan",
+    "kind": "org_blog",
+    "name": "Tencent Hunyuan",
+    "url": "https://hy.tencent.com/",
+    "org": "Tencent",
+    "group_name": "Hunyuan",
+    "enabled": 1,
+    "render": 1,
+    "post_prefix": "/research/"
+  },
+  {
+    "source_id": "s_xai_news",
+    "kind": "org_blog",
+    "name": "xAI News",
+    "url": "https://x.ai/news",
+    "org": "xAI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_thinking_machines_blog",
+    "kind": "org_blog",
+    "name": "Thinking Machines Connectionism",
+    "url": "https://thinkingmachines.ai/blog/",
+    "org": "Thinking Machines Lab",
+    "group_name": "Connectionism",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_thinking_machines_news",
+    "kind": "org_blog",
+    "name": "Thinking Machines News",
+    "url": "https://thinkingmachines.ai/news/",
+    "org": "Thinking Machines Lab",
+    "group_name": "News",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_mistral_news",
+    "kind": "org_blog",
+    "name": "Mistral News",
+    "url": "https://mistral.ai/news/rss",
+    "org": "Mistral",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://mistral.ai/news/"
+    ]
+  },
+  {
+    "source_id": "s_cohere_labs",
+    "kind": "org_blog",
+    "name": "Cohere Labs",
+    "url": "https://cohere.com/research",
+    "org": "Cohere",
+    "group_name": "Labs",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_cohere_blog_research",
+    "kind": "org_blog",
+    "name": "Cohere Blog Research",
+    "url": "https://cohere.com/blog/tag/research",
+    "org": "Cohere",
+    "group_name": "Blog",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_ai21_blog",
+    "kind": "org_blog",
+    "name": "AI21 Blog",
+    "url": "https://www.ai21.com/blog/",
+    "org": "AI21",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_imbue_blog",
+    "kind": "org_blog",
+    "name": "Imbue Blog",
+    "url": "https://imbue.com/blog/",
+    "org": "Imbue",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_runway_research",
+    "kind": "org_blog",
+    "name": "Runway Research",
+    "url": "https://runway.com/research",
+    "org": "Runway",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_stability_research",
+    "kind": "org_blog",
+    "org": "Stability AI",
+    "group_name": "Research",
+    "enabled": 1,
+    "name": "Stability AI Research",
+    "url": "https://stability.ai/research",
+    "extra_urls": [
+      "https://stability.ai/research?format=rss"
+    ],
+    "honest_ua": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_stability_news",
+    "kind": "org_blog",
+    "org": "Stability AI",
+    "group_name": "News",
+    "enabled": 1,
+    "name": "Stability AI News",
+    "url": "https://stability.ai/news-updates",
+    "extra_urls": [
+      "https://stability.ai/news-updates?format=rss"
+    ],
+    "honest_ua": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_bfl_blog",
+    "kind": "org_blog",
+    "name": "Black Forest Labs Blog",
+    "url": "https://bfl.ai/blog",
+    "org": "Black Forest Labs",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_pika_blog",
+    "kind": "org_blog",
+    "name": "Pika Blog",
+    "url": "https://experiment.pika.art/blog",
+    "org": "Pika",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_meta_ai_blog",
+    "kind": "org_blog",
+    "name": "Meta AI Blog",
+    "url": "https://ai.meta.com/blog/",
+    "org": "Meta",
+    "group_name": "AI Blog",
+    "enabled": 1,
+    "honest_ua": 1
+  },
+  {
+    "source_id": "s_meta_ai_research",
+    "kind": "org_blog",
+    "name": "Meta AI Research",
+    "url": "https://ai.meta.com/research/",
+    "org": "Meta",
+    "group_name": "Research",
+    "enabled": 1,
+    "honest_ua": 1,
+    "render": 1,
+    "post_prefix": "/blog/"
+  },
+  {
+    "source_id": "s_apple_ml_pubs",
+    "kind": "org_blog",
+    "name": "Apple ML Publications",
+    "url": "https://machinelearning.apple.com/research/",
+    "org": "Apple",
+    "group_name": "ML Research",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_apple_developer_news",
+    "kind": "org_blog",
+    "name": "Apple Developer News",
+    "url": "https://developer.apple.com/news/rss/news.rss",
+    "org": "Apple",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1
+  },
+  {
+    "source_id": "s_amazon_science",
+    "kind": "org_blog",
+    "name": "Amazon Science Blog",
+    "url": "https://www.amazon.science/blog",
+    "org": "Amazon",
+    "group_name": "Science",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_ibm_research_blog",
+    "kind": "org_blog",
+    "name": "IBM Research Blog",
+    "url": "https://research.ibm.com/blog",
+    "org": "IBM",
+    "group_name": "Research",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_ibm_research_ai",
+    "kind": "org_blog",
+    "name": "IBM Research AI",
+    "url": "https://research.ibm.com/artificial-intelligence",
+    "org": "IBM",
+    "group_name": "AI",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_salesforce_ai",
+    "kind": "org_blog",
+    "name": "Salesforce AI Research",
+    "url": "https://www.salesforce.com/blog/category/ai-research/",
+    "org": "Salesforce",
+    "group_name": "AI Research",
+    "enabled": 1,
+    "extra_urls": [
+      "https://www.salesforce.com/blog/category/ai-research/feed/"
+    ],
+    "honest_ua": 1,
+    "ai_only": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_adobe_research",
+    "kind": "org_blog",
+    "name": "Adobe Research",
+    "url": "https://research.adobe.com/",
+    "org": "Adobe",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_adobe_pubs",
+    "kind": "org_blog",
+    "name": "Adobe Research Publications",
+    "url": "https://research.adobe.com/publications/",
+    "org": "Adobe",
+    "group_name": "Publications",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_huggingface_blog",
+    "kind": "org_blog",
+    "name": "Hugging Face Blog",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "org": "Hugging Face",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://huggingface.co/blog"
+    ]
+  },
+  {
+    "source_id": "s_eleuther_blog",
+    "kind": "org_blog",
+    "name": "EleutherAI Blog",
+    "url": "https://blog.eleuther.ai/",
+    "org": "EleutherAI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_eleuther_papers",
+    "kind": "org_blog",
+    "name": "EleutherAI Papers Blog",
+    "url": "https://www.eleuther.ai/papers-blog",
+    "org": "EleutherAI",
+    "group_name": "Papers",
+    "enabled": 0,
+    "disabled_reason": "404 (2026-09-29); EleutherAI Blog still read"
+  },
+  {
+    "source_id": "s_ai2_research",
+    "kind": "org_blog",
+    "name": "Allen AI Research",
+    "url": "https://allenai.org/research",
+    "org": "Allen Institute for AI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_together_blog",
+    "kind": "org_blog",
+    "name": "Together AI Blog",
+    "url": "https://www.together.ai/blog/rss.xml",
+    "org": "Together AI",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://www.together.ai/blog"
+    ]
+  },
+  {
+    "source_id": "s_fireworks_blog",
+    "kind": "org_blog",
+    "name": "Fireworks AI Blog",
+    "url": "https://fireworks.ai/blog",
+    "org": "Fireworks AI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_cerebras_blog",
+    "kind": "org_blog",
+    "name": "Cerebras Blog",
+    "url": "https://www.cerebras.ai/blog",
+    "org": "Cerebras",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_scale_labs",
+    "kind": "org_blog",
+    "name": "Scale Labs Papers",
+    "url": "https://labs.scale.com/papers",
+    "org": "Scale AI",
+    "group_name": "Labs",
+    "enabled": 1,
+    "unescape": 1,
+    "blocks": "\\{\"_id\":\"[^\"]+\",\"title\":\"(?P<title>[^\"]+)\"",
+    "block_date": "\"dateSort\":\"(\\d{4}-\\d{2}-\\d{2})",
+    "block_href": "\"link\":\"(/papers/[^\"]+)\"",
+    "block_body": "\"authors\":\"([^\"]*)\"",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_surge_blog",
+    "kind": "org_blog",
+    "name": "Surge Blog",
+    "url": "https://surgehq.ai/blog",
+    "org": "Surge AI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_surge_research",
+    "kind": "org_blog",
+    "name": "Surge Research",
+    "url": "https://surgehq.ai/research",
+    "org": "Surge AI",
+    "group_name": "Research",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_cognition_blog",
+    "kind": "org_blog",
+    "name": "Cognition Blog",
+    "url": "https://cognition.com/blog",
+    "org": "Cognition",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_perplexity_blog",
+    "kind": "org_blog",
+    "name": "Perplexity Blog",
+    "url": "https://www.perplexity.ai/hub/blog",
+    "org": "Perplexity",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_minimax_blog",
+    "kind": "org_blog",
+    "name": "MiniMax Research",
+    "url": "https://www.minimax.io/blog",
+    "org": "MiniMax",
+    "group_name": "Research",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_longcat_blog",
+    "kind": "org_blog",
+    "org": "Meituan",
+    "group_name": "LongCat",
+    "enabled": 1,
+    "name": "Meituan Tech Blog",
+    "url": "https://tech.meituan.com/",
+    "honest_ua": 1,
+    "lang": "zh",
+    "post_prefix": "/20",
+    "ai_only": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_inclusionai_blog",
+    "kind": "org_blog",
+    "org": "InclusionAI",
+    "group_name": null,
+    "enabled": 1,
+    "name": "InclusionAI Blog",
+    "url": "https://www.inclusion-ai.org/blog/",
+    "extra_urls": [
+      "https://www.inclusion-ai.org/blog/rss.xml"
+    ],
+    "honest_ua": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_inclusionai_pubs",
+    "kind": "org_blog",
+    "org": "InclusionAI",
+    "group_name": "Publications",
+    "enabled": 1,
+    "name": "InclusionAI on Hugging Face",
+    "url": "https://huggingface.co/inclusionAI",
+    "hf_author": "inclusionAI",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_xiaomi_mimo",
+    "kind": "org_blog",
+    "name": "Xiaomi MiMo",
+    "url": "https://mimo.xiaomi.com/",
+    "org": "Xiaomi",
+    "group_name": "MiMo",
+    "enabled": 0,
+    "disabled_reason": "JS-drawn; a plain headless browser drew no article links either (2026-09-29). Releases read from Xiaomi on Hugging Face."
+  },
+  {
+    "source_id": "s_xiaomi_mimo_blog",
+    "kind": "org_blog",
+    "name": "Xiaomi MiMo Blog",
+    "url": "https://mimo.xiaomi.com/blog",
+    "org": "Xiaomi",
+    "group_name": "MiMo",
+    "enabled": 0,
+    "disabled_reason": "JS-drawn; a plain headless browser drew no article links either (2026-09-29). Releases read from Xiaomi on Hugging Face."
+  },
+  {
+    "source_id": "s_stepfun_research",
+    "kind": "org_blog",
+    "name": "StepFun Research",
+    "url": "https://chat.stepfun.com/research",
+    "org": "StepFun",
+    "group_name": null,
+    "enabled": 0,
+    "disabled_reason": "Moved to www.stepfun.com (e.g. /step-5-preview), a JavaScript app that renders empty in a plain headless browser even after 15 s (2026-09-29); this old page's latest post is 2025-08. Weights are read from 'StepFun on Hugging Face'; new repositories via 'StepFun on GitHub'. stepfun.ai answers 503 to an honest client; left alone."
+  },
+  {
+    "source_id": "s_baidu_ernie",
+    "kind": "org_blog",
+    "org": "Baidu",
+    "group_name": "ERNIE",
+    "enabled": 1,
+    "name": "Baidu ERNIE Blog",
+    "url": "https://ernie.baidu.com/blog/",
+    "extra_urls": [
+      "https://ernie.baidu.com/blog/index.xml"
+    ],
+    "honest_ua": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_metr_blog",
+    "kind": "org_blog",
+    "name": "METR Blog",
+    "url": "https://metr.org/blog/",
+    "org": "METR",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_arc_blog",
+    "kind": "org_blog",
+    "org": "Alignment Research Center",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Alignment Research Center Blog",
+    "url": "https://www.alignment.org/blog/",
+    "extra_urls": [
+      "https://www.alignment.org/blog/rss/"
+    ],
+    "honest_ua": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_apollo_blog",
+    "kind": "org_blog",
+    "name": "Apollo Research Blog",
+    "url": "https://www.apolloresearch.ai/blog",
+    "org": "Apollo Research",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_apollo_science",
+    "kind": "org_blog",
+    "name": "Apollo Science",
+    "url": "https://www.apolloresearch.ai/science",
+    "org": "Apollo Research",
+    "group_name": "Science",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_redwood_blog",
+    "kind": "org_blog",
+    "name": "Redwood Research Blog",
+    "url": "https://blog.redwoodresearch.org/",
+    "org": "Redwood Research",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://blog.redwoodresearch.org/feed"
+    ]
+  },
+  {
+    "source_id": "s_far_blog",
+    "kind": "org_blog",
+    "name": "FAR.AI Blog",
+    "url": "https://www.far.ai/blog",
+    "org": "FAR.AI",
+    "group_name": null,
+    "enabled": 1,
+    "post_prefix": "/blog/",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_aisi_blog",
+    "kind": "org_blog",
+    "name": "UK AISI Blog",
+    "url": "https://www.aisi.gov.uk/blog",
+    "org": "UK AISI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_aisi_research",
+    "kind": "org_blog",
+    "name": "UK AISI Research",
+    "url": "https://www.aisi.gov.uk/research",
+    "org": "UK AISI",
+    "group_name": "Research",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_nist_caisi",
+    "kind": "org_blog",
+    "name": "NIST CAISI",
+    "url": "https://www.nist.gov/caisi",
+    "org": "NIST",
+    "group_name": "CAISI",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_govai_research",
+    "kind": "org_blog",
+    "name": "GovAI Research",
+    "url": "https://www.governance.ai/research",
+    "org": "GovAI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_palisade_blog",
+    "kind": "org_blog",
+    "org": "Palisade Research",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Palisade Research",
+    "url": "https://palisaderesearch.org/feed.xml",
+    "honest_ua": 1,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_truthfulai_blog",
+    "kind": "org_blog",
+    "name": "TruthfulAI Blog",
+    "url": "https://truthful.ai/blog/",
+    "org": "TruthfulAI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_epoch_latest",
+    "kind": "org_blog",
+    "name": "Epoch Latest",
+    "url": "https://epoch.ai/latest",
+    "org": "Epoch AI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_stanford_hai_news",
+    "kind": "org_blog",
+    "name": "Stanford HAI News",
+    "url": "https://hai.stanford.edu/news",
+    "org": "Stanford HAI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_stanford_hai_blog",
+    "kind": "org_blog",
+    "name": "Stanford HAI Blog",
+    "url": "https://hai.stanford.edu/news/blog",
+    "org": "Stanford HAI",
+    "group_name": "Blog",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_stanford_sail",
+    "kind": "org_blog",
+    "org": "Stanford SAIL",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Stanford SAIL Blog",
+    "url": "https://ai.stanford.edu/blog/",
+    "honest_ua": 1,
+    "post_prefix": "/blog/",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_berkeley_bair",
+    "kind": "org_blog",
+    "name": "Berkeley BAIR Blog",
+    "url": "https://bair.berkeley.edu/blog/",
+    "org": "UC Berkeley",
+    "group_name": "BAIR",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_berkeley_sky",
+    "kind": "org_blog",
+    "name": "Berkeley Sky News",
+    "url": "https://sky.cs.berkeley.edu/news/",
+    "org": "UC Berkeley",
+    "group_name": "Sky Lab",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_mit_csail_news",
+    "kind": "org_blog",
+    "name": "MIT CSAIL News",
+    "url": "https://www.csail.mit.edu/news",
+    "org": "MIT CSAIL",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_mit_csail_alliances",
+    "kind": "org_blog",
+    "name": "MIT CSAIL Alliances",
+    "url": "https://cap.csail.mit.edu/",
+    "org": "MIT CSAIL",
+    "group_name": "Alliances",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_cmu_ml_blog",
+    "kind": "org_blog",
+    "name": "CMU ML Blog",
+    "url": "https://blog.ml.cmu.edu/",
+    "org": "CMU",
+    "group_name": "ML",
+    "enabled": 0,
+    "disabled_reason": "domain does not resolve (2026-09-29)"
+  },
+  {
+    "source_id": "s_cmu_ml_news",
+    "kind": "org_blog",
+    "name": "CMU ML News",
+    "url": "https://ml.cmu.edu/news/",
+    "org": "CMU",
+    "group_name": "ML",
+    "enabled": 0,
+    "disabled_reason": "domain does not resolve (2026-09-29)"
+  },
+  {
+    "source_id": "s_harvard_kempner_dl",
+    "kind": "org_blog",
+    "name": "Harvard Kempner Deeper Learning",
+    "url": "https://kempnerinstitute.harvard.edu/research/deeper-learning/",
+    "org": "Harvard",
+    "group_name": "Kempner",
+    "enabled": 1
+  },
+  {
+    "source_id": "s_mila_news",
+    "kind": "org_blog",
+    "org": "Mila",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Mila News",
+    "url": "https://mila.quebec/en/news",
+    "honest_ua": 1,
+    "post_prefix": "/en/news/",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_openreview_api",
+    "kind": "openreview_api",
+    "name": "OpenReview API",
+    "url": "https://api2.openreview.net",
+    "org": null,
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_sakana_blog",
+    "kind": "org_blog",
+    "name": "Sakana AI Blog",
+    "url": "https://sakana.ai/blog/",
+    "org": "Sakana AI",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://pub.sakana.ai/",
+      "https://sakana.ai/feed.xml"
+    ]
+  },
+  {
+    "source_id": "s_paperinstruments_com",
+    "kind": "org_blog",
+    "name": "paperinstruments.com",
+    "url": "https://paperinstruments.com/blog",
+    "org": "paperinstruments.com",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": []
+  },
+  {
+    "source_id": "s_lmarena_blog",
+    "kind": "org_blog",
+    "name": "LMArena Blog",
+    "url": "https://news.lmarena.ai/",
+    "org": "LMArena",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": []
+  },
+  {
+    "source_id": "s_sbintuitions_blog",
+    "kind": "org_blog",
+    "name": "SB Intuitions Blog",
+    "url": "https://www.sbintuitions.co.jp/blog/",
+    "org": "SB Intuitions",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [],
+    "lang": "ja",
+    "post_prefix": "/blog/entry/"
+  },
+  {
+    "source_id": "s_sbintuitions_news",
+    "kind": "org_blog",
+    "name": "SB Intuitions News",
+    "url": "https://www.sbintuitions.co.jp/news/",
+    "org": "SB Intuitions",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [],
+    "lang": "ja",
+    "post_prefix": "/news/"
+  },
+  {
+    "source_id": "s_pfn_tech",
+    "kind": "org_blog",
+    "name": "Preferred Networks Tech Blog",
+    "url": "https://tech.preferred.jp/ja/",
+    "org": "Preferred Networks",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [],
+    "lang": "ja",
+    "post_prefix": "/ja/blog/"
+  },
+  {
+    "source_id": "s_pfn_news",
+    "kind": "org_blog",
+    "name": "Preferred Networks News",
+    "url": "https://www.preferred.jp/ja/news/",
+    "org": "Preferred Networks",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [],
+    "lang": "ja",
+    "post_prefix": "/ja/news/"
+  },
+  {
+    "source_id": "s_nii_llmc",
+    "kind": "org_blog",
+    "name": "NII LLM-jp (LLMC)",
+    "url": "https://llmc.nii.ac.jp/",
+    "org": "NII",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://llmc.nii.ac.jp/feed/"
+    ],
+    "lang": "ja"
+  },
+  {
+    "source_id": "s_turing_zenn",
+    "kind": "org_blog",
+    "name": "Turing Tech (Zenn)",
+    "url": "https://zenn.dev/p/turing_motors",
+    "org": "Turing",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://zenn.dev/p/turing_motors/feed"
+    ],
+    "lang": "ja"
+  },
+  {
+    "source_id": "s_lycorp_tech",
+    "kind": "org_blog",
+    "name": "LY Corporation Tech Blog",
+    "url": "https://techblog.lycorp.co.jp/ja/",
+    "org": "LY Corporation",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://techblog.lycorp.co.jp/ja/feed/index.xml"
+    ],
+    "lang": "ja"
+  },
+  {
+    "source_id": "s_mercari_eng",
+    "kind": "org_blog",
+    "name": "Mercari Engineering",
+    "url": "https://engineering.mercari.com/blog/",
+    "org": "Mercari",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [
+      "https://engineering.mercari.com/blog/feed.xml"
+    ],
+    "lang": "ja"
+  },
+  {
+    "source_id": "s_elyza_news",
+    "kind": "org_blog",
+    "name": "ELYZA News",
+    "url": "https://elyza.ai/news",
+    "org": "ELYZA",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [],
+    "lang": "ja",
+    "post_prefix": "/news/2"
+  },
+  {
+    "source_id": "s_stockmark_news",
+    "kind": "org_blog",
+    "name": "Stockmark News",
+    "url": "https://stockmark.co.jp/news",
+    "org": "Stockmark",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [],
+    "lang": "ja",
+    "post_prefix": [
+      "/news/",
+      "/r-and-d/topics/"
+    ]
+  },
+  {
+    "source_id": "s_shisa_posts",
+    "kind": "org_blog",
+    "name": "Shisa.AI Posts",
+    "url": "https://shisa.ai/posts/",
+    "org": "Shisa.AI",
+    "group_name": null,
+    "enabled": 1,
+    "extra_urls": [],
+    "lang": "en",
+    "post_prefix": "/posts/posts/"
+  },
+  {
+    "source_id": "s_pksha_news",
+    "kind": "org_blog",
+    "org": "PKSHA Technology",
+    "group_name": null,
+    "enabled": 1,
+    "name": "PKSHA Tech Blog (Zenn)",
+    "url": "https://zenn.dev/p/pksha/feed",
+    "honest_ua": 1,
+    "lang": "ja",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_sony_ai",
+    "kind": "org_blog",
+    "org": "Sony AI",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Sony AI Blog",
+    "url": "https://ai.sony/blog/",
+    "extra_urls": [
+      "https://ai.sony/blog/rss.xml"
+    ],
+    "honest_ua": 1,
+    "lang": "en",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_hf_qwen",
+    "kind": "org_blog",
+    "name": "Alibaba on Hugging Face",
+    "url": "https://huggingface.co/Qwen",
+    "org": "Alibaba",
+    "group_name": "Qwen",
+    "enabled": 1,
+    "hf_author": "Qwen"
+  },
+  {
+    "source_id": "s_hf_xiaomimimo",
+    "kind": "org_blog",
+    "name": "Xiaomi on Hugging Face",
+    "url": "https://huggingface.co/XiaomiMiMo",
+    "org": "Xiaomi",
+    "group_name": "MiMo",
+    "enabled": 1,
+    "hf_author": "XiaomiMiMo"
+  },
+  {
+    "source_id": "s_hf_meituan-longcat",
+    "kind": "org_blog",
+    "name": "Meituan on Hugging Face",
+    "url": "https://huggingface.co/meituan-longcat",
+    "org": "Meituan",
+    "group_name": "LongCat",
+    "enabled": 1,
+    "hf_author": "meituan-longcat"
+  },
+  {
+    "source_id": "s_hf_bytedance-seed",
+    "kind": "org_blog",
+    "name": "ByteDance on Hugging Face",
+    "url": "https://huggingface.co/ByteDance-Seed",
+    "org": "ByteDance",
+    "group_name": "Seed",
+    "enabled": 1,
+    "hf_author": "ByteDance-Seed"
+  },
+  {
+    "source_id": "s_hf_baidu",
+    "kind": "org_blog",
+    "name": "Baidu on Hugging Face",
+    "url": "https://huggingface.co/baidu",
+    "org": "Baidu",
+    "group_name": "ERNIE",
+    "enabled": 1,
+    "hf_author": "baidu"
+  },
+  {
+    "source_id": "s_hf_tencent",
+    "kind": "org_blog",
+    "name": "Tencent on Hugging Face",
+    "url": "https://huggingface.co/tencent",
+    "org": "Tencent",
+    "group_name": "Hunyuan",
+    "enabled": 1,
+    "hf_author": "tencent"
+  },
+  {
+    "source_id": "s_hf_stepfun-ai",
+    "kind": "org_blog",
+    "name": "StepFun on Hugging Face",
+    "url": "https://huggingface.co/stepfun-ai",
+    "org": "StepFun",
+    "group_name": null,
+    "enabled": 1,
+    "hf_author": "stepfun-ai"
+  },
+  {
+    "source_id": "s_hf_baai",
+    "kind": "org_blog",
+    "name": "BAAI on Hugging Face",
+    "url": "https://huggingface.co/BAAI",
+    "org": "BAAI",
+    "group_name": null,
+    "enabled": 1,
+    "hf_author": "BAAI"
+  },
+  {
+    "source_id": "s_quiver_blog",
+    "kind": "org_blog",
+    "name": "QuiverAI Blog",
+    "url": "https://quiver.ai/blog.xml",
+    "org": "QuiverAI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_quiver_changelog",
+    "kind": "org_blog",
+    "name": "QuiverAI Changelog",
+    "url": "https://quiver.ai/changelog.xml",
+    "org": "QuiverAI",
+    "group_name": null,
+    "enabled": 1
+  },
+  {
+    "source_id": "s_auto_hcompany",
+    "kind": "org_blog",
+    "name": "H Company",
+    "url": "https://hcompany.ai/newsroom",
+    "post_dir": "/newsroom/",
+    "org": "H Company",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://hcompany.ai/newsroom/holo4"
+    }
+  },
+  {
+    "source_id": "s_auto_fastinolabs",
+    "kind": "org_blog",
+    "name": "Fastino Labs",
+    "url": "https://fastino.ai/blog",
+    "post_dir": "/blog/",
+    "org": "Fastino Labs",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://fastino.ai/blog/gliner-2-5-decide-open-weight-decision-model"
+    }
+  },
+  {
+    "source_id": "s_auto_manusai",
+    "kind": "org_blog",
+    "name": "Manus AI",
+    "url": "https://manus.im/blog",
+    "post_dir": "/blog/",
+    "org": "Manus AI",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://manus.im/blog/introducing-manus-2-0"
+    }
+  },
+  {
+    "source_id": "s_auto_sharpa",
+    "kind": "org_blog",
+    "name": "Sharpa",
+    "url": "https://www.sharpa.com/news",
+    "post_dir": "/blogs/news/",
+    "org": "Sharpa",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://www.sharpa.com/blogs/news/sharpa-launches-three-flagship-products-at-iros-pushing-the-boundaries-of-dexterous-manipulation"
+    }
+  },
+  {
+    "source_id": "s_auto_thebiologicalcomputingco",
+    "kind": "org_blog",
+    "name": "The Biological Computing Co.",
+    "url": "https://www.tbc.co/blog",
+    "post_dir": "/post/",
+    "org": "The Biological Computing Co.",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://www.tbc.co/post/aws-partnership"
+    }
+  },
+  {
+    "source_id": "s_auto_elevenlabs",
+    "kind": "org_blog",
+    "name": "ElevenLabs",
+    "url": "https://elevenlabs.io/blog",
+    "post_dir": "/blog/",
+    "org": "ElevenLabs",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "bench:artificialanalysis",
+      "found": "index with dated posts",
+      "evidence": "text-to-speech/leaderboard/provider-voice, text-to-speech/leaderboard/controlled-voice, music/leaderboard/instrumental"
+    }
+  },
+  {
+    "source_id": "s_auto_perceptron",
+    "kind": "org_blog",
+    "name": "Perceptron",
+    "url": "https://www.perceptron.inc/blog",
+    "post_dir": "/blog/",
+    "org": "Perceptron",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "bench:openrouter",
+      "found": "index with dated posts",
+      "evidence": "added 2026-09-26"
+    }
+  },
+  {
+    "source_id": "s_auto_prismml",
+    "kind": "org_blog",
+    "name": "PrismML",
+    "url": "https://prismml.com/news/rss.xml",
+    "org": "PrismML",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "bench:openrouter",
+      "found": "feed at a common path",
+      "evidence": "added 2026-09-19"
+    }
+  },
+  {
+    "source_id": "s_auto_upstage",
+    "kind": "org_blog",
+    "name": "Upstage",
+    "url": "https://www.upstage.ai/blog",
+    "post_dir": "/blog/en/",
+    "org": "Upstage",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "bench:openrouter",
+      "found": "index with dated posts",
+      "evidence": "added 2026-09-23"
+    }
+  },
+  {
+    "source_id": "s_auto_lucidquery",
+    "kind": "org_blog",
+    "name": "LucidQuery",
+    "url": "https://lucidquery.com/blog",
+    "post_dir": "/blog/",
+    "org": "LucidQuery",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-09-30",
+      "via": "bench:designarena",
+      "found": "index with dated posts",
+      "evidence": "3d-design, code, data-viz"
+    }
+  },
+  {
+    "source_id": "s_alibaba_alibaba_cloud_community_blog",
+    "kind": "org_blog",
+    "name": "Alibaba Cloud Community Blog",
+    "url": "https://www.alibabacloud.com/blog",
+    "org": "Alibaba",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_cohere_cohere_docs_changelog",
+    "kind": "org_blog",
+    "name": "Cohere Docs Changelog",
+    "url": "https://docs.cohere.com/changelog.rss",
+    "org": "Cohere",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://docs.cohere.com/changelog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_dena_dena_engineering_blog",
+    "kind": "org_blog",
+    "name": "DeNA Engineering Blog",
+    "url": "https://engineering.dena.com/blog/index.xml",
+    "org": "DeNA",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://engineering.dena.com/blog/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_huawei_huawei_newsroom",
+    "kind": "org_blog",
+    "org": "Huawei",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Huawei Newsroom",
+    "url": "https://www.huawei.com/en/rss-feeds/huawei-updates/rss",
+    "honest_ua": 1,
+    "ai_only": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_mit_mit_news_artificial_intelligence_topic",
+    "kind": "org_blog",
+    "name": "MIT News - Artificial Intelligence topic",
+    "url": "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml",
+    "org": "MIT",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://news.mit.edu/topic/artificial-intelligence2"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_mercari_mercari_engineering_blog_english",
+    "kind": "org_blog",
+    "name": "Mercari Engineering Blog (English)",
+    "url": "https://engineering.mercari.com/en/blog/feed.xml",
+    "org": "Mercari",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://engineering.mercari.com/en/blog/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_perplexity_perplexity_api_docs_changelog",
+    "kind": "org_blog",
+    "name": "Perplexity API Docs Changelog",
+    "url": "https://docs.perplexity.ai/docs/resources/changelog/rss.xml",
+    "org": "Perplexity",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://docs.perplexity.ai/changelog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_prismml_prismml_blog",
+    "kind": "org_blog",
+    "name": "PrismML Blog",
+    "url": "https://prismml.com/blog",
+    "org": "PrismML",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_salesforce_salesforce_engineering_blog",
+    "kind": "org_blog",
+    "name": "Salesforce Engineering Blog",
+    "url": "https://engineering.salesforce.com/feed/",
+    "org": "Salesforce",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://engineering.salesforce.com/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_stanford_hazy_research_blog",
+    "kind": "org_blog",
+    "name": "Hazy Research Blog",
+    "url": "https://hazyresearch.stanford.edu/blog",
+    "org": "Stanford",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_university_of_oxford_oatml_blog",
+    "kind": "org_blog",
+    "org": "University of Oxford",
+    "group_name": null,
+    "enabled": 1,
+    "name": "OATML Blog",
+    "url": "https://oatml.cs.ox.ac.uk/blog.html",
+    "honest_ua": 1,
+    "post_prefix": "/blog/20",
+    "added": "2026-10-04 dev/changelog sweep",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_zhipu_ai_z_ai_api_release_notes",
+    "kind": "org_blog",
+    "name": "Z.ai API Release Notes",
+    "url": "https://docs.z.ai/release-notes/new-released/rss.xml",
+    "org": "Zhipu AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://docs.z.ai/release-notes/new-released"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_amd_rocm_blogs",
+    "kind": "org_blog",
+    "name": "ROCm Blogs",
+    "url": "https://rocm.blogs.amd.com/blog/atom.xml",
+    "org": "AMD",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://rocm.blogs.amd.com/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_anthropic_claude_developer_blog_claude_dev",
+    "kind": "org_blog",
+    "name": "Claude developer blog (claude.dev)",
+    "url": "https://claude.dev/rss.xml",
+    "org": "Anthropic",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://claude.dev/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_anthropic_claude_blog_claude_com_blog",
+    "kind": "org_blog",
+    "name": "Claude blog (claude.com/blog)",
+    "url": "https://claude.com/blog",
+    "org": "Anthropic",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_anthropic_claude_platform_release_notes",
+    "kind": "org_blog",
+    "name": "Claude Platform release notes",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview",
+    "org": "Anthropic",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_anthropic_claude_code_releases_github",
+    "kind": "org_blog",
+    "name": "Claude Code releases (GitHub)",
+    "url": "https://github.com/anthropics/claude-code/releases",
+    "org": "Anthropic",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "gh_releases": "anthropics/claude-code"
+  },
+  {
+    "source_id": "s_anthropic_frontier_red_team",
+    "kind": "org_blog",
+    "name": "Frontier Red Team",
+    "url": "https://www.anthropic.com/research/team/frontier-red-team",
+    "org": "Anthropic",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_cursor_cursor_blog",
+    "kind": "org_blog",
+    "name": "Cursor Blog",
+    "url": "https://cursor.com/blog",
+    "org": "Cursor",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_cursor_cursor_changelog",
+    "kind": "org_blog",
+    "name": "Cursor Changelog",
+    "url": "https://cursor.com/changelog/rss.xml",
+    "org": "Cursor",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://cursor.com/changelog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_deepseek_deepseek_api_docs_news_updates",
+    "kind": "org_blog",
+    "name": "DeepSeek API Docs news/updates",
+    "url": "https://api-docs.deepseek.com/updates",
+    "org": "DeepSeek",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_elevenlabs_elevenlabs_docs_changelog",
+    "kind": "org_blog",
+    "name": "ElevenLabs Docs Changelog",
+    "url": "https://elevenlabs.io/docs/changelog.rss",
+    "org": "ElevenLabs",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://elevenlabs.io/docs/changelog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_jetbrains_jetbrains_ai_blog",
+    "kind": "org_blog",
+    "name": "JetBrains AI Blog",
+    "url": "https://blog.jetbrains.com/ai/feed/",
+    "org": "JetBrains",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://blog.jetbrains.com/ai/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_ly_corporation_ly_corporation_tech_blog_english",
+    "kind": "org_blog",
+    "name": "LY Corporation Tech Blog (English)",
+    "url": "https://techblog.lycorp.co.jp/en/feed/index.xml",
+    "org": "LY Corporation",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://techblog.lycorp.co.jp/en/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_meta_engineering_at_meta",
+    "kind": "org_blog",
+    "name": "Engineering at Meta",
+    "url": "https://engineering.fb.com/feed/",
+    "org": "Meta",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://engineering.fb.com/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_mistral_mistral_docs_changelog",
+    "kind": "org_blog",
+    "name": "Mistral Docs Changelog",
+    "url": "https://docs.mistral.ai/resources/changelogs",
+    "org": "Mistral",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "sections": "h2",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_nvidia_nvidia_newsroom",
+    "kind": "org_blog",
+    "name": "NVIDIA Newsroom",
+    "url": "https://nvidianews.nvidia.com/rss.xml",
+    "org": "NVIDIA",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://nvidianews.nvidia.com/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_pika_pika_blog_pika_art",
+    "kind": "org_blog",
+    "name": "Pika Blog (pika.art)",
+    "url": "https://pika.art/blog",
+    "org": "Pika",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_scale_ai_scale_labs_blog",
+    "kind": "org_blog",
+    "name": "Scale Labs Blog",
+    "url": "https://labs.scale.com/blog",
+    "org": "Scale AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "post_prefix": "/blog/",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_black_forest_labs_bfl_api_release_notes",
+    "kind": "org_blog",
+    "name": "BFL API release notes",
+    "url": "https://docs.bfl.ml/release-notes/rss.xml",
+    "org": "Black Forest Labs",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://docs.bfl.ai/release-notes"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_elyza_elyza_tech_blog_zenn_publication",
+    "kind": "org_blog",
+    "name": "ELYZA Tech Blog (Zenn publication)",
+    "url": "https://zenn.dev/p/elyza/feed",
+    "org": "ELYZA",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://zenn.dev/p/elyza"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_liquid_ai_liquid_ai_blog_models",
+    "kind": "org_blog",
+    "name": "Liquid AI blog (models)",
+    "url": "https://www.liquid.ai/news/models",
+    "org": "Liquid AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_liquid_ai_liquid_ai_research",
+    "kind": "org_blog",
+    "name": "Liquid AI research",
+    "url": "https://www.liquid.ai/research",
+    "org": "Liquid AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_microsoft_microsoft_foundry_dev_blog",
+    "kind": "org_blog",
+    "name": "Microsoft Foundry dev blog",
+    "url": "https://devblogs.microsoft.com/foundry/feed/",
+    "org": "Microsoft",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://devblogs.microsoft.com/foundry/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_microsoft_what_s_new_in_microsoft_foundry",
+    "kind": "org_blog",
+    "name": "What's new in Microsoft Foundry",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/whats-new-foundry",
+    "org": "Microsoft",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_preferred_networks_pfn_tech_blog_english",
+    "kind": "org_blog",
+    "name": "PFN Tech Blog (English)",
+    "url": "https://www.preferred.jp/en/blog/tech",
+    "org": "Preferred Networks",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_shanghai_ai_lab_shanghai_ai_lab_news",
+    "kind": "org_blog",
+    "name": "Shanghai AI Lab news",
+    "url": "https://www.shlab.org.cn/info",
+    "org": "Shanghai AI Lab",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_toyota_tri_publications",
+    "kind": "org_blog",
+    "name": "TRI publications",
+    "url": "https://www.tri.global/publications",
+    "org": "Toyota",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_uc_berkeley_berkeley_rdi_blog",
+    "kind": "org_blog",
+    "name": "Berkeley RDI blog",
+    "url": "https://rdi.berkeley.edu/blog",
+    "org": "UC Berkeley",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_vllm_vllm_blog",
+    "kind": "org_blog",
+    "name": "vLLM blog",
+    "url": "https://vllm.ai/blog/rss.xml",
+    "org": "vLLM",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://vllm.ai/blog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_amazon_aws_news_blog",
+    "kind": "org_blog",
+    "name": "AWS News Blog",
+    "url": "https://aws.amazon.com/blogs/aws/feed/",
+    "org": "Amazon",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://aws.amazon.com/blogs/aws/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_apple_apple_newsroom",
+    "kind": "org_blog",
+    "name": "Apple Newsroom",
+    "url": "https://www.apple.com/newsroom/rss-feed.rss",
+    "org": "Apple",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://www.apple.com/newsroom/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_cognition_devin_release_notes",
+    "kind": "org_blog",
+    "name": "Devin release notes",
+    "url": "https://docs.devin.ai/release-notes/overview/rss.xml",
+    "org": "Cognition",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://docs.devin.ai/release-notes/overview"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_cognition_windsurf_devin_desktop_changelog",
+    "kind": "org_blog",
+    "name": "Windsurf / Devin Desktop changelog",
+    "url": "https://docs.devin.ai/desktop/changelog/rss.xml",
+    "org": "Cognition",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://docs.devin.ai/desktop/changelog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_eth_zurich_eth_ai_center_news",
+    "kind": "org_blog",
+    "name": "ETH AI Center news",
+    "url": "https://ai.ethz.ch/news-and-events/ai-center-news.html",
+    "org": "ETH Zurich",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_metr_metr_notes",
+    "kind": "org_blog",
+    "name": "METR Notes",
+    "url": "https://metr.org/feed.xml",
+    "org": "METR",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://metr.org/notes/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_mila_mila_research_blog",
+    "kind": "org_blog",
+    "org": "Mila",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Mila research blog",
+    "url": "https://mila.quebec/en/research/blog",
+    "honest_ua": 1,
+    "post_prefix": "/en/article/",
+    "added": "2026-10-04 dev/changelog sweep",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_nii_llm_jp_blog",
+    "kind": "org_blog",
+    "name": "LLM-jp blog",
+    "url": "https://llm-jp.nii.ac.jp/blog/feed/",
+    "org": "NII",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://llm-jp.nii.ac.jp/blog/"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_openai_openai_api_changelog",
+    "kind": "org_blog",
+    "name": "OpenAI API changelog",
+    "url": "https://developers.openai.com/api/docs/changelog",
+    "org": "OpenAI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "blocks": "data-variant=\"outline\">(?P<date>[A-Z][a-z]{2} \\d{1,2})</div>",
+    "block_body": "(?s)(<div class=\"_MarkdownContent.*)",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_openai_chatgpt_codex_changelog",
+    "kind": "org_blog",
+    "name": "ChatGPT & Codex changelog",
+    "url": "https://developers.openai.com/codex/changelog/rss.xml",
+    "org": "OpenAI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://learn.chatgpt.com/docs/changelog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_openai_codex_github_releases",
+    "kind": "org_blog",
+    "name": "Codex GitHub releases",
+    "url": "https://github.com/openai/codex/releases",
+    "org": "OpenAI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "gh_releases": "openai/codex"
+  },
+  {
+    "source_id": "s_openai_openai_developers_blog",
+    "kind": "org_blog",
+    "name": "OpenAI Developers blog",
+    "url": "https://developers.openai.com/blog",
+    "org": "OpenAI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "post_prefix": "/blog/",
+    "byline_chars": 16000,
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_perceptron_perceptron_api_release_notes",
+    "kind": "org_blog",
+    "name": "Perceptron API release notes",
+    "url": "https://docs.perceptron.inc/perceptron-mk1.5/changelog",
+    "org": "Perceptron",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_replit_replit_blog",
+    "kind": "org_blog",
+    "name": "Replit Blog",
+    "url": "https://replit.com/blog/feed.xml",
+    "org": "Replit",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://replit.com/blog"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_replit_replit_docs_changelog",
+    "kind": "org_blog",
+    "name": "Replit docs changelog",
+    "url": "https://docs.replit.com/updates",
+    "org": "Replit",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_sharpa_sharpa_research_blog",
+    "kind": "org_blog",
+    "name": "Sharpa research blog",
+    "url": "https://www.sharpa.com/blogs/research.atom",
+    "org": "Sharpa",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://www.sharpa.com/blogs/research"
+    ],
+    "added": "2026-10-04 dev/changelog sweep"
+  },
+  {
+    "source_id": "s_xiaomi_xiaomi_mimo_model_release_updates",
+    "kind": "org_blog",
+    "name": "Xiaomi MiMo model release updates",
+    "url": "https://mimo.mi.com/docs/en-US/updates/model",
+    "org": "Xiaomi",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "sections": "h2",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_harvey_harvey_blog",
+    "kind": "org_blog",
+    "name": "Harvey blog",
+    "url": "https://www.harvey.ai/blog",
+    "org": "Harvey",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_writer_writer_engineering_blog",
+    "kind": "org_blog",
+    "name": "Writer engineering blog",
+    "url": "https://writer.com/engineering/",
+    "org": "Writer",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_suno_suno_blog",
+    "kind": "org_blog",
+    "name": "Suno blog",
+    "url": "https://suno.com/blog",
+    "org": "Suno",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_lovable_lovable_blog",
+    "kind": "org_blog",
+    "name": "Lovable blog",
+    "url": "https://lovable.dev/blog",
+    "org": "Lovable",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_sierra_sierra_blog_product_engineering_research",
+    "kind": "org_blog",
+    "name": "Sierra blog (product/engineering/research)",
+    "url": "https://sierra.ai/blog",
+    "org": "Sierra",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_decagon_decagon_blog",
+    "kind": "org_blog",
+    "name": "Decagon blog",
+    "url": "https://decagon.ai/blog",
+    "org": "Decagon",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_openevidence_openevidence_announcements",
+    "kind": "org_blog",
+    "name": "OpenEvidence announcements",
+    "url": "https://www.openevidence.com/announcements",
+    "org": "OpenEvidence",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_heygen_heygen_research",
+    "kind": "org_blog",
+    "name": "HeyGen research",
+    "url": "https://www.heygen.com/research",
+    "org": "HeyGen",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_character_ai_character_ai_blog",
+    "kind": "org_blog",
+    "name": "Character.AI blog",
+    "url": "https://blog.character.ai/",
+    "org": "Character.AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://blog.character.ai/rss/"
+    ],
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_samsung_samsung_semiconductor_newsroom",
+    "kind": "org_blog",
+    "name": "Samsung Semiconductor Newsroom",
+    "url": "https://news.samsungsemiconductor.com/global/",
+    "org": "Samsung",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://news.samsungsemiconductor.com/global/feed/"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_micron_micron_blog",
+    "kind": "org_blog",
+    "org": "Micron",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Micron Blog",
+    "url": "https://www.micron.com/about/blog",
+    "render": 1,
+    "honest_ua": 1,
+    "ai_only": 1,
+    "post_prefix": "/about/blog/",
+    "added": "2026-10-05 major AI-industry sweep",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_lambda_lambda_blog",
+    "kind": "org_blog",
+    "name": "Lambda Blog",
+    "url": "https://lambda.ai/blog",
+    "org": "Lambda",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://lambda.ai/blog/rss.xml"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_lightmatter_lightmatter_press_releases",
+    "kind": "org_blog",
+    "name": "Lightmatter Press Releases",
+    "url": "https://lightmatter.co/press-releases/",
+    "org": "Lightmatter",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_d_matrix_d_matrix_blog",
+    "kind": "org_blog",
+    "name": "d-Matrix Blog",
+    "url": "https://www.d-matrix.ai/blog/",
+    "org": "d-Matrix",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_datadog_datadog_blog",
+    "kind": "org_blog",
+    "name": "Datadog Blog",
+    "url": "https://www.datadoghq.com/blog/",
+    "org": "Datadog",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://www.datadoghq.com/blog/index.xml"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_datadog_datadog_engineering_blog",
+    "kind": "org_blog",
+    "name": "Datadog Engineering Blog",
+    "url": "https://www.datadoghq.com/blog/engineering/",
+    "org": "Datadog",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://www.datadoghq.com/blog/engineering/index.xml"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_mongodb_mongodb_blog",
+    "kind": "org_blog",
+    "name": "MongoDB Blog",
+    "url": "https://www.mongodb.com/company/blog",
+    "org": "MongoDB",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_elastic_elasticsearch_labs",
+    "kind": "org_blog",
+    "name": "Elasticsearch Labs",
+    "url": "https://www.elastic.co/search-labs",
+    "org": "Elastic",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://www.elastic.co/search-labs/rss/feed"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_cloudflare_the_cloudflare_blog",
+    "kind": "org_blog",
+    "name": "The Cloudflare Blog",
+    "url": "https://blog.cloudflare.com/",
+    "org": "Cloudflare",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://blog.cloudflare.com/rss/"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_gitlab_gitlab_releases",
+    "kind": "org_blog",
+    "name": "GitLab Releases",
+    "url": "https://about.gitlab.com/releases/",
+    "org": "GitLab",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://about.gitlab.com/releases.xml"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_shopify_shopify_engineering",
+    "kind": "org_blog",
+    "name": "Shopify Engineering",
+    "url": "https://shopify.engineering/",
+    "org": "Shopify",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://shopify.engineering/blog.atom"
+    ],
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_reflection_ai_reflection_blog",
+    "kind": "org_blog",
+    "org": "Reflection AI",
+    "group_name": null,
+    "enabled": 1,
+    "name": "Reflection blog",
+    "url": "https://reflection.ai/blog",
+    "honest_ua": 1,
+    "post_prefix": "/blog/",
+    "added": "2026-10-05 major AI-industry sweep",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_poolside_poolside_blog",
+    "kind": "org_blog",
+    "name": "Poolside blog",
+    "url": "https://poolside.ai/blog",
+    "org": "Poolside",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_poolside_poolside_newsroom",
+    "kind": "org_blog",
+    "name": "Poolside newsroom",
+    "url": "https://poolside.ai/newsroom",
+    "org": "Poolside",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_magic_magic_blog",
+    "kind": "org_blog",
+    "name": "Magic blog",
+    "url": "https://magic.dev/blog",
+    "org": "Magic",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_inception_inception_blog",
+    "kind": "org_blog",
+    "name": "Inception blog",
+    "url": "https://www.inceptionlabs.ai/blog",
+    "org": "Inception",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_inception_inception_research",
+    "kind": "org_blog",
+    "name": "Inception research",
+    "url": "https://www.inceptionlabs.ai/research",
+    "org": "Inception",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_nous_research_nous_research_blog",
+    "kind": "org_blog",
+    "name": "Nous Research blog",
+    "url": "https://nousresearch.com/blog",
+    "org": "Nous Research",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_reka_reka_news",
+    "kind": "org_blog",
+    "name": "Reka news",
+    "url": "https://reka.ai/news",
+    "org": "Reka",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_isomorphic_labs_isomorphic_labs_news",
+    "kind": "org_blog",
+    "name": "Isomorphic Labs news",
+    "url": "https://www.isomorphiclabs.com/news",
+    "org": "Isomorphic Labs",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_hume_ai_hume_research",
+    "kind": "org_blog",
+    "name": "Hume research",
+    "url": "https://www.hume.ai/research",
+    "org": "Hume AI",
+    "group_name": null,
+    "enabled": 0,
+    "disabled": "2026-10-07 owner: every item was a product page (voiceeq-platform, user-testing, contact-form)",
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_figure_ai_figure_news",
+    "kind": "org_blog",
+    "name": "Figure News",
+    "url": "https://www.figure.ai/news",
+    "org": "Figure AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_boston_dynamics_boston_dynamics_blog",
+    "kind": "org_blog",
+    "name": "Boston Dynamics Blog",
+    "url": "https://bostondynamics.com/blog/",
+    "org": "Boston Dynamics",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_agility_robotics_agility_content",
+    "kind": "org_blog",
+    "name": "Agility Content",
+    "url": "https://www.agilityrobotics.com/content",
+    "org": "Agility Robotics",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_skild_ai_skild_ai_blog",
+    "kind": "org_blog",
+    "name": "Skild AI Blog",
+    "url": "https://www.skild.ai/blogs",
+    "org": "Skild AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_unitree_robotics_unitree_news_center",
+    "kind": "org_blog",
+    "name": "Unitree News Center",
+    "url": "https://www.unitree.com/news",
+    "org": "Unitree Robotics",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_agibot_agibot_newsroom",
+    "kind": "org_blog",
+    "name": "AGIBOT Newsroom",
+    "url": "https://www.agibot.com/news",
+    "org": "AGIBOT",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_generalist_ai_generalist_blog",
+    "kind": "org_blog",
+    "name": "Generalist Blog",
+    "url": "https://generalistai.com/blog",
+    "org": "Generalist AI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_dyna_robotics_dyna_research",
+    "kind": "org_blog",
+    "name": "Dyna Research",
+    "url": "https://www.dyna.co/research",
+    "org": "Dyna Robotics",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_waymo_waymo_blog",
+    "kind": "org_blog",
+    "name": "Waymo Blog",
+    "url": "https://waymo.com/blog/",
+    "org": "Waymo",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://waymo.com/blog/rss.xml"
+    ],
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_wayve_wayve_thinking",
+    "kind": "org_blog",
+    "name": "Wayve Thinking",
+    "url": "https://wayve.ai/thinking/",
+    "org": "Wayve",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_aurora_innovation_aurora_newsroom",
+    "kind": "org_blog",
+    "name": "Aurora Newsroom",
+    "url": "https://aurora.tech/newsroom",
+    "org": "Aurora Innovation",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "extra_urls": [
+      "https://aurora.tech/rss.xml"
+    ],
+    "added": "2026-10-05 major AI-industry sweep"
+  },
+  {
+    "source_id": "s_auto_talusbio",
+    "kind": "org_blog",
+    "name": "Talus Bio",
+    "url": "https://blog.talus.bio/feed",
+    "org": "Talus Bio",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-06",
+      "via": "gpt:news",
+      "found": "feed named by ChatGPT, read here",
+      "evidence": "https://blog.talus.bio/p/try-ptarmigan-1-structure-free-drug"
+    }
+  },
+  {
+    "source_id": "s_palantir_foundry_aip_announcements",
+    "kind": "org_blog",
+    "name": "Foundry/AIP Announcements",
+    "url": "https://www.palantir.com/docs/foundry/announcements/",
+    "org": "Palantir",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "sections": "h2",
+    "ai_only": 1,
+    "added": "2026-10-05 major AI-industry sweep; read as dated sections 2026-10-06"
+  },
+  {
+    "source_id": "s_hugging_face_hugging_face_hub_changelog",
+    "kind": "org_blog",
+    "name": "Hugging Face Hub Changelog",
+    "url": "https://huggingface.co/changelog",
+    "org": "Hugging Face",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "blocks": "<article\\b",
+    "block_href": "<a href=\"(/changelog/[^\"#]+)\"",
+    "block_title": "<a href=\"/changelog/[^\"#]+\"[^>]*>(.*?)</a>",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_xai_xai_api_release_notes",
+    "kind": "org_blog",
+    "name": "xAI API release notes",
+    "url": "https://docs.x.ai/developers/release-notes",
+    "org": "xAI",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "blocks": "<h3 id=\"(?P<id>[^\"]+)\"[^>]*>(?P<title>.*?)</h3>",
+    "block_dates": "<div class=\"relative\">([A-Z][a-z]+ \\d{1,2})<span",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_runway_runway_product_changelog",
+    "kind": "org_blog",
+    "name": "Runway Product Changelog",
+    "url": "https://runway.com/changelog",
+    "org": "Runway",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "blocks": "<div class=\"lg:w-2/12 rw-bodycopy5[^\"]*\">(?P<date>[^<]{4,30})</div>",
+    "block_title": "class=\"rw-h5[^\"]*\"[^>]*>(.*?)</(?:div|a)>",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_cerebras_cerebras_inference_changelog",
+    "kind": "org_blog",
+    "name": "Cerebras Inference changelog",
+    "url": "https://inference-docs.cerebras.ai/support/change-log",
+    "org": "Cerebras",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "blocks": "class=\"update [^\"]*update-container\" id=\"(?P<id>[^\"]+)\"",
+    "block_title": "(?s)<strong[^>]*>(.*?)</strong>",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_minimax_minimax_platform_release_notes_models",
+    "kind": "org_blog",
+    "name": "MiniMax Platform Release Notes (models)",
+    "url": "https://platform.minimax.io/docs/release-notes/models",
+    "org": "MiniMax",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-04 dev/changelog sweep",
+    "blocks": "(?s)<h4\\b[^>]*id=\"(?P<id>[^\"]+)\"[^>]*>(?P<date>.*?)</h4>",
+    "block_title": "(?s)<h2\\b[^>]*>(.*?)</h2>",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_lovable_lovable_changelog",
+    "kind": "org_blog",
+    "name": "Lovable changelog",
+    "url": "https://docs.lovable.dev/changelog",
+    "org": "Lovable",
+    "group_name": null,
+    "enabled": 1,
+    "honest_ua": 1,
+    "added": "2026-10-05 major AI-industry sweep",
+    "blocks": "<h3\\b[^>]*id=\"(?P<id>[^\"]+)\"[^>]*>(?P<title>.*?)</h3>",
+    "block_dates": "update-container\" id=\"([a-z]{3}-\\d{1,2}-\\d{4})\"",
+    "fixed": "2026-10-06"
+  },
+  {
+    "source_id": "s_auto_stackblitz",
+    "kind": "org_blog",
+    "name": "StackBlitz, Inc.",
+    "url": "https://bolt.new/blog",
+    "org": "StackBlitz, Inc.",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "auto": {
+      "added": "2026-10-13",
+      "via": "bench:designarena",
+      "found": "index with dated posts",
+      "evidence": "builder"
+    }
+  },
+  {
+    "source_id": "s_auto_theinformation",
+    "kind": "org_blog",
+    "name": "The Information",
+    "url": "https://www.theinformation.com/feed",
+    "org": "The Information",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "feed at a common path",
+      "evidence": "28日で 32 件（hackernews, linuxdo, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_spotify",
+    "kind": "org_blog",
+    "name": "spotify",
+    "url": "https://engineering.atspotify.com/",
+    "org": "spotify",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/category/",
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 28 件（cases, linuxdo, youtube）"
+    }
+  },
+  {
+    "source_id": "s_auto_precisely",
+    "kind": "org_blog",
+    "name": "precisely",
+    "url": "https://www.precisely.com/feed/",
+    "org": "precisely",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "feed linked from https://www.precisely.com/blog",
+      "evidence": "28日で 10 件（cases, hackernews, journals, ux_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_unity",
+    "kind": "org_blog",
+    "name": "Unity",
+    "url": "https://unity.com/blog/feed",
+    "org": "Unity",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "feed at a common path",
+      "evidence": "28日で 10 件（cases, hackernews, linuxdo, news, org_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_andreessenhorowitz",
+    "kind": "org_blog",
+    "name": "Andreessen Horowitz",
+    "url": "https://a16z.com/news",
+    "org": "Andreessen Horowitz",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/podcast/",
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 8 件（news, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_asana",
+    "kind": "org_blog",
+    "name": "Asana",
+    "url": "https://asana.com/inside-asana",
+    "org": "Asana",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/inside-asana/",
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 7 件（org_blogs, ux_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_langchain",
+    "kind": "org_blog",
+    "name": "langchain",
+    "url": "https://www.langchain.com/blog/rss.xml",
+    "org": "langchain",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "feed at a common path",
+      "evidence": "28日で 5 件（cases, hf_trending, linuxdo）"
+    }
+  },
+  {
+    "source_id": "s_auto_sequoia",
+    "kind": "org_blog",
+    "name": "Sequoia",
+    "url": "https://sequoiacap.com/feed",
+    "org": "Sequoia",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "feed at a common path",
+      "evidence": "28日で 5 件（hackernews, linuxdo, news, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_ocp",
+    "kind": "org_blog",
+    "name": "OCP",
+    "url": "https://www.opencompute.org/feed",
+    "org": "OCP",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-13",
+      "via": "data:mentions",
+      "found": "feed at a common path",
+      "evidence": "28日で 4 件（cases, org_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_xingchenagi",
+    "kind": "org_blog",
+    "name": "Xingchen AGI Lab（星辰通用人工智能实验室）",
+    "url": "https://www.teleai.com.cn/learnMore",
+    "org": "Xingchen AGI Lab（星辰通用人工智能实验室）",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/learnMore/",
+    "auto": {
+      "added": "2026-10-20",
+      "via": "bench:openrouter",
+      "found": "index with dated posts",
+      "evidence": "added 2026-10-17"
+    }
+  },
+  {
+    "source_id": "s_auto_moondream",
+    "kind": "org_blog",
+    "name": "M87 Labs（Moondream）",
+    "url": "https://moondream.ai/blog",
+    "org": "M87 Labs（Moondream）",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "auto": {
+      "added": "2026-10-20",
+      "via": "bench:openrouter",
+      "found": "index with dated posts",
+      "evidence": "added 2026-10-16"
+    }
+  },
+  {
+    "source_id": "s_auto_qoder",
+    "kind": "org_blog",
+    "name": "Qoder",
+    "url": "https://qoder.com/blog",
+    "org": "Qoder",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "auto": {
+      "added": "2026-10-20",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 20 件（linuxdo, org_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_nscale",
+    "kind": "org_blog",
+    "name": "Nscale",
+    "url": "https://www.nscale.com/blog",
+    "org": "Nscale",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/services/",
+    "auto": {
+      "added": "2026-10-20",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 19 件（hackernews, linuxdo, news, org_blogs, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_higgsfield",
+    "kind": "org_blog",
+    "name": "Higgsfield",
+    "url": "https://higgsfield.ai/blog/rss.xml",
+    "org": "Higgsfield",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-10-20",
+      "via": "data:mentions",
+      "found": "feed linked from https://higgsfield.ai/blog",
+      "evidence": "28日で 4 件（hackernews, linuxdo, news, org_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_particleai",
+    "kind": "org_blog",
+    "name": "Particle",
+    "url": "https://particle.ai/",
+    "org": "Particle",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/legal/",
+    "auto": {
+      "added": "2026-10-30",
+      "via": "bench:openrouter",
+      "found": "index with dated posts",
+      "evidence": "added 2026-10-29"
+    }
+  },
+  {
+    "source_id": "s_auto_hi3d",
+    "kind": "org_blog",
+    "name": "Hi3D",
+    "url": "https://hi3d.ai/blog",
+    "org": "Hi3D",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "auto": {
+      "added": "2026-10-30",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://github.com/hi3d-official/Hi3Dv1.0/releases"
+    }
+  },
+  {
+    "source_id": "s_auto_uber",
+    "kind": "org_blog",
+    "name": "Uber",
+    "url": "https://www.uber.com/us/en/blog/engineering/",
+    "org": "Uber",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/us/en/blog/",
+    "auto": {
+      "added": "2026-11-06",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 28 件（cases, linuxdo, news, org_blogs, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_openrouter",
+    "kind": "org_blog",
+    "name": "OpenRouter",
+    "url": "https://openrouter.ai/blog/feed.xml",
+    "org": "OpenRouter",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-06",
+      "via": "data:mentions",
+      "found": "feed named by ChatGPT, read here",
+      "evidence": "28日で 21 件（linuxdo, org_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_paloaltonetworks",
+    "kind": "org_blog",
+    "name": "Palo Alto Networks",
+    "url": "https://www.paloaltonetworks.com/blog/feed/",
+    "org": "Palo Alto Networks",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-06",
+      "via": "data:mentions",
+      "found": "feed linked from https://www.paloaltonetworks.com/blog/",
+      "evidence": "28日で 11 件（cases, news, org_blogs, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_cisco",
+    "kind": "org_blog",
+    "name": "Cisco",
+    "url": "https://newsroom.cisco.com/c/services/i/servlets/newsroom/rssfeed.json",
+    "org": "Cisco",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-06",
+      "via": "data:mentions",
+      "found": "feed named by ChatGPT, read here",
+      "evidence": "28日で 8 件（linuxdo, news, org_blogs）"
+    }
+  },
+  {
+    "source_id": "s_auto_dropbox",
+    "kind": "org_blog",
+    "name": "Dropbox",
+    "url": "https://blog.dropbox.com/feed/",
+    "org": "Dropbox",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-06",
+      "via": "data:mentions",
+      "found": "feed linked from https://blog.dropbox.com/",
+      "evidence": "28日で 4 件（cases, linuxdo, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_digitalocean",
+    "kind": "org_blog",
+    "name": "DigitalOcean",
+    "url": "https://www.digitalocean.com/blog/rss",
+    "org": "DigitalOcean",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-06",
+      "via": "data:mentions",
+      "found": "feed named by ChatGPT, read here",
+      "evidence": "28日で 4 件（linuxdo, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_cadence",
+    "kind": "org_blog",
+    "name": "Cadence",
+    "url": "https://www.cadence.com/blog",
+    "org": "Cadence",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/tags/",
+    "auto": {
+      "added": "2026-11-06",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 4 件（cases, linuxdo, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_cobalt",
+    "kind": "org_blog",
+    "name": "Cobalt",
+    "url": "https://cobaltcode.ai/blog",
+    "org": "Cobalt",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "auto": {
+      "added": "2026-11-06",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://cobaltcode.ai/blog"
+    }
+  },
+  {
+    "source_id": "s_auto_sidekickrobotics",
+    "kind": "org_blog",
+    "name": "Sidekick Robotics",
+    "url": "https://www.sidekickrobotics.ai/news",
+    "org": "Sidekick Robotics",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/news/",
+    "auto": {
+      "added": "2026-11-06",
+      "via": "gpt:news",
+      "found": "index with dated posts",
+      "evidence": "https://www.sidekickrobotics.ai/news/introducing-team"
+    }
+  },
+  {
+    "source_id": "s_auto_zyphra",
+    "kind": "org_blog",
+    "name": "Zyphra Technologies, Inc.",
+    "url": "https://zyphra.com/research/rss.xml",
+    "org": "Zyphra Technologies, Inc.",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-13",
+      "via": "bench:artificialanalysis",
+      "found": "feed linked from https://zyphra.com/our-work",
+      "evidence": "text-to-speech/leaderboard/provider-voice"
+    }
+  },
+  {
+    "source_id": "s_auto_kt",
+    "kind": "org_blog",
+    "name": "KT Corporation",
+    "url": "https://kode.kt.com/",
+    "org": "KT Corporation",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/article/",
+    "auto": {
+      "added": "2026-11-13",
+      "via": "bench:openrouter",
+      "found": "index with dated posts",
+      "evidence": "added 2026-11-06"
+    }
+  },
+  {
+    "source_id": "s_auto_stripe",
+    "kind": "org_blog",
+    "name": "Stripe",
+    "url": "https://stripe.com/blog",
+    "org": "Stripe",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "auto": {
+      "added": "2026-11-13",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 41 件（cases, linuxdo, news, org_blogs, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_litellm",
+    "kind": "org_blog",
+    "name": "LiteLLM",
+    "url": "https://docs.litellm.ai/blog/rss.xml",
+    "org": "LiteLLM",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-13",
+      "via": "data:mentions",
+      "found": "feed linked from https://docs.litellm.ai/blog",
+      "evidence": "28日で 12 件（cases, linuxdo, org_blogs, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_tsmc",
+    "kind": "org_blog",
+    "name": "TSMC",
+    "url": "https://www.tsmc.com/",
+    "org": "TSMC",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/english/",
+    "auto": {
+      "added": "2026-11-13",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 10 件（linuxdo, news, org_blogs, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_hubspot",
+    "kind": "org_blog",
+    "name": "HubSpot",
+    "url": "https://www.hubspot.com/feed",
+    "org": "HubSpot",
+    "group_name": null,
+    "enabled": 1,
+    "auto": {
+      "added": "2026-11-13",
+      "via": "data:mentions",
+      "found": "feed at a common path",
+      "evidence": "28日で 6 件（linuxdo, news, org_blogs, theinformation）"
+    }
+  },
+  {
+    "source_id": "s_auto_ode",
+    "kind": "org_blog",
+    "name": "Ode",
+    "url": "https://www.ode.com/press",
+    "org": "Ode",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/press/",
+    "auto": {
+      "added": "2026-11-13",
+      "via": "data:mentions",
+      "found": "index with dated posts",
+      "evidence": "28日で 4 件（linuxdo, org_blogs, theinformation）"
+    }
+  }
+]

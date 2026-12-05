@@ -1,0 +1,501 @@
+"""Publish the radar's selected links as a static, company-first reading list.
+
+The digest decides which stories are worth reading. The site keeps those links
+available after delivery and uses the roster to file them without another
+judgement. Bodies are useful for matching, but only link metadata is published.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+import tempfile
+import unicodedata
+from collections import defaultdict
+from contextlib import closing
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from html import escape
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from . import digest, orgs, topics
+from .discover import mention_pattern
+from .paths import CONFIG, DB, STATE
+
+JST = timezone(timedelta(hours=9))
+SOURCE_LABELS = {
+    "org_blogs": "公式ブログ",
+    "linuxdo": "linux.do",
+    "v2ex": "V2EX",
+    "nodeseek": "NodeSeek",
+    "news": "Bloomberg",
+    "theinformation": "The Information",
+    "theinformation_feed": "The Information",
+    "cases": "事例",
+    "hf_trending": "HF トレンド",
+    "ux_blogs": "デザインブログ",
+}
+# The roster also holds catch-all routes and a few scraped placeholder names.
+# They do not name individual organisations.
+ROSTER_BUCKETS = {"and", "research", "university_other", "independent_researcher",
+                  "inference_stack", "devtool_vendor"}
+# Feed names that differ from the label and aliases of their roster entry.
+FEED_ALIASES = {
+    "allen institute for ai": "ai2",
+    "eth zurich": "eth",
+    "google deepmind": "google",
+    "mit csail": "mit",
+    "stanford hai": "stanford",
+    "stanford sail": "stanford",
+    "zhipu ai": "zhipu",
+}
+# Common words and ambiguous acronyms require their brand spelling in titles.
+# In bodies they often refer to a figure, a protocol, a person's name, etc.
+TITLE_ONLY = {
+    "apple", "arc", "aya", "bedrock", "cas", "cobalt", "codex", "cognition",
+    "command", "copilot", "cursor", "dolma", "elastic", "fair", "figure",
+    "firefly", "flux", "gemma", "granite", "hai", "harvey", "inkling", "instinct",
+    "kame", "lambda", "lovable", "magic", "mcp", "merlin", "meta", "mila",
+    "moonshot", "ode", "oracle", "particle", "perceptron", "perplexity", "pika",
+    "poolside", "precisely", "runway", "sail", "seal", "sierra", "snowflake",
+    "stripe", "tinker", "turing", "unity", "whisper", "windsurf", "writer",
+}
+EXTRA_ALIASES = {"Figure AI": ("Figure",), "Oracle": ("Oracle",)}
+# Followed like a company blog, but a newsroom: its stories are about other
+# companies, so they are filed by the names in them, not under the outlet.
+PRESS = {"The Information"}
+PAGE_MARKER = "<!-- radar.site -->\n"
+WINDOWS_FILENAMES = {"con", "prn", "aux", "nul",
+                     *(f"{prefix}{i}" for prefix in ("com", "lpt") for i in range(1, 10))}
+
+
+@dataclass(frozen=True)
+class Company:
+    name: str
+    slug: str
+
+
+OTHER = Company("その他", "other")
+
+
+@dataclass(frozen=True)
+class Article:
+    anchor: str
+    title: str
+    url: str
+    date: datetime
+    source: str
+    topic: str
+    also: tuple[tuple[str, str], ...]
+
+
+def _token(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _slug(name: str, taken: set[str]) -> str:
+    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    base = re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")[:72].rstrip("-")
+    if not base or base in taken or base in WINDOWS_FILENAMES:
+        base = f"{base or 'company'}-{_token(name)}"
+    taken.add(base)
+    return base
+
+
+def _roster() -> tuple[dict[str, Company], dict[Company, set[str]], set[str]]:
+    taken = {OTHER.slug}
+    by_key: dict[str, Company] = {}
+    by_name: dict[str, Company] = {}
+    names: dict[Company, set[str]] = {}
+    for record in sorted(orgs.load(), key=lambda o: o["key"]):
+        key = record["key"]
+        if key in ROSTER_BUCKETS:
+            continue
+        label = record["label"]
+        company = by_key[key] = Company(label, _slug(key, taken))
+        names[company] = {label, *record.get("aliases", ()), *record.get("models", ())}
+        for name in (label, *record.get("aliases", ())):
+            by_name.setdefault(name.casefold(), company)
+
+    feeds = json.loads((CONFIG / "org_feeds.json").read_text(encoding="utf-8"))
+    feed_names = {feed["org"].strip() for feed in feeds if feed.get("org")}
+    for name in sorted(feed_names | EXTRA_ALIASES.keys(), key=lambda s: (s.casefold(), s)):
+        folded = name.casefold()
+        company = by_key.get(FEED_ALIASES.get(folded, "")) or by_name.get(folded)
+        if company is None:
+            company = Company(name, _slug(name, taken))
+            names[company] = set()
+        by_name[folded] = company
+        names[company].update((name, *EXTRA_ALIASES.get(name, ())))
+    return by_name, names, taken
+
+
+def _patterns(names: dict[Company, set[str]]) -> list[tuple[Company, str, re.Pattern, bool]]:
+    patterns = []
+    for company, terms in names.items():
+        for term in sorted(terms):
+            term = term.strip()
+            if not term:
+                continue
+            title_only = term.casefold() in TITLE_ONLY
+            flags = re.ASCII if term.isascii() else 0
+            if title_only:
+                term = term[0].upper() + term[1:]
+            else:
+                flags |= re.IGNORECASE
+            patterns.append((company, term if title_only else term.lower(),
+                             mention_pattern(term, flags), title_only))
+    return patterns
+
+
+def _matches(title: str, body: str | None,
+             patterns: list[tuple[Company, str, re.Pattern, bool]]) -> set[Company]:
+    # A name in the title is what the story is about; the body is read only
+    # when the title names nobody. Otherwise a forum thread lands on every
+    # company its text happens to mention (one linux.do thread on Google's
+    # compute was filed under six, 2026-12-05).
+    for text in (title, f"{title}\n{body or ''}"):
+        lower = text.lower()
+        companies: set[Company] = set()
+        for company, term, pattern, title_only in patterns:
+            if company in companies:
+                continue
+            # The substring precheck avoids running hundreds of regexes on each body.
+            if title_only:
+                if term in title and pattern.search(title):
+                    companies.add(company)
+            elif term in lower and pattern.search(text):
+                companies.add(company)
+        if companies:
+            return companies
+    return set()
+
+
+def _web_url(url: str) -> bool:
+    # HTML escaping preserves the URL but does not make other schemes safe.
+    if not url or "\\" in url or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return False
+    try:
+        parts = urlsplit(url)
+        return (parts.scheme in ("http", "https") and bool(parts.hostname)
+                and parts.username is None and (parts.port is None or parts.port > 0))
+    except ValueError:
+        return False
+
+
+def _article(story: dict, route: str) -> Article:
+    seen = {story["url"]}
+    also = []
+    for item in story["also"]:
+        url = item["url"]
+        if url not in seen and _web_url(url):
+            seen.add(url)
+            also.append((SOURCE_LABELS.get(item["source"], "出典"), url))
+    subject = story["subject"]
+    if subject and subject.startswith(digest.ORG_KEY):
+        subject = topics.ORG_TOPIC
+    if route.startswith(digest.ORG_KEY) and (not subject or subject in topics.NOT_SENT):
+        subject = topics.ORG_TOPIC
+    return Article(
+        "item-" + _token(story["cluster_id"] or story["id"]),
+        story["title"], story["url"], datetime.fromisoformat(story["posted_at"]).astimezone(JST),
+        SOURCE_LABELS.get(story["source"], "出典"), topics.LABELS_JA.get(subject, ""),
+        tuple(also),
+    )
+
+
+def _groups(rows: list[dict]) -> dict[Company, list[Article]]:
+    by_name, names, taken = _roster()
+    patterns = [p for p in _patterns(names) if p[0].name not in PRESS]
+    # Keep explicit company routes even when a different source wins the cluster.
+    explicit_routes = {}
+    for row in rows:
+        subject = row["subject"] or ""
+        if subject.startswith(digest.ORG_KEY):
+            explicit_routes[row["id"]] = subject.removeprefix(digest.ORG_KEY).strip()
+        elif subject == topics.ORG_TOPIC and row["source"] in topics.GATE_EXEMPT:
+            org = (json.loads(row["metrics"] or "{}") or {}).get("org")
+            if org:
+                explicit_routes[row["id"]] = org.strip()
+    groups = defaultdict(list, {OTHER: []})
+    for story in digest._stories(rows):
+        route = digest._key_for(story)
+        if not route or not _web_url(story["url"]):
+            continue
+        assigned = {explicit_routes[mid] for mid in story["member_ids"] if mid in explicit_routes}
+        if route.startswith(digest.ORG_KEY):
+            assigned.add(route.removeprefix(digest.ORG_KEY).strip())
+        assigned -= PRESS
+        companies = set()
+        for label in sorted(assigned - {""}, key=lambda s: (s.casefold(), s)):
+            folded = label.casefold()
+            if folded not in by_name:
+                # Labels found only in stored routes can come and go with the window.
+                by_name[folded] = Company(label, _slug(f"company-{_token(folded)}-{label}", taken))
+            companies.add(by_name[folded])
+        if not companies:
+            companies = _matches(story["title"], story["body"], patterns)
+        article = _article(story, route)
+        for company in companies or {OTHER}:
+            groups[company].append(article)
+    for articles in groups.values():
+        articles.sort(key=lambda a: (a.date, a.anchor), reverse=True)
+    return dict(sorted(groups.items(), key=lambda pair: (
+        pair[0] == OTHER, -len(pair[1]), pair[0].name.casefold(), pair[0].slug)))
+
+
+def _time(date: datetime, date_only: bool = False) -> str:
+    if date_only:
+        local = date.date().isoformat()
+        return f'<time datetime="{local}">{local}</time>'
+    return f'<time datetime="{date.isoformat(timespec="minutes")}">{date:%Y-%m-%d %H:%M}</time>'
+
+
+def _page(title: str, content: str, footer: str, prefix: str = "") -> str:
+    return f"""<!doctype html>
+{PAGE_MARKER}<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)} | ニュースレーダー</title>
+<link rel="stylesheet" href="{prefix}style.css">
+</head>
+<body>
+<main>
+{content}
+</main>
+<footer>{footer}</footer>
+</body>
+</html>
+"""
+
+
+def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -> str:
+    rows = []
+    for company, articles in groups.items():
+        latest = f"最新 {_time(articles[0].date, date_only=True)}" if articles else "掲載なし"
+        rows.append(
+            f'<li><a href="c/{company.slug}.html">{escape(company.name)}</a>'
+            f'<span class="meta">{len(articles)}件 · {latest}</span></li>')
+    company_list = "\n".join(rows)
+    return _page("企業別一覧", f"""
+<header><h1>ニュースレーダー</h1><p>{len(groups) - 1}社 · {count}件</p></header>
+<section class="search" id="search" hidden>
+<label for="query">企業名・記事タイトルで検索</label>
+<input id="query" type="search" autocomplete="off">
+<p class="meta" id="search-status" role="status"></p>
+</section>
+<ul class="rows companies" id="companies">
+{company_list}
+</ul>
+<ul class="rows" id="results" hidden></ul>
+<script>{SEARCH_SCRIPT}</script>
+""", footer)
+
+
+def _external_link(url: str, label: str) -> str:
+    return f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(label)}</a>'
+
+
+def _company_page(company: Company, articles: list[Article], footer: str) -> str:
+    rows = []
+    for article in articles:
+        meta = " · ".join(filter(None, (_time(article.date), escape(article.source),
+                                       escape(article.topic))))
+        also = ""
+        if article.also:
+            links = " · ".join(_external_link(url, source) for source, url in article.also)
+            also = f'<div class="meta also">関連リンク {links}</div>'
+        rows.append(
+            f'<li id="{article.anchor}">{_external_link(article.url, article.title)}'
+            f'<div class="meta">{meta}</div>{also}</li>')
+    article_list = "\n".join(rows)
+    items = f'<ul class="rows">\n{article_list}\n</ul>' if rows else "<p>掲載記事はありません。</p>"
+    return _page(company.name, f"""
+<nav><a href="../index.html">← 企業別一覧</a></nav>
+<header><h1>{escape(company.name)}</h1><p>{len(articles)}件</p></header>
+{items}
+""", footer, "../")
+
+
+SEARCH_SCRIPT = """
+(() => {
+  const search = document.getElementById("search");
+  const query = document.getElementById("query");
+  const companies = document.getElementById("companies");
+  const results = document.getElementById("results");
+  const status = document.getElementById("search-status");
+  const normalize = text => text.normalize("NFKC").toLowerCase();
+  const link = (href, title) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = title;
+    return a;
+  };
+
+  fetch("index.json").then(response => {
+    if (!response.ok) throw new Error("一覧を読み込めません");
+    return response.json();
+  }).then(index => {
+    const filter = () => {
+      const term = normalize(query.value.trim());
+      companies.hidden = Boolean(term);
+      results.hidden = !term;
+      results.replaceChildren();
+      status.textContent = "";
+      if (!term) return;
+
+      const matches = document.createDocumentFragment();
+      let count = 0;
+      for (const company of index.companies) {
+        const items = company.items.filter(item => normalize(item.title).includes(term));
+        if (!normalize(company.name).includes(term) && !items.length) continue;
+        const href = "c/" + company.slug + ".html";
+        const row = document.createElement("li");
+        row.append(link(href, company.name + "（" + company.count + "件）"));
+        if (items.length) {
+          const list = document.createElement("ul");
+          for (const item of items) {
+            const entry = document.createElement("li");
+            entry.append(link(href + "#" + item.anchor, item.title));
+            list.append(entry);
+          }
+          row.append(list);
+        }
+        matches.append(row);
+        count += 1;
+      }
+      results.append(matches);
+      status.textContent = count ? count + "件の掲載先が見つかりました" : "一致する企業や記事がありません";
+    };
+    query.addEventListener("input", filter);
+    search.hidden = false;
+    filter();
+  }).catch(() => {});
+})();
+"""
+
+
+STYLE = """
+:root {
+  color-scheme: light dark;
+  --background: #f8f7f3;
+  --ink: #191e1d;
+  --muted: #4d5b56;
+  --rule: #d5ddd5;
+  --link: #096454;
+  --field: #fff;
+  font-family: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #171d1b;
+    --ink: #edf3ef;
+    --muted: #b5c8bc;
+    --rule: #374840;
+    --link: #8cdbc4;
+    --field: #222b27;
+  }
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 52rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: var(--background);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+header { padding: 1.25rem 0; }
+h1 { font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.2; margin: 0; letter-spacing: .025em; }
+header p { margin: .45rem 0 0; color: var(--muted); }
+a { color: var(--link); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .13em; }
+nav { font-size: .92rem; }
+.search { margin: 0 0 1.25rem; }
+.search label { display: block; font-weight: 600; }
+.search input {
+  width: 100%;
+  margin-top: .35rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--muted);
+  border-radius: .35rem;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+}
+.search p { margin: .35rem 0 0; }
+.search p:empty { display: none; }
+.rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.rows > li { padding: .8rem 0; border-bottom: 1px solid var(--rule); }
+.rows > li:target { outline: 2px solid var(--link); outline-offset: .2rem; }
+.rows > li > a { font-weight: 620; }
+.rows ul { padding-inline-start: 1.25rem; margin-top: .35rem; }
+.companies > li { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .15rem .9rem; }
+.meta, footer { color: var(--muted); font-size: .875rem; }
+.meta { margin-top: .22rem; }
+.companies .meta { margin-top: 0; font-variant-numeric: tabular-nums; }
+footer { margin-top: 1.75rem; }
+"""
+
+
+def _write(path: Path, content: str) -> None:
+    # Replace full files so a stopped build cannot leave half an index behind.
+    fh = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                     dir=path.parent, delete=False)
+    tmp = Path(fh.name)
+    try:
+        with fh:
+            fh.write(content)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def build(out: Path, days: int = 30) -> dict[str, int]:
+    """Write the site and return counts of companies, stories and unassigned stories."""
+    if days < 1:
+        raise ValueError("--days には 1 以上の整数を指定してください")
+    out = out.resolve()
+    company_dir = out / "c"
+    if out.is_relative_to(STATE.resolve()) or company_dir.resolve() != company_dir:
+        raise ValueError("state/ の外にあり、c/ が別の場所を指していない出力先を指定してください")
+
+    now = datetime.now(timezone.utc)
+    with closing(sqlite3.connect(DB.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = digest._rows(days * 24, resend=True, conn=conn, fixed_window=True, now=now)
+
+    groups = _groups(rows)
+    count = len({a.anchor for articles in groups.values() for a in articles})
+    footer = f"生成 {_time(now.astimezone(JST))}（日本時間） · 直近{days}日間"
+    index = {"companies": [{
+        "name": company.name,
+        "slug": company.slug,
+        "count": len(articles),
+        "latest": articles[0].date.date().isoformat() if articles else None,
+        "items": [{"title": a.title, "anchor": a.anchor} for a in articles],
+    } for company, articles in groups.items()]}
+    company_dir.mkdir(parents=True, exist_ok=True)
+    _write(out / "style.css", STYLE.lstrip())
+    pages = set()
+    for company, articles in groups.items():
+        path = company_dir / f"{company.slug}.html"
+        pages.add(path)
+        _write(path, _company_page(company, articles, footer))
+    _write(out / "index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n")
+    _write(out / "index.html", _index_page(groups, count, footer))
+
+    # An expired company page should not survive a later build of the same site.
+    marker = f"<!doctype html>\n{PAGE_MARKER}".encode()
+    for path in company_dir.glob("*.html"):
+        if path not in pages and path.is_file() and not path.is_symlink():
+            with path.open("rb") as fh:
+                generated = fh.read(len(marker)) == marker
+            if generated:
+                path.unlink()
+    return {"companies": len(groups) - 1, "items": count, "other": len(groups[OTHER])}

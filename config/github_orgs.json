@@ -1,0 +1,635 @@
+{
+ "_comment": "GitHub accounts of the organisations the radar follows (2026-10-04, owner: '企業は我々がおってるものすべてに広げるべき。一部大学も含む'). Read by org_blogs._gh_orgs: new public repositories, and old ones made public, become org_blogs items. Measured on 10/4: Anthropic's fermats-last-theorem and formal-math, and OpenAI's NavierStokesAndEuler, were published on GitHub with no blog post and reached the radar only second-hand through HN or not at all. `org` is the label org_blogs items carry. StepFun was read on its own by org_feeds s_gh_stepfun until this replaced it.",
+ "orgs": [
+  {
+   "org": "OpenAI",
+   "gh": [
+    "openai"
+   ]
+  },
+  {
+   "org": "Anthropic",
+   "gh": [
+    "anthropics",
+    "modelcontextprotocol"
+   ]
+  },
+  {
+   "org": "Google",
+   "gh": [
+    "google",
+    "google-research"
+   ]
+  },
+  {
+   "org": "Google DeepMind",
+   "gh": [
+    "google-deepmind",
+    "deepmind"
+   ]
+  },
+  {
+   "org": "Meta",
+   "gh": [
+    "facebookresearch",
+    "meta-llama"
+   ]
+  },
+  {
+   "org": "Microsoft",
+   "gh": [
+    "microsoft"
+   ]
+  },
+  {
+   "org": "NVIDIA",
+   "gh": [
+    "NVIDIA",
+    "NVlabs",
+    "NVIDIA-NeMo"
+   ]
+  },
+  {
+   "org": "xAI",
+   "gh": [
+    "xai-org"
+   ]
+  },
+  {
+   "org": "DeepSeek",
+   "gh": [
+    "deepseek-ai"
+   ]
+  },
+  {
+   "org": "Alibaba",
+   "gh": [
+    "QwenLM",
+    "alibaba",
+    "modelscope",
+    "Wan-Video"
+   ]
+  },
+  {
+   "org": "ByteDance",
+   "gh": [
+    "bytedance",
+    "ByteDance-Seed"
+   ]
+  },
+  {
+   "org": "Moonshot AI",
+   "gh": [
+    "MoonshotAI"
+   ]
+  },
+  {
+   "org": "Zhipu AI",
+   "gh": [
+    "zai-org",
+    "THUDM"
+   ]
+  },
+  {
+   "org": "MiniMax",
+   "gh": [
+    "MiniMax-AI"
+   ]
+  },
+  {
+   "org": "Tencent",
+   "gh": [
+    "Tencent",
+    "Tencent-Hunyuan"
+   ]
+  },
+  {
+   "org": "Baidu",
+   "gh": [
+    "PaddlePaddle",
+    "baidu"
+   ]
+  },
+  {
+   "org": "Mistral",
+   "gh": [
+    "mistralai"
+   ]
+  },
+  {
+   "org": "StepFun",
+   "gh": [
+    "stepfun-ai"
+   ]
+  },
+  {
+   "org": "Hugging Face",
+   "gh": [
+    "huggingface"
+   ]
+  },
+  {
+   "org": "Apple",
+   "gh": [
+    "apple",
+    "ml-explore"
+   ]
+  },
+  {
+   "org": "Amazon",
+   "gh": [
+    "amazon-science",
+    "awslabs"
+   ]
+  },
+  {
+   "org": "Allen Institute for AI",
+   "gh": [
+    "allenai"
+   ]
+  },
+  {
+   "org": "vLLM",
+   "gh": [
+    "vllm-project"
+   ]
+  },
+  {
+   "org": "SGLang",
+   "gh": [
+    "sgl-project"
+   ]
+  },
+  {
+   "org": "llama.cpp",
+   "gh": [
+    "ggml-org"
+   ]
+  },
+  {
+   "org": "Together AI",
+   "gh": [
+    "togethercomputer"
+   ]
+  },
+  {
+   "org": "Cerebras",
+   "gh": [
+    "Cerebras"
+   ]
+  },
+  {
+   "org": "Fireworks AI",
+   "gh": [
+    "fw-ai"
+   ]
+  },
+  {
+   "org": "Cursor",
+   "gh": [
+    "cursor"
+   ]
+  },
+  {
+   "org": "Replit",
+   "gh": [
+    "replit"
+   ]
+  },
+  {
+   "org": "Cognition",
+   "gh": [
+    "CognitionAI"
+   ]
+  },
+  {
+   "org": "Perplexity",
+   "gh": [
+    "perplexityai"
+   ]
+  },
+  {
+   "org": "JetBrains",
+   "gh": [
+    "JetBrains"
+   ]
+  },
+  {
+   "org": "UK AISI",
+   "gh": [
+    "UKGovernmentBEIS"
+   ]
+  },
+  {
+   "org": "Adobe",
+   "gh": [
+    "adobe-research"
+   ]
+  },
+  {
+   "org": "Alignment Research Center",
+   "gh": [
+    "alignment-research-center"
+   ]
+  },
+  {
+   "org": "Runway",
+   "gh": [
+    "runwayml"
+   ]
+  },
+  {
+   "org": "IBM",
+   "gh": [
+    "IBM",
+    "ibm-granite"
+   ]
+  },
+  {
+   "org": "Scale AI",
+   "gh": [
+    "scaleapi"
+   ]
+  },
+  {
+   "org": "Cohere",
+   "gh": [
+    "cohere-ai",
+    "Cohere-Labs"
+   ]
+  },
+  {
+   "org": "Thinking Machines Lab",
+   "gh": [
+    "thinking-machines-lab"
+   ]
+  },
+  {
+   "org": "Palisade Research",
+   "gh": [
+    "PalisadeResearch"
+   ]
+  },
+  {
+   "org": "Salesforce",
+   "gh": [
+    "salesforce",
+    "SalesforceAIResearch"
+   ]
+  },
+  {
+   "org": "Black Forest Labs",
+   "gh": [
+    "black-forest-labs"
+   ]
+  },
+  {
+   "org": "Liquid AI",
+   "gh": [
+    "Liquid4All"
+   ]
+  },
+  {
+   "org": "AMD",
+   "gh": [
+    "ROCm",
+    "AMD-AGI"
+   ]
+  },
+  {
+   "org": "Huawei",
+   "gh": [
+    "huawei-noah"
+   ]
+  },
+  {
+   "org": "Sakana AI",
+   "gh": [
+    "SakanaAI"
+   ]
+  },
+  {
+   "org": "Xiaomi",
+   "gh": [
+    "XiaomiMiMo"
+   ]
+  },
+  {
+   "org": "InclusionAI",
+   "gh": [
+    "inclusionAI"
+   ]
+  },
+  {
+   "org": "Meituan",
+   "gh": [
+    "meituan-longcat"
+   ]
+  },
+  {
+   "org": "Ant Group",
+   "gh": [
+    "antgroup"
+   ]
+  },
+  {
+   "org": "Epoch AI",
+   "gh": [
+    "epoch-research"
+   ]
+  },
+  {
+   "org": "FAR.AI",
+   "gh": [
+    "AlignmentResearch"
+   ]
+  },
+  {
+   "org": "NIST",
+   "gh": [
+    "usnistgov"
+   ]
+  },
+  {
+   "org": "AI21",
+   "gh": [
+    "AI21Labs"
+   ]
+  },
+  {
+   "org": "Aider",
+   "gh": [
+    "Aider-AI"
+   ]
+  },
+  {
+   "org": "Apollo Research",
+   "gh": [
+    "ApolloResearch"
+   ]
+  },
+  {
+   "org": "BAAI",
+   "gh": [
+    "FlagOpen",
+    "baaivision"
+   ]
+  },
+  {
+   "org": "ELYZA",
+   "gh": [
+    "elyza"
+   ]
+  },
+  {
+   "org": "EleutherAI",
+   "gh": [
+    "EleutherAI"
+   ]
+  },
+  {
+   "org": "ElevenLabs",
+   "gh": [
+    "elevenlabs"
+   ]
+  },
+  {
+   "org": "Fastino Labs",
+   "gh": [
+    "fastino-ai"
+   ]
+  },
+  {
+   "org": "Imbue",
+   "gh": [
+    "imbue-ai"
+   ]
+  },
+  {
+   "org": "LMArena",
+   "gh": [
+    "lmarena"
+   ]
+  },
+  {
+   "org": "LY Corporation",
+   "gh": [
+    "line"
+   ]
+  },
+  {
+   "org": "METR",
+   "gh": [
+    "METR"
+   ]
+  },
+  {
+   "org": "Mercari",
+   "gh": [
+    "mercari"
+   ]
+  },
+  {
+   "org": "DeNA",
+   "gh": [
+    "DeNA"
+   ]
+  },
+  {
+   "org": "NII",
+   "gh": [
+    "llm-jp"
+   ]
+  },
+  {
+   "org": "PKSHA Technology",
+   "gh": [
+    "PKSHATechnology"
+   ]
+  },
+  {
+   "org": "Preferred Networks",
+   "gh": [
+    "pfnet",
+    "pfnet-research"
+   ]
+  },
+  {
+   "org": "Redwood Research",
+   "gh": [
+    "redwoodresearch"
+   ]
+  },
+  {
+   "org": "SB Intuitions",
+   "gh": [
+    "sbintuitions"
+   ]
+  },
+  {
+   "org": "Shisa.AI",
+   "gh": [
+    "shisa-ai"
+   ]
+  },
+  {
+   "org": "Sony AI",
+   "gh": [
+    "SonyResearch"
+   ]
+  },
+  {
+   "org": "Stability AI",
+   "gh": [
+    "Stability-AI"
+   ]
+  },
+  {
+   "org": "Stockmark",
+   "gh": [
+    "stockmarkteam"
+   ]
+  },
+  {
+   "org": "Surge AI",
+   "gh": [
+    "surge-ai"
+   ]
+  },
+  {
+   "org": "Toyota",
+   "gh": [
+    "TRI-ML",
+    "ToyotaResearchInstitute"
+   ]
+  },
+  {
+   "org": "Turing",
+   "gh": [
+    "turingmotors"
+   ]
+  },
+  {
+   "org": "Upstage",
+   "gh": [
+    "UpstageAI"
+   ]
+  },
+  {
+   "org": "Stanford",
+   "gh": [
+    "stanford-crfm",
+    "stanfordnlp",
+    "HazyResearch",
+    "stanford-oval"
+   ]
+  },
+  {
+   "org": "MIT",
+   "gh": [
+    "mit-han-lab"
+   ]
+  },
+  {
+   "org": "UC Berkeley",
+   "gh": [
+    "NovaSky-AI",
+    "lm-sys"
+   ]
+  },
+  {
+   "org": "CMU",
+   "gh": [
+    "neulab",
+    "cmu-l3"
+   ]
+  },
+  {
+   "org": "Harvard",
+   "gh": [
+    "KempnerInstitute"
+   ]
+  },
+  {
+   "org": "University of Oxford",
+   "gh": [
+    "OATML"
+   ]
+  },
+  {
+   "org": "ETH Zurich",
+   "gh": [
+    "eth-sri",
+    "swiss-ai"
+   ]
+  },
+  {
+   "org": "Peking University",
+   "gh": [
+    "PKU-Alignment"
+   ]
+  },
+  {
+   "org": "Shanghai AI Lab",
+   "gh": [
+    "InternLM",
+    "OpenGVLab",
+    "open-compass"
+   ]
+  },
+  {
+   "org": "Mila",
+   "gh": [
+    "mila-iqia"
+   ]
+  },
+  {
+   "org": "Poolside",
+   "gh": [
+    "poolsideai"
+   ]
+  },
+  {
+   "org": "Hume AI",
+   "gh": [
+    "HumeAI"
+   ]
+  },
+  {
+   "org": "Reka",
+   "gh": [
+    "reka-ai"
+   ]
+  },
+  {
+   "org": "HeyGen",
+   "gh": [
+    "heygen-com"
+   ]
+  },
+  {
+   "org": "Wayve",
+   "gh": [
+    "wayveai"
+   ]
+  },
+  {
+   "org": "AGIBOT",
+   "gh": [
+    "AgibotTech"
+   ]
+  },
+  {
+   "org": "Unitree Robotics",
+   "gh": [
+    "unitreerobotics"
+   ]
+  },
+  {
+   "org": "Sierra",
+   "gh": [
+    "sierra-research"
+   ]
+  }
+ ]
+}

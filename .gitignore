@@ -1,0 +1,21 @@
+# Allow-list: everything is ignored, then only what may be tracked comes back.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/requirements.txt
+!/run-radar.ps1
+!/seed.sh
+!/radar/
+!/config/
+!/.github/
+
+# Inside the restored directories, state, secrets and caches still stay out.
+**/.DS_Store
+**/__pycache__/
+**/*.pyc
+**/.venv/
+**/.env
+**/*.env
+!**/.env.example
+.leak-denylist

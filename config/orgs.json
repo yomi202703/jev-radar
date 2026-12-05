@@ -1,0 +1,1221 @@
+{
+  "_comment": "Org roster. `radar orgs add` edits this file; it is read at render time too, so model lists take effect without re-judging. `key` is stored in org_verdicts, so renaming a key orphans its verdicts - add a new one instead.",
+  "orgs": [
+    {
+      "key": "openai",
+      "label": "OpenAI",
+      "criteria": "OpenAI。ChatGPT, GPT系, o系, Sora, DALL·E, Codex, Realtime API",
+      "aliases": [
+        "OpenAI",
+        "ChatGPT"
+      ],
+      "models": [
+        "GPT-5",
+        "GPT-4o",
+        "GPT-4.1",
+        "o3",
+        "o4-mini",
+        "Sora",
+        "DALL-E",
+        "Codex",
+        "Whisper"
+      ]
+    },
+    {
+      "key": "anthropic",
+      "label": "Anthropic",
+      "criteria": "Anthropic。Claude, Claude Code, MCP (Model Context Protocol), Constitutional AI",
+      "aliases": [
+        "Anthropic",
+        "Claude"
+      ],
+      "models": [
+        "Claude Opus",
+        "Claude Sonnet",
+        "Claude Haiku",
+        "Claude Code",
+        "MCP"
+      ]
+    },
+    {
+      "key": "google",
+      "label": "Google / DeepMind",
+      "criteria": "Google, Google DeepMind, Google Research。Gemini, Gemma, Veo, Imagen, TPU, AlphaFold",
+      "aliases": [
+        "Google",
+        "DeepMind",
+        "Gemini",
+        "Gemma",
+        "谷歌"
+      ],
+      "models": [
+        "Gemini",
+        "Gemma",
+        "Veo",
+        "Imagen",
+        "AlphaFold",
+        "Genie 3",
+        "Genie 4"
+      ]
+    },
+    {
+      "key": "meta",
+      "label": "Meta",
+      "criteria": "Meta, Meta AI, FAIR。Llama, SAM, PyTorch, Reality Labs",
+      "aliases": [
+        "Meta AI",
+        "Meta Platforms",
+        "FAIR",
+        "Llama"
+      ],
+      "models": [
+        "Llama",
+        "Code Llama",
+        "SAM 2",
+        "SAM 3",
+        "PyTorch",
+        "DINOv2"
+      ]
+    },
+    {
+      "key": "microsoft",
+      "label": "Microsoft",
+      "criteria": "Microsoft, Microsoft Research, GitHub, Azure AI。Phi, Copilot",
+      "aliases": [
+        "Microsoft",
+        "Azure",
+        "GitHub Copilot",
+        "微软"
+      ],
+      "models": [
+        "Phi-3",
+        "Phi-4",
+        "Phi-5",
+        "Copilot",
+        "Florence-2"
+      ]
+    },
+    {
+      "key": "nvidia",
+      "label": "NVIDIA",
+      "criteria": "NVIDIA。GPU、CUDA、NeMo、Nemotron、Blackwell、TensorRT、データセンター製品",
+      "aliases": [
+        "NVIDIA",
+        "CUDA",
+        "TensorRT",
+        "英伟达"
+      ],
+      "models": [
+        "Nemotron",
+        "NeMo",
+        "Blackwell",
+        "TensorRT",
+        "Isaac Sim",
+        "GR00T",
+        "Cosmos*"
+      ]
+    },
+    {
+      "key": "xai",
+      "label": "xAI",
+      "criteria": "xAI。Grok, Colossus",
+      "aliases": [
+        "xAI",
+        "Grok"
+      ],
+      "models": [
+        "Grok"
+      ]
+    },
+    {
+      "key": "deepseek",
+      "label": "DeepSeek",
+      "criteria": "DeepSeek（深度求索）",
+      "aliases": [
+        "DeepSeek",
+        "深度求索"
+      ],
+      "models": [
+        "DeepSeek-V4",
+        "DeepSeek-V3",
+        "DeepSeek-R1",
+        "DeepSeek-Coder",
+        "DeepSeek-OCR"
+      ]
+    },
+    {
+      "key": "alibaba",
+      "label": "Alibaba / Qwen",
+      "criteria": "Alibaba, 阿里巴巴, 通义千问, Qwen, Wan, 阿里云",
+      "aliases": [
+        "Alibaba",
+        "Qwen",
+        "阿里",
+        "通义",
+        "Tongyi"
+      ],
+      "models": [
+        "Qwen",
+        "Qwen3",
+        "Qwen2.5",
+        "QwQ",
+        "Wan2",
+        "Tongyi"
+      ]
+    },
+    {
+      "key": "bytedance",
+      "label": "ByteDance",
+      "criteria": "ByteDance, 字节跳动, Seed, Doubao, 豆包, Volcano Engine",
+      "aliases": [
+        "ByteDance",
+        "字节跳动",
+        "Doubao",
+        "豆包",
+        "Seed-OSS",
+        "Seedream"
+      ],
+      "models": [
+        "Doubao",
+        "Seed-OSS",
+        "Seed-Thinking",
+        "Seedream",
+        "Seedance",
+        "UI-TARS"
+      ]
+    },
+    {
+      "key": "moonshot",
+      "label": "Moonshot AI",
+      "criteria": "Moonshot AI, 月之暗面, Kimi",
+      "aliases": [
+        "Moonshot",
+        "月之暗面",
+        "Kimi"
+      ],
+      "models": [
+        "Kimi",
+        "Kimi K2"
+      ]
+    },
+    {
+      "key": "zhipu",
+      "label": "Zhipu / Z.ai",
+      "criteria": "Zhipu AI, 智谱, Z.ai, GLM, ChatGLM",
+      "aliases": [
+        "Zhipu",
+        "智谱",
+        "Z.ai",
+        "GLM",
+        "ChatGLM"
+      ],
+      "models": [
+        "GLM",
+        "ChatGLM",
+        "CogVideo",
+        "CogView"
+      ]
+    },
+    {
+      "key": "minimax",
+      "label": "MiniMax",
+      "criteria": "MiniMax, 稀宇科技, 海螺",
+      "aliases": [
+        "MiniMax",
+        "Hailuo",
+        "海螺"
+      ],
+      "models": [
+        "MiniMax-M1",
+        "MiniMax-Text",
+        "Hailuo"
+      ]
+    },
+    {
+      "key": "stepfun",
+      "label": "StepFun",
+      "criteria": "StepFun, 阶跃星辰, Step 系モデル",
+      "aliases": [
+        "StepFun",
+        "阶跃星辰"
+      ],
+      "models": [
+        "Step-3",
+        "Step-Audio",
+        "Step-Video",
+        "Step 5",
+        "Step-R"
+      ]
+    },
+    {
+      "key": "tencent",
+      "label": "Tencent",
+      "criteria": "Tencent, 腾讯, Hunyuan, 混元",
+      "aliases": [
+        "Tencent",
+        "腾讯",
+        "Hunyuan",
+        "混元"
+      ],
+      "models": [
+        "Hunyuan"
+      ]
+    },
+    {
+      "key": "baidu",
+      "label": "Baidu",
+      "criteria": "Baidu, 百度, ERNIE, 文心一言",
+      "aliases": [
+        "Baidu",
+        "百度",
+        "ERNIE",
+        "文心"
+      ],
+      "models": [
+        "ERNIE"
+      ]
+    },
+    {
+      "key": "mistral",
+      "label": "Mistral AI",
+      "criteria": "Mistral AI。Mistral, Mixtral, Codestral, Magistral, Devstral",
+      "aliases": [
+        "Mistral",
+        "Mixtral"
+      ],
+      "models": [
+        "Mistral",
+        "Mixtral",
+        "Codestral",
+        "Magistral",
+        "Devstral",
+        "Pixtral"
+      ]
+    },
+    {
+      "key": "huggingface",
+      "label": "Hugging Face",
+      "criteria": "Hugging Face。Hub, transformers, SmolLM, datasets ライブラリ",
+      "aliases": [
+        "Hugging Face",
+        "HuggingFace"
+      ],
+      "models": [
+        "SmolLM",
+        "SmolVLM"
+      ]
+    },
+    {
+      "key": "apple",
+      "label": "Apple",
+      "criteria": "Apple。Apple Intelligence, MLX, Core ML, Siri, Silicon",
+      "aliases": [
+        "Apple",
+        "MLX",
+        "苹果"
+      ],
+      "models": [
+        "Apple Intelligence",
+        "MLX",
+        "OpenELM"
+      ]
+    },
+    {
+      "key": "amazon",
+      "label": "Amazon / AWS",
+      "criteria": "Amazon, AWS。Bedrock, Nova, Trainium, SageMaker",
+      "aliases": [
+        "Amazon",
+        "AWS",
+        "Bedrock",
+        "亚马逊"
+      ],
+      "models": [
+        "Amazon Nova",
+        "Bedrock",
+        "Trainium"
+      ]
+    },
+    {
+      "key": "ai2",
+      "label": "Ai2",
+      "criteria": "Allen Institute for AI (Ai2)。OLMo, Molmo, Tulu, Dolma",
+      "aliases": [
+        "Ai2",
+        "Allen Institute",
+        "OLMo",
+        "Molmo"
+      ],
+      "models": [
+        "OLMo",
+        "Molmo",
+        "Tulu",
+        "Dolma"
+      ]
+    },
+    {
+      "key": "inference_stack",
+      "label": "推論スタック (vLLM / Ollama ほか)",
+      "criteria": "推論・学習の実行基盤を作っている組織。vLLM, SGLang, Ollama, llama.cpp, Unsloth, Groq, Together AI, Cerebras, Fireworks",
+      "aliases": [
+        "vLLM",
+        "SGLang",
+        "Ollama",
+        "llama.cpp",
+        "Unsloth",
+        "Groq",
+        "Together AI",
+        "Cerebras",
+        "Fireworks"
+      ],
+      "models": [
+        "vLLM",
+        "SGLang",
+        "Ollama",
+        "llama.cpp",
+        "Unsloth",
+        "TensorRT-LLM"
+      ]
+    },
+    {
+      "key": "devtool_vendor",
+      "label": "開発ツールベンダー (Cursor ほか)",
+      "criteria": "AI 開発ツールを売っている企業。Cursor (Anysphere), Replit, Vercel, Windsurf, Cognition, JetBrains, Perplexity",
+      "aliases": [
+        "Cursor",
+        "Anysphere",
+        "Replit",
+        "Vercel",
+        "Windsurf",
+        "Cognition",
+        "Perplexity",
+        "JetBrains"
+      ],
+      "models": [
+        "Cursor",
+        "Devin",
+        "Windsurf",
+        "Comet Browser"
+      ]
+    },
+    {
+      "key": "uk_aisi",
+      "label": "UK AISI",
+      "criteria": "UK AI Safety Institute (AISI)。英国政府の AI 安全研究所。評価・レッドチーム・制御の研究",
+      "aliases": [
+        "UK AISI",
+        "AI Safety Institute"
+      ],
+      "models": []
+    },
+    {
+      "key": "adobe",
+      "label": "Adobe",
+      "criteria": "Adobe, Adobe Research。Firefly, Photoshop の生成機能, 研究発表",
+      "aliases": [
+        "Adobe",
+        "Firefly"
+      ],
+      "models": [
+        "Firefly"
+      ]
+    },
+    {
+      "key": "arc",
+      "label": "Alignment Research Center",
+      "criteria": "Alignment Research Center (ARC), ARC Evals / METR 系の理論・評価研究",
+      "aliases": [
+        "Alignment Research Center",
+        "ARC"
+      ],
+      "models": []
+    },
+    {
+      "key": "runway",
+      "label": "Runway",
+      "criteria": "Runway (RunwayML)。動画生成 Gen 系モデル",
+      "aliases": [
+        "Runway"
+      ],
+      "models": [
+        "Gen-4",
+        "Gen-3"
+      ]
+    },
+    {
+      "key": "ibm",
+      "label": "IBM",
+      "criteria": "IBM, IBM Research。Granite, watsonx, 量子・半導体との接続",
+      "aliases": [
+        "IBM",
+        "Granite"
+      ],
+      "models": [
+        "Granite",
+        "watsonx"
+      ]
+    },
+    {
+      "key": "cais",
+      "label": "CAIS",
+      "criteria": "Center for AI Safety (CAIS)。Humanity's Last Exam などの評価と安全性の主張",
+      "aliases": [
+        "CAIS",
+        "Center for AI Safety"
+      ],
+      "models": [
+        "Humanity's Last Exam"
+      ]
+    },
+    {
+      "key": "scale_ai",
+      "label": "Scale AI",
+      "criteria": "Scale AI。データラベリング、評価、SEAL リーダーボード",
+      "aliases": [
+        "Scale AI",
+        "SEAL"
+      ],
+      "models": [
+        "mhj-llama3-8b-rmu",
+        "swe-oec-32b",
+        "swe-oec-7b",
+        "vft-llama-3_1-8b-instruct",
+        "tps-dependencies"
+      ]
+    },
+    {
+      "key": "cohere",
+      "label": "Cohere",
+      "criteria": "Cohere, Cohere Labs (旧 Cohere For AI)。Command, Aya, Embed",
+      "aliases": [
+        "Cohere"
+      ],
+      "models": [
+        "Command",
+        "Aya",
+        "Rerank"
+      ]
+    },
+    {
+      "key": "thinking_machines",
+      "label": "Thinking Machines Lab",
+      "criteria": "Thinking Machines Lab。Tinker, Inkling ほか",
+      "aliases": [
+        "Thinking Machines"
+      ],
+      "models": [
+        "Tinker",
+        "Inkling"
+      ]
+    },
+    {
+      "key": "palisade",
+      "label": "Palisade Research",
+      "criteria": "Palisade Research。AI の攻撃的能力の実証とデモ",
+      "aliases": [
+        "Palisade Research"
+      ],
+      "models": [
+        "Badllama-3-70B",
+        "Badllama-3-8B",
+        "Badllama-3.1-8B",
+        "Badllama-3.1-70B",
+        "Badllama-3.1-405B"
+      ]
+    },
+    {
+      "key": "salesforce",
+      "label": "Salesforce",
+      "criteria": "Salesforce, Salesforce Research。Agentforce, xLAM, BLIP",
+      "aliases": [
+        "Salesforce",
+        "Agentforce"
+      ],
+      "models": [
+        "Agentforce",
+        "xLAM",
+        "BLIP"
+      ]
+    },
+    {
+      "key": "black_forest",
+      "label": "Black Forest Labs",
+      "criteria": "Black Forest Labs。FLUX 系の画像生成モデル",
+      "aliases": [
+        "Black Forest Labs",
+        "FLUX"
+      ],
+      "models": [
+        "FLUX"
+      ]
+    },
+    {
+      "key": "liquid_ai",
+      "label": "Liquid AI",
+      "criteria": "Liquid AI。LFM 系のオンデバイス小型モデル",
+      "aliases": [
+        "Liquid AI",
+        "LFM"
+      ],
+      "models": [
+        "LFM2",
+        "LFM2.5"
+      ]
+    },
+    {
+      "key": "amd",
+      "label": "AMD",
+      "criteria": "AMD。ROCm, Instinct MI 系 GPU, Vulkan/HIP での推論",
+      "aliases": [
+        "AMD",
+        "ROCm"
+      ],
+      "models": [
+        "ROCm",
+        "Instinct"
+      ]
+    },
+    {
+      "key": "typesafe",
+      "label": "TypeSafe AI",
+      "criteria": "TypeSafe AI。Jev / System One の型付き判定モデル、CUA 系",
+      "aliases": [
+        "TypeSafe",
+        "Jev"
+      ],
+      "models": [
+        "Jev",
+        "System One",
+        "CUA-S1"
+      ]
+    },
+    {
+      "key": "stanford",
+      "label": "Stanford",
+      "criteria": "Stanford University。SAIL, HAI, Stanford NLP など学内の研究室を含む",
+      "aliases": [
+        "Stanford",
+        "SAIL",
+        "HAI"
+      ],
+      "models": [
+        "stanford-deidentifier-base",
+        "CheXficient",
+        "alias-gpt2-small-x21",
+        "churro-3B",
+        "CheXagent-2-3b",
+        "music-medium-800k",
+        "stanza-en",
+        "Merlin",
+        "XraySigLIP__vit-l-16-siglip-384__webli",
+        "music-small-800k"
+      ]
+    },
+    {
+      "key": "mit",
+      "label": "MIT",
+      "criteria": "Massachusetts Institute of Technology。CSAIL, Media Lab を含む",
+      "aliases": [
+        "MIT",
+        "CSAIL"
+      ],
+      "models": [
+        "ast-finetuned-audioset-10-10-0.4593",
+        "StreamingVLM",
+        "ast-finetuned-audioset-14-14-0.443",
+        "dc-ae-f32c32-sana-1.0-diffusers",
+        "nunchaku-flux.1-kontext-dev",
+        "nunchaku-flux.1-dev",
+        "dc-ae-f32c32-sana-1.0",
+        "ast-finetuned-speech-commands-v2",
+        "ast-finetuned-audioset-16-16-0.442",
+        "dc-ae-f32c32-in-1.0"
+      ]
+    },
+    {
+      "key": "berkeley",
+      "label": "UC Berkeley",
+      "criteria": "University of California, Berkeley。BAIR, RISELab, Sky Computing Lab",
+      "aliases": [
+        "Berkeley",
+        "BAIR"
+      ],
+      "models": [
+        "hate-measure-roberta-large",
+        "mhs-scorer-modernbert-large",
+        "mhs-scorer-modernbert-base"
+      ]
+    },
+    {
+      "key": "cmu",
+      "label": "CMU",
+      "criteria": "Carnegie Mellon University。LTI, RI, MLD",
+      "aliases": [
+        "CMU",
+        "Carnegie Mellon"
+      ],
+      "models": [
+        "osim-8b",
+        "repro-rephraser-4B",
+        "osim-8b-mid",
+        "osim-4b",
+        "osim-4b-mid",
+        "Gitksan-encoder-bsz128-e1k-bsz32-e1k",
+        "e3-1.7B",
+        "AutoGEO_mini_Qwen1.7B_ResearchyGEO",
+        "AutoGEO_mini_Qwen1.7B_Ecommerce",
+        "policy-model"
+      ]
+    },
+    {
+      "key": "harvard",
+      "label": "Harvard",
+      "criteria": "Harvard University。Kempner Institute を含む",
+      "aliases": [
+        "Harvard",
+        "Kempner"
+      ],
+      "models": [
+        "ToolRAG-T1-GTE-Qwen2-1.5B",
+        "ADAPT-Qwen3-2.3B-Base",
+        "TxAgent-T1-Llama-3.1-8B",
+        "ADAPT-Llama3.1-4.8B-Instruct",
+        "ADAPT-Qwen3-2.3B-Instruct",
+        "ADAPT-Olmo3-4.3B-Instruct",
+        "boomerang-qwen3-2.3B",
+        "ADAPT-Qwen3-8.5B-Base",
+        "ADAPT-Qwen3-8.5B",
+        "ATHENA-R1-Qwen3-8B"
+      ]
+    },
+    {
+      "key": "oxford",
+      "label": "University of Oxford",
+      "criteria": "University of Oxford。OATML, Torr Vision Group など",
+      "aliases": [
+        "Oxford"
+      ],
+      "models": []
+    },
+    {
+      "key": "cambridge",
+      "label": "University of Cambridge",
+      "criteria": "University of Cambridge",
+      "aliases": [
+        "Cambridge"
+      ],
+      "models": []
+    },
+    {
+      "key": "eth",
+      "label": "ETH / EPFL",
+      "criteria": "ETH Zürich および EPFL。スイスの2校",
+      "aliases": [
+        "ETH",
+        "EPFL"
+      ],
+      "models": []
+    },
+    {
+      "key": "tsinghua",
+      "label": "清華大学",
+      "criteria": "Tsinghua University 清华大学。THUNLP, KEG など",
+      "aliases": [
+        "Tsinghua",
+        "清华"
+      ],
+      "models": []
+    },
+    {
+      "key": "peking",
+      "label": "北京大学",
+      "criteria": "Peking University 北京大学",
+      "aliases": [
+        "Peking University",
+        "北京大学"
+      ],
+      "models": []
+    },
+    {
+      "key": "shanghai_ai_lab",
+      "label": "上海AI Lab",
+      "criteria": "Shanghai AI Laboratory 上海人工智能实验室。InternLM, InternVL, OpenGVLab, OpenCompass",
+      "aliases": [
+        "Shanghai AI Lab",
+        "InternLM",
+        "OpenGVLab"
+      ],
+      "models": [
+        "InternLM",
+        "InternVL",
+        "OpenCompass"
+      ]
+    },
+    {
+      "key": "mila",
+      "label": "Mila",
+      "criteria": "Mila - Quebec AI Institute。モントリオール",
+      "aliases": [
+        "Mila"
+      ],
+      "models": [
+        "xlm-emo-t",
+        "bert-base-uncased-ear-misogyny",
+        "feel-it-italian-emotion",
+        "feel-it-italian-sentiment",
+        "hate-ita",
+        "hate-ita-xlm-r-large",
+        "deberta-v3-large-mlm-reddit-gab",
+        "hate-ita-xlm-r-base",
+        "bert-base-uncased-ear-mlma",
+        "bert-base-uncased-ear-misogyny-italian"
+      ]
+    },
+    {
+      "key": "vector",
+      "label": "Vector Institute",
+      "criteria": "Vector Institute（トロント）",
+      "aliases": [
+        "Vector Institute"
+      ],
+      "models": [
+        "Qwen3-8B-UnBias-Plus-SFT-Instruct-V2",
+        "pmc-18m-dab-detr",
+        "Qwen3-8B-UnBias-Plus-SFT-Instruct-Legacy",
+        "Llama3.2-Multimodal-Newsmedia-Bias-Detector",
+        "Qwen3.5-4B-UnBias-Plus-SFT-Instruct",
+        "Qwen3-8B-UnBias-Plus-SFT-Instruct",
+        "Qwen3-8B-UnBias-Plus-SFT",
+        "Llama3.2-NLP-Newsmedia-Bias-Detector",
+        "atomformer-base-smp",
+        "Factuality-Alignment-Qwen2.5-14B"
+      ]
+    },
+    {
+      "key": "nist",
+      "label": "NIST",
+      "criteria": "NIST（米国国立標準技術研究所）。AI 標準・評価",
+      "aliases": [
+        "NIST"
+      ],
+      "models": []
+    },
+    {
+      "key": "cas",
+      "label": "中国科学院",
+      "criteria": "Chinese Academy of Sciences 中国科学院とその研究所（自动化所、计算所など）",
+      "aliases": [
+        "Chinese Academy of Sciences",
+        "中国科学院",
+        "CAS"
+      ],
+      "models": []
+    },
+    {
+      "key": "university_other",
+      "label": "その他大学・公的機関",
+      "criteria": "名簿に無い大学・公的研究機関が主題、または論文の著者の所属がそこにある。国内外を問わない",
+      "aliases": [
+        "university",
+        "大学"
+      ],
+      "models": []
+    },
+    {
+      "key": "epoch_ai",
+      "label": "Epoch AI",
+      "criteria": "",
+      "aliases": [
+        "Epoch AI",
+        "epoch.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "huawei",
+      "label": "Huawei",
+      "criteria": "",
+      "aliases": [
+        "Huawei",
+        "noahlab.com.hk"
+      ],
+      "models": [
+        "TinyBERT_General_4L_312D",
+        "TinyBERT_General_6L_768D",
+        "TinyBERT_4L_zh",
+        "TinyBERT_6L_zh",
+        "Qwen3-1.7B-PreSINQ-GGUF",
+        "Qwen3-4B-PreSINQ-GGUF",
+        "Qwen3-0.6B-PreSINQ-GGUF",
+        "JABERv2",
+        "Kimi-Linear-48B-A3B-Instruct-3bit-SINQ",
+        "Qwen3-1.7B-3bit-SINQ"
+      ]
+    },
+    {
+      "key": "sakana_ai",
+      "label": "Sakana AI",
+      "criteria": "",
+      "aliases": [
+        "Sakana AI",
+        "sakana.ai"
+      ],
+      "models": [
+        "TinySwallow-1.5B-Instruct",
+        "TinySwallow-1.5B-Instruct-GGUF",
+        "Metom",
+        "ctm-maze-large",
+        "kame",
+        "TinySwallow-1.5B",
+        "TAID-LLM-1.5B",
+        "EvoLLM-JP-v1-10B",
+        "SparseLM2B",
+        "ctm-imagenet"
+      ]
+    },
+    {
+      "key": "xiaomi",
+      "label": "Xiaomi",
+      "criteria": "",
+      "aliases": [
+        "Xiaomi",
+        "mimo.xiaomi.com"
+      ],
+      "models": [
+        "MiMo-V2.5",
+        "MiMo-V2-Flash",
+        "MiMo-7B-RL",
+        "MiMo-V2.5-Pro",
+        "MiMo-7B-Base",
+        "MiMo-V2.6-Flash-RL",
+        "MiMo-V2.5-ASR",
+        "MiMo-Audio-Tokenizer",
+        "MiMo-V2.6-Pro-RL",
+        "MiMo-V2.6-Distill-Qwen-9B"
+      ]
+    },
+    {
+      "key": "mitsubishi_electric_r_d_centre_europe",
+      "label": "Mitsubishi Electric R&D Centre Europe",
+      "criteria": "",
+      "aliases": [
+        "Mitsubishi Electric R&D Centre Europe"
+      ],
+      "models": []
+    },
+    {
+      "key": "eff_org",
+      "label": "eff.org",
+      "criteria": "",
+      "aliases": [
+        "eff.org"
+      ],
+      "models": []
+    },
+    {
+      "key": "honor_device_co",
+      "label": "Honor Device Co",
+      "criteria": "",
+      "aliases": [
+        "Honor Device Co"
+      ],
+      "models": []
+    },
+    {
+      "key": "govai",
+      "label": "GovAI",
+      "criteria": "",
+      "aliases": [
+        "GovAI",
+        "governance.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "research",
+      "label": "research",
+      "criteria": "",
+      "aliases": [
+        "research"
+      ],
+      "models": [
+        "grounding-dino-base",
+        "PowerMoE-3b",
+        "grounding-dino-tiny",
+        "MoLFormer-XL-both-10pct",
+        "open_llama_7b",
+        "ChatRex-7B",
+        "flowstate",
+        "EXAONE-Tabular",
+        "3b-de-ft-research_release",
+        "PowerLM-3b"
+      ]
+    },
+    {
+      "key": "physical_superintelligence_lab",
+      "label": "Physical Superintelligence Lab",
+      "criteria": "",
+      "aliases": [
+        "Physical Superintelligence Lab"
+      ],
+      "models": []
+    },
+    {
+      "key": "and",
+      "label": "and",
+      "criteria": "",
+      "aliases": [
+        "and"
+      ],
+      "models": [
+        "larger_clap_music_and_speech",
+        "wav2vec2-large-xlsr-53-icelandic-ep30-967h",
+        "reformer-crime-and-punishment",
+        "prompt-task-and-complexity-classifier"
+      ]
+    },
+    {
+      "key": "inclusionai",
+      "label": "InclusionAI",
+      "criteria": "",
+      "aliases": [
+        "InclusionAI",
+        "inclusion-ai.org"
+      ],
+      "models": [
+        "LLaDA2.0-mini",
+        "LLaDA2.1-mini",
+        "Ling-3.0-tiny-GGUF",
+        "Ling-3.0-tiny",
+        "Ming-omni-tts-0.5B",
+        "Ling-3.0-flash",
+        "Ling-3.0-tiny-int4",
+        "Ling-3.0-flash-fp4",
+        "UI-Venus-1.5-2B",
+        "Ling-3.0-flash-VL"
+      ]
+    },
+    {
+      "key": "university_of_washington",
+      "label": "University of Washington",
+      "criteria": "",
+      "aliases": [
+        "University of Washington",
+        "cs.washington.edu"
+      ],
+      "models": []
+    },
+    {
+      "key": "ant_group",
+      "label": "Ant Group",
+      "criteria": "",
+      "aliases": [
+        "Ant Group"
+      ],
+      "models": [
+        "HumanSense_Omni_Reasoning",
+        "Agentar-Scale-SQL-Generation-32B"
+      ]
+    },
+    {
+      "key": "independent_researcher",
+      "label": "Independent Researcher",
+      "criteria": "",
+      "aliases": [
+        "Independent Researcher"
+      ],
+      "models": []
+    },
+    {
+      "key": "university_of_illinois_urbana_champaign",
+      "label": "University of Illinois Urbana-Champaign",
+      "criteria": "",
+      "aliases": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "models": []
+    },
+    {
+      "key": "li_auto_inc",
+      "label": "Li Auto Inc",
+      "criteria": "",
+      "aliases": [
+        "Li Auto Inc"
+      ],
+      "models": [
+        "LongCat-Flash-Lite-Sparse-MXFP4-CT-AutoRound"
+      ]
+    },
+    {
+      "key": "meituan",
+      "label": "Meituan",
+      "criteria": "",
+      "aliases": [
+        "Meituan",
+        "longcat.chat"
+      ],
+      "models": [
+        "LongCat-Flash-Chat",
+        "LongCat-Image-Edit-Turbo",
+        "LongCat-Image-Edit",
+        "LongCat-Image",
+        "LongCat-Flash-Lite-FP8",
+        "LongCat-Flash-Lite",
+        "LongCat-Flash-Thinking-2601",
+        "LongCat-Video-Avatar-1.5",
+        "LongCat-Image-Dev",
+        "LongCat-AudioDiT-3.5B"
+      ]
+    },
+    {
+      "key": "weco_ai",
+      "label": "Weco AI",
+      "criteria": "",
+      "aliases": [
+        "Weco AI"
+      ],
+      "models": []
+    },
+    {
+      "key": "paperinstruments_com",
+      "label": "paperinstruments.com",
+      "criteria": "",
+      "aliases": [
+        "paperinstruments.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "csiro_robotics",
+      "label": "CSIRO Robotics",
+      "criteria": "",
+      "aliases": [
+        "CSIRO Robotics"
+      ],
+      "models": [
+        "Pair-VPR",
+        "WildCross",
+        "Wild-Places"
+      ]
+    },
+    {
+      "key": "oranai",
+      "label": "OranAI",
+      "criteria": "",
+      "aliases": [
+        "OranAI"
+      ],
+      "models": []
+    },
+    {
+      "key": "people_make_things",
+      "label": "People Make Things",
+      "criteria": "",
+      "aliases": [
+        "People Make Things"
+      ],
+      "models": []
+    },
+    {
+      "key": "coinbase",
+      "label": "Coinbase",
+      "criteria": "",
+      "aliases": [
+        "Coinbase"
+      ],
+      "models": []
+    },
+    {
+      "key": "1_swissi_institute_for_ai",
+      "label": "1 Swissi Institute for AI",
+      "criteria": "",
+      "aliases": [
+        "1 Swissi Institute for AI"
+      ],
+      "models": []
+    },
+    {
+      "key": "dialpad_inc",
+      "label": "Dialpad Inc",
+      "criteria": "",
+      "aliases": [
+        "Dialpad Inc"
+      ],
+      "models": []
+    },
+    {
+      "key": "field_nation_llc",
+      "label": "Field Nation LLC",
+      "criteria": "",
+      "aliases": [
+        "Field Nation LLC"
+      ],
+      "models": []
+    },
+    {
+      "key": "mws_ai",
+      "label": "MWS AI",
+      "criteria": "",
+      "aliases": [
+        "MWS AI"
+      ],
+      "models": []
+    },
+    {
+      "key": "seoul_national_university",
+      "label": "Seoul National University",
+      "criteria": "",
+      "aliases": [
+        "Seoul National University"
+      ],
+      "models": []
+    },
+    {
+      "key": "electrek_co",
+      "label": "electrek.co",
+      "criteria": "",
+      "aliases": [
+        "electrek.co"
+      ],
+      "models": []
+    },
+    {
+      "key": "far_ai",
+      "label": "FAR.AI",
+      "criteria": "",
+      "aliases": [
+        "FAR.AI",
+        "far.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "technical_university_of_munich",
+      "label": "Technical University of Munich",
+      "criteria": "",
+      "aliases": [
+        "Technical University of Munich"
+      ],
+      "models": []
+    },
+    {
+      "key": "databricks",
+      "label": "Databricks",
+      "criteria": "",
+      "aliases": [
+        "Databricks",
+        "databricks.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "nngroup_com",
+      "label": "nngroup.com",
+      "criteria": "",
+      "aliases": [
+        "nngroup.com"
+      ],
+      "models": []
+    }
+  ]
+}

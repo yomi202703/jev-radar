@@ -1,0 +1,151 @@
+# Collect, judge and publish the site on GitHub's runners instead of the
+# owner's PC (2026-12-05). The database travels between runs in the Actions
+# cache; the site goes to Cloudflare Pages.
+#
+# The repository is public, so the database never leaves a run unencrypted:
+# a public release can be downloaded by anyone, and a pull request from a fork
+# can restore this repository's caches. Both hold only `state.enc`, sealed with
+# the STATE_KEY secret, which fork runs never receive.
+#
+# Secrets: STATE_KEY, TYPESAFE_API_KEY (Jev), CLOUDFLARE_API_TOKEN,
+# CLOUDFLARE_ACCOUNT_ID. Until all four are set the run stops at `ready`.
+name: radar
+
+on:
+  schedule:
+    - cron: "5 * * * *"     # hourly: fast sources
+    - cron: "30 22 * * *"   # 07:30 JST: every source, daily judging
+  workflow_dispatch:
+    inputs:
+      cadence:
+        description: fast / slow / all
+        default: fast
+
+# One run at a time: two runs would each restore the same database and the
+# second save would drop the first one's items.
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          A: ${{ secrets.STATE_KEY }}
+          B: ${{ secrets.TYPESAFE_API_KEY }}
+          C: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          D: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ] && [ -n "$D" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::secrets not set yet; nothing to do"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  radar:
+    needs: ready
+    if: needs.ready.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: write   # keepalive below
+    env:
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+      STATE_KEY: ${{ secrets.STATE_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('requirements.txt') }}
+      - run: python -m playwright install --with-deps chromium
+
+      # Restored by prefix, saved under this run's id: a cache entry cannot be
+      # overwritten, so every run writes a new one and the newest is restored.
+      - uses: actions/cache/restore@v4
+        with:
+          path: state.enc
+          key: radar-state-${{ github.run_id }}
+          restore-keys: radar-state-
+
+      # First run, or the cache was evicted: start from the sealed seed the
+      # owner's PC uploaded as the `seed` release.
+      - name: seed
+        if: hashFiles('state.enc') == ''
+        run: gh release download seed --pattern state.enc
+
+      - name: unseal
+        run: |
+          mkdir -p state
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY -in state.enc \
+            | tar -xz -C state
+          rm state.enc
+
+      - name: cadence
+        id: cadence
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ inputs.cadence }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "30 22 * * *" ]; then
+            echo "value=slow" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=fast" >> "$GITHUB_OUTPUT"
+          fi
+
+      - run: python -m radar.cli run --days 3 --cadence ${{ steps.cadence.outputs.value }}
+
+      - run: python -m radar.cli site --out out/site
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The first deploy creates the project; afterwards `create` fails
+          # harmlessly and only the deploy matters.
+          preCommands: npx wrangler pages project create jev-radar --production-branch=main || true
+          command: pages deploy out/site --project-name=jev-radar --branch=main
+
+      # Never save a database that is not the real one: the newest entry is the
+      # one restored next time, so an empty one saved once would replace the
+      # history for good. The browser profile and the logs are not carried.
+      - name: seal
+        id: seal
+        if: always()
+        run: |
+          size=$(stat -c %s state/radar.db 2>/dev/null || echo 0)
+          echo "radar.db: $size bytes"
+          if [ "$size" -gt 50000000 ]; then
+            tar -czf - -C state --exclude=browser-profile --exclude='*.log' . \
+              | openssl enc -e -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY -out state.enc
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: always() && steps.seal.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: state.enc
+          key: radar-state-${{ github.run_id }}
+
+      # GitHub disables the schedule of a public repository after 60 days
+      # without a commit. Enabling the workflow again resets that clock.
+      - if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/radar.yml/enable"

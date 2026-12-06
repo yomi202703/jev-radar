@@ -291,17 +291,8 @@ def upsert_items(items: Iterable[Item]) -> int:
     """
     new = 0
     ts = now_iso()
-    # Posters Jev called automated reposting are not stored at all (owner,
-    # 2026-09-28: "botを完全除外"). They used to be kept, judged and shown, and
-    # left out of the delivery only; one of them, ClaudeAI-mod-bot, posted 398
-    # items in a week and still inflated every count taken off the corpus. A new
-    # bot is still caught: its posts are stored until `authors.judge` has seen
-    # enough of them, and nothing after that.
-    bots = automated_authors()
     with connect() as conn:
         for it in items:
-            if (it.author, it.source) in bots:
-                continue
             cur = conn.execute(
                 """INSERT OR IGNORE INTO items
                    (id, source, source_id, url, title, author, body, lang, posted_at, fetched_at, metrics)
@@ -411,9 +402,6 @@ def unjudged(taxonomy_version: str, limit: int | None = None,
            LEFT JOIN verdicts v ON v.item_id = i.id AND v.taxonomy = ?
            WHERE v.item_id IS NULL
              AND i.source IN ({sources})
-             AND NOT EXISTS (SELECT 1 FROM author_verdicts a
-                              WHERE a.author = i.author AND a.source = i.source
-                                AND a.automated >= ?)
              AND NOT (i.source = 'linuxdo'
                       AND coalesce(i.metrics, '') NOT LIKE '%"body_from"%'
                       AND length(coalesce(i.body, '')) < ?)
@@ -421,7 +409,7 @@ def unjudged(taxonomy_version: str, limit: int | None = None,
                       AND coalesce(json_extract(i.metrics, '$.like_count'), 0) < ?)
              AND i.source NOT IN ({','.join('?' * len(defer)) or "''"})
            ORDER BY i.fetched_at DESC"""
-    args: list[Any] = [taxonomy_version, *ITEM_SOURCES, AUTOMATED_FLOOR, BODY_THIN,
+    args: list[Any] = [taxonomy_version, *ITEM_SOURCES, BODY_THIN,
                        LINUXDO_MIN_LIKES, *defer]
     if limit:
         q += " LIMIT ?"

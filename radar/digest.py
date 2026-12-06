@@ -262,21 +262,13 @@ def _rows(hours: int, resend: bool = False, *,
                       i.cluster_id, i.metrics,
                       v.topic, v.relevance, v.noise, v.depth,
                       v.hands_on, v.priority,
-                      -- The subject this item is sent under; see topics.py.
-                      -- NULL when not judged yet, and then it is not sent.
-                      tv.topic AS subject
+                      CASE WHEN i.source = 'org_blogs' THEN 'company'
+                           WHEN i.source IN ({cases}) THEN 'case:general'
+                           ELSE 'unclassified' END AS subject
                FROM items i
                JOIN verdicts v ON v.item_id = i.id AND v.taxonomy = ?
-               LEFT JOIN topic_verdicts tv ON tv.item_id = i.id AND tv.version = ?
                WHERE i.posted_at IS NOT NULL
                  AND i.source IN ({sources})
-                 -- Posters Jev called automated reposters. Their item verdicts
-                 -- stand and the dashboard still shows them; what they are kept
-                 -- out of is the thing that arrives. See radar/authors.py.
-                 AND NOT EXISTS (
-                     SELECT 1 FROM author_verdicts a
-                      WHERE a.author = i.author AND a.source = i.source
-                        AND a.automated >= ?)
                  -- Which timestamp the window is measured on is per source;
                  -- see FETCH_WINDOWED. How far back it reaches is per source
                  -- too. Two independent choices, so two CASEs.
@@ -286,37 +278,11 @@ def _rows(hours: int, resend: bool = False, *,
                              WHEN i.source IN ({daily}) THEN ? ELSE ? END
                  -- And not a backlog read for the first time; see PUBLISHED_HOURS.
                  AND (i.source NOT IN ({pubw}) OR i.posted_at >= ?)
-                 -- UI/UX is wanted with or without AI, so an item the
-                 -- relevance question turned away comes through when
-                 -- topics.judge_ux filed it there. See topics.py.
-                 --
-                 -- A company's own posts and the case sources skip that gate
-                 -- (topics.GATE_EXEMPT, topics.CASE_SOURCES): judge_org and
-                 -- judge_cases decide for them instead. A company marked
-                 -- `ai_only` in the roster does not skip it: most of what it
-                 -- posts is not about AI (org_blogs.fetch_org_blogs).
-                 AND (((v.relevance >= ? OR tv.topic = 'interaction_design')
-                       AND v.noise <= ?)
+                 -- Keep the existing explicit official/case source exemptions;
+                 -- an official feed marked ai_only still needs both scores.
+                 AND ((v.relevance >= ? AND v.noise <= ?)
                       OR (i.source IN ({exempt})
                           AND COALESCE(json_extract(i.metrics, '$.ai_only'), 0) = 0))
-                 -- The freshness floor used to sit here, on every row, and it
-                 -- emptied the digest. Measured over one 24-hour window: 3441
-                 -- items collected, 621 past the relevance and noise gate, and
-                 -- 47 left after this. Seven conversations went out carrying one
-                 -- item each, and the owner's report was that nothing arrived.
-                 --
-                 -- The reasoning for putting it here was that restatements leak
-                 -- out of the tips conversation - a workflow post about Claude
-                 -- Code is filed under Anthropic - and that is true. But the
-                 -- instruction was about the tips conversation, and a company
-                 -- announcement is not a restatement of standard advice, so
-                 -- asking that question about it throws away the answer along
-                 -- with the question. It is applied in `_key_for` now, to the
-                 -- one conversation it was written for.
-                 --
-                 -- The leak is real and still open: a post about using a tool
-                 -- is not news about the company that makes the tool, and that
-                 -- is a routing question rather than a threshold one.
                  -- Not "has this item gone out" but "has this story gone out".
                  -- One cluster is one line, so a member collected after the
                  -- send is a new id on a subject already delivered, and the
@@ -328,7 +294,7 @@ def _rows(hours: int, resend: bool = False, *,
                                 SELECT COALESCE(c.cluster_id, c.id)
                                   FROM deliveries dd JOIN items c ON c.id = dd.item_id)))
                ORDER BY v.priority DESC""",
-            (taxonomy.VERSION, topics.version(), *ITEM_SOURCES, store.AUTOMATED_FLOOR,
+            (*topics.CASE_SOURCES, taxonomy.VERSION, *ITEM_SOURCES,
              *FETCH_WINDOWED, *topics.CASE_SOURCES, case_cutoff,
              *DAILY_SOURCES, daily_cutoff, cutoff,
              *PUBLISHED_WINDOWED, published_cutoff,
@@ -391,10 +357,6 @@ def build(hours: int = 24, per_conversation: int | None = PER_ORG_CAP,
         local = datetime.now().astimezone()
         cases = local.weekday() == CASE_WEEKDAY and local.hour < 12
     stories = _stories(_rows(hours, resend))
-    unjudged = sum(1 for s in stories if not s.get("subject"))
-    if unjudged:
-        # Said, not hidden: these come back on the next pass once judged.
-        print(f"  分野が未判定の {unjudged} 件は今回送らない（radar classify で判定される）")
     by_subject: dict[str, list[dict]] = {}
     for s in stories:
         s["_key"] = _key_for(s)
@@ -530,23 +492,10 @@ def cap(items: list[dict], limit: int | None = MAX_CONVERSATIONS) -> list[dict]:
 
 
 def _key_for(s: dict) -> str | None:
-    """Which conversation this story belongs in, or None for nowhere.
-
-    Usage tips are dropped whatever their subject: the owner does not want them
-    ("使い方のコツは拾わんでいいや", 2026-09-28). `drop` covers them. A separate
-    tip verdict caught the rest until 2026-09-30, when the owner stopped it
-    (50 items over 9/28-9/30 for 1,381 judgements).
-    """
-    subject = s.get("subject")
-    # Ahead of the company route: agent and try-it posts are not sent even when it
-    # is the company's own (owner, 2026-10-07).
-    if subject in topics.NEVER_SENT:
-        return None
+    """Route by trusted source metadata; no model-generated topic is needed."""
     if s.get("own_org"):
         return ORG_KEY + s["own_org"]
-    if not subject or subject in topics.NOT_SENT:
-        return None
-    return subject
+    return s.get("subject") or "unclassified"
 
 
 def _cap_sources(stories: list[dict], limit: int | None) -> list[dict]:

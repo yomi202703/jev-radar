@@ -1,16 +1,31 @@
 import json
 import sqlite3
+import sys
 import tempfile
 import unittest
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from radar import cli, collect, site, store, taxonomy, topics
 
 
 class SiteCompanyTests(unittest.TestCase):
+    def test_classify_and_legacy_authors_command_only_allow_reading_judge(self):
+        reading, author = Mock(), Mock()
+        with (patch.object(cli, "load_env"), patch.object(store, "init"),
+              patch.dict(sys.modules, {"radar.classify": Mock(classify=reading),
+                                       "radar.authors": Mock(judge=author)}),
+              patch.object(topics, "judge") as topic,
+              patch.object(topics, "judge_org") as org,
+              patch.object(topics, "judge_cases") as cases):
+            self.assertEqual(cli.main(["classify", "--limit", "7"]), 0)
+            self.assertEqual(cli.main(["authors"]), 0)
+            reading.assert_called_once_with(7)
+            for disabled in (topic, org, cases, author):
+                disabled.assert_not_called()
+
     def test_real_site_command_files_each_story_once(self):
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.assertNotIn("v2ex", collect.BY_NAME)
@@ -49,13 +64,19 @@ class SiteCompanyTests(unittest.TestCase):
                         VALUES (?,?,?,?,?,?,?,?,?,?)""",
                         (uid, source, uid, f"https://example.com/{uid}", title, body,
                          now, now, json.dumps(metrics), cluster))
+                    conn.execute("UPDATE items SET author = ? WHERE id = ?", ("previously-flagged", uid))
                     conn.execute("""INSERT INTO verdicts
                         (item_id,model,taxonomy,judged_at,topic,relevance,noise,priority)
                         VALUES (?,?,?,?,?,?,?,?)""",
                         (uid, "fixture", taxonomy.VERSION, now, "model", 1, 0, priority))
+                    if uid == "primary":
+                        continue  # New article requires no topic verdict.
                     conn.execute("""INSERT INTO topic_verdicts
                         (item_id,model,version,judged_at,topic,topic_conf) VALUES (?,?,?,?,?,?)""",
-                        (uid, "fixture", topics.version(), now, subject, 1))
+                        (uid, "fixture", topics.version(), now, "drop" if uid == "body" else subject, 1))
+                conn.execute("""INSERT INTO author_verdicts
+                    (author,source,model,judged_at,automated) VALUES (?,?,?,?,?)""",
+                    ("previously-flagged", "news", "fixture", now, 1))
             with patch.object(site, "DB", db):
                 self.assertEqual(cli.main(["site", "--out", str(out)]), 0)
             index = json.loads((out / "index.json").read_text())

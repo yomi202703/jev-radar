@@ -143,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("sources", nargs="*")
     p_run.add_argument("--cadence", choices=["fast", "slow", "all"], default="all")
     p_run.add_argument("--no-authors", action="store_true",
-                       help="投稿者の判定をしない")
+                       help="互換性のため受理（投稿者の判定は常に停止）")
     p_run.add_argument("--no-bodies", action="store_true",
                        help="本文の取得をしない")
 
@@ -271,9 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "authors":
-        from . import authors
-        authors.judge(min_items=args.min_items if args.min_items is not None
-                      else authors.MIN_ITEMS, recheck=args.recheck)
+        print("投稿者の自動判定は停止中です（API 呼び出しなし）")
         return 0
 
     if args.cmd == "bodies":
@@ -306,10 +304,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "classify":
         from .classify import classify
         classify(args.limit)
-        from . import topics
-        topics.judge(args.limit)
-        topics.judge_org()
-        topics.judge_cases()
         return 0
 
     if args.cmd == "reprioritize":
@@ -494,22 +488,6 @@ def main(argv: list[str] | None = None) -> int:
                 filled = bodies_mod.fill(browser=got).values()
             if any(v["filled"] for v in filled):
                 classify(args.limit, defer)
-        # Which conversation an item goes to (topics.py). After the item
-        # verdicts, because only items that passed the reading gate are asked.
-        print("== topics ==")
-        from . import topics
-        topics.judge(args.limit)
-        topics.judge_org()
-        topics.judge_cases()
-        if not args.no_authors:
-            # After the item verdicts, not before: the floor counts items that
-            # passed the reading gate, so asking earlier would ask about a
-            # poster whose items are not judged yet. Costs a question only when
-            # a poster crosses the floor for the first time, which on most days
-            # is nobody.
-            print("== authors ==")
-            from . import authors
-            authors.judge()
         print("== cluster ==")
         print(dedup.recluster())
         # The Jev same-story link ran here until 2026-09-29, when the owner

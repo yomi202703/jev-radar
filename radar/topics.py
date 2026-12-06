@@ -234,6 +234,8 @@ UX_INSTRUCTIONS = (
 UX_FLOOR = 0.5
 
 LABELS_JA = {
+    "unclassified": "AIニュース（分野分類なし）",
+    "case:general": "事例：全般",
     "agent_control": "エージェントの制御・信頼性",
     "agent_memory": "エージェントの記憶・文脈",
     "agent_orchestration": "エージェントの構成・連携",

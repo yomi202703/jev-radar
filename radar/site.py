@@ -405,7 +405,7 @@ def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str
 <option value="30">{all_period}</option><option value="1">24時間</option>
 <option value="3">3日</option><option value="7">7日</option>
 </select></div>
-<div><label for="topic">トピック</label><select id="topic" name="topic">
+<div><label for="topic">区分</label><select id="topic" name="topic">
 <option value="">すべて</option>{topic_options}</select></div>
 <div><label for="company">企業</label><select id="company" name="company">
 <option value="">すべて</option>{company_options}</select></div>

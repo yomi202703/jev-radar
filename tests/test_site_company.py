@@ -1,0 +1,89 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from radar import cli, collect, site, store, taxonomy, topics
+
+
+class SiteCompanyTests(unittest.TestCase):
+    def test_real_site_command_files_each_story_once(self):
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.assertNotIn("v2ex", collect.BY_NAME)
+        self.assertIn("nodeseek", collect.BY_NAME)
+        entries = [
+            ("removed", "v2ex", "OpenAI on V2EX", "",
+             "model_release", {}, None, 1),
+            ("primary", "news", "OpenAI releases a tool",
+             "Google, Microsoft and Anthropic are mentioned.", "model_release", {}, None, 1),
+            ("body", "news", "A tool for reading text",
+             "OpenAI, Microsoft, Anthropic and Google are mentioned.",
+             "model_release", {}, None, 1),
+            ("joint", "news", "OpenAI and Anthropic announce a joint project",
+             "", "model_release", {}, None, 1),
+            ("ja", "news", "AnthropicがOpenAIとの違いを説明",
+             "", "model_release", {}, None, 1),
+            ("official", "org_blogs", "A new release", "Microsoft is a partner.",
+             topics.ORG_TOPIC, {"org": "OpenAI"}, "shared", 1),
+            ("repost", "news", "A new release is out", "Google is mentioned.",
+             "model_release", {}, "shared", 2),
+            ("two-official", "org_blogs", "An industry agreement", "",
+             topics.ORG_TOPIC, {"org": "OpenAI"}, "both", 1),
+            ("also-official", "org_blogs", "An industry agreement", "",
+             topics.ORG_TOPIC, {"org": "Anthropic"}, "both", 1),
+            ("press", "org_blogs", "An industry report", "OpenAI and Google",
+             topics.ORG_TOPIC, {"org": "The Information"}, None, 1),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db, out = root / "radar.db", root / "site"
+            with sqlite3.connect(db) as conn:
+                conn.executescript(store.SCHEMA)
+                for uid, source, title, body, subject, metrics, cluster, priority in entries:
+                    conn.execute("""INSERT INTO items
+                        (id,source,source_id,url,title,body,posted_at,fetched_at,metrics,cluster_id)
+                        VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                        (uid, source, uid, f"https://example.com/{uid}", title, body,
+                         now, now, json.dumps(metrics), cluster))
+                    conn.execute("""INSERT INTO verdicts
+                        (item_id,model,taxonomy,judged_at,topic,relevance,noise,priority)
+                        VALUES (?,?,?,?,?,?,?,?)""",
+                        (uid, "fixture", taxonomy.VERSION, now, "model", 1, 0, priority))
+                    conn.execute("""INSERT INTO topic_verdicts
+                        (item_id,model,version,judged_at,topic,topic_conf) VALUES (?,?,?,?,?,?)""",
+                        (uid, "fixture", topics.version(), now, subject, 1))
+            with patch.object(site, "DB", db):
+                self.assertEqual(cli.main(["site", "--out", str(out)]), 0)
+            index = json.loads((out / "index.json").read_text())
+            titles = {row["name"]: {item["title"] for item in row["items"]}
+                      for row in index["companies"]}
+            self.assertEqual(titles, {
+                "OpenAI": {"OpenAI releases a tool", "A new release is out"},
+                "Anthropic": {"AnthropicがOpenAIとの違いを説明"},
+                "その他": {"A tool for reading text", "An industry report",
+                         "OpenAI and Anthropic announce a joint project", "An industry agreement"},
+            })
+            counts = Counter(i["anchor"] for c in index["companies"] for i in c["items"])
+            self.assertEqual(len(counts), 7)
+            self.assertTrue(all(n == 1 for n in counts.values()))
+            timeline = (out / "timeline.html").read_text()
+            self.assertIn("OpenAI and Anthropic announce a joint project", timeline)
+            self.assertNotIn("V2EX", timeline)
+            dashboard = (out / "index.html").read_text()
+            for marker in ('class="dashboard"', 'name="from"', 'name="to"', 'name="unread"'):
+                self.assertIn(marker, dashboard)
+            openai = next(c for c in index["companies"] if c["name"] == "OpenAI")
+            item = openai["items"][0]
+            self.assertRegex(item["date"], r"^\d{4}-\d{2}-\d{2}$")
+            self.assertTrue(item["url"].startswith("https://example.com/"))
+            self.assertIn(f'data-radar-article="{item["anchor"]}"', timeline)
+            self.assertIn(f'data-radar-article="{item["anchor"]}"',
+                          (out / "c" / (openai["slug"] + ".html")).read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

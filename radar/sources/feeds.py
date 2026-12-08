@@ -99,10 +99,6 @@ def fetch_ux_blogs() -> list[Item]:
     return _fetch("ux_blogs")
 
 
-def fetch_news() -> list[Item]:
-    return _fetch("news")
-
-
 # The one case collection that already filters for depth, read from its Hugging
 # Face copy: the web listing is drawn by JavaScript, and its RSS dates are not
 # when a case was added (944 rows dated 2026 there against 757 by `created_at`,
@@ -160,12 +156,7 @@ def fetch_cases() -> list[Item]:
 
 
 FEED_SOURCES = [
-    # Added 2026-10-04 with hackernews removed. Of the 42 news links HN carried
-    # in 10/1-10/4, the owner kept one outlet's own reporting worth reading at
-    # the source; Bloomberg's feed answers an honest client and its robots.txt
-    # leaves /feeds open. Headlines and standfirsts only - the articles are paid.
-    Source("news", fetch_news, cadence="fast",
-           note="Bloomberg Technology RSS; config/feeds.json"),
+    # Bloomberg collection was retired at the owner’s request on 2026-12-09.
     # `ux_blogs` (UI/UX writing: NN/g, UX Collective, Figma, Smashing, Baymard,
     # JP design notes) was withdrawn on 2026-10-07 at the owner's word
     # ("UI/UXを廃止しよう"): the radar was more than the owner could read.

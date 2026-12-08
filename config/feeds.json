@@ -1,5 +1,4 @@
 [
- {"source": "news", "name": "Bloomberg Technology", "url": "https://www.bloomberg.com/feeds/technology/news.rss"},
  {"source": "ux_blogs", "name": "Nielsen Norman Group", "url": "https://www.nngroup.com/feed/rss/"},
  {"source": "ux_blogs", "name": "UX Collective", "url": "https://uxdesign.cc/feed"},
  {"source": "ux_blogs", "name": "Figma Blog", "url": "https://www.figma.com/blog/feed/atom.xml"},

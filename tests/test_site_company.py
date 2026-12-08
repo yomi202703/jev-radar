@@ -26,9 +26,31 @@ class SiteCompanyTests(unittest.TestCase):
             for disabled in (topic, org, cases, author):
                 disabled.assert_not_called()
 
+    def test_lists_are_complete_without_expanders_or_company_previews(self):
+        companies = [site.Company(f"Example {n}", f"example-{n}") for n in range(30)]
+        groups = {company: [] for company in [*companies, site.OTHER]}
+        now = datetime.now(timezone.utc)
+        for n in range(225):
+            groups[companies[0]].append(site.Article(
+                title=f"Unique article {n}", url=f"https://example.com/{n}",
+                date=now, source="Fixture", topic="Fixture", anchor=f"art-{n}", score=1, also=()))
+        dashboard = site._index_page(groups, 225, "Fixture")
+        self.assertEqual(dashboard.count("<li data-slug="), 31)
+        self.assertIn('>Example 29</a></li>', dashboard)
+        self.assertNotIn("Unique article", dashboard)
+        self.assertNotIn("さらに表示", dashboard)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(site._write_timeline(Path(tmp), groups, "Fixture", 30), 225)
+            timeline = (Path(tmp) / "timeline.html").read_text()
+        self.assertEqual(timeline.count('<li data-anchor='), 225)
+        self.assertIn("Unique article 224", timeline)
+        self.assertNotIn("さらに表示", timeline)
+
     def test_real_site_command_files_each_story_once(self):
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.assertNotIn("v2ex", collect.BY_NAME)
+        self.assertNotIn("news", collect.BY_NAME)  # Bloomberg is never fetched.
+        self.assertIn("news", collect.ITEM_SOURCES)  # Past articles still render.
         self.assertIn("nodeseek", collect.BY_NAME)
         entries = [
             ("removed", "v2ex", "OpenAI on V2EX", "",

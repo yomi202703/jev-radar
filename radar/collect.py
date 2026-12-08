@@ -17,8 +17,8 @@ ALL_SOURCES: list[Source] = [*PUBLIC_SOURCES, *FEED_SOURCES, *FORUM_SOURCES,
 # openreview was here until 2026-09-30. It needed an account that was never
 # set, so it returned 0 items on every run; removed at the owner's word.
 BY_NAME = {s.name: s for s in ALL_SOURCES}
-# Keep routing the UI/UX items already collected while its fetcher was enabled.
-ITEM_SOURCES = (*BY_NAME, "ux_blogs")
+# Keep routing history from retired collectors without scheduling new fetches.
+ITEM_SOURCES = (*BY_NAME, "ux_blogs", "news")
 
 
 def collect(only: list[str] | None = None, cadence: str = "all",

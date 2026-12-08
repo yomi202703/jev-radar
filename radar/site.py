@@ -262,8 +262,7 @@ def _time(date: datetime, date_only: bool = False) -> str:
 
 def _page(title: str, content: str, footer: str, prefix: str = "",
           toggle: bool = False, dashboard: bool = False) -> str:
-    # The translation toggle is offered on pages that can show a translated
-    # title: every list page, and a company page that has one.
+    # Show the translation toggle on pages that can display translated titles.
     lang = LANG_TOGGLE if toggle else ""
     body_class = ' class="dashboard"' if dashboard else ""
     return f"""<!doctype html>
@@ -288,14 +287,10 @@ def _page(title: str, content: str, footer: str, prefix: str = "",
 
 def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -> str:
     rows = []
-    for company, articles in groups.items():
-        latest = f"最新 {_time(articles[0].date, date_only=True)}" if articles else "掲載なし"
-        timestamp = articles[0].date.timestamp() if articles else ""
+    for company in groups:
         slug = escape(company.slug)
-        rows.append(
-            f'<li data-slug="{slug}" data-latest="{timestamp}">'
-            f'<a href="c/{slug}.html">{escape(company.name)}</a>'
-            f'<span class="meta">{len(articles)}件 · {latest}</span></li>')
+        rows.append(f'<li data-slug="{slug}"><a href="c/{slug}.html">'
+                    f'{escape(company.name)}</a></li>')
     company_list = "\n".join(rows)
     return _page("企業別一覧", f"""
 <header class="dash-heading"><div><h1>ニュースレーダー</h1>
@@ -317,9 +312,8 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
 <ul class="company-grid" id="companies">
 {company_list}
 </ul>
-<button type="button" id="more-companies" hidden>さらに表示</button>
 <script>{SEARCH_SCRIPT}</script>
-""", footer, toggle=True, dashboard=True)
+""", footer, dashboard=True)
 
 
 def _external_link(url: str, label: str) -> str:
@@ -370,13 +364,13 @@ def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str
     }
     _write(out / "items.json", json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
 
-    latest = sorted(entries, key=lambda entry: entry[0].date, reverse=True)[:100]
+    latest = sorted(entries, key=lambda entry: entry[0].date, reverse=True)
     rows = []
     for article, indices in latest:
         links = " · ".join(f'<a href="c/{escape(companies[i].slug)}.html">'
                            f'{escape(companies[i].name)}</a>' for i in indices)
         rows.append(
-            f'<li>{_title_link(article)}'
+            f'<li data-anchor="{escape(article.anchor)}">{_title_link(article)}'
             f'<div class="meta">{_time(article.date)} JST · {escape(article.source)} · '
             f'{escape(article.topic or "未分類")}</div>'
             f'<div class="meta article-companies">{links}</div></li>')
@@ -415,11 +409,10 @@ def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str
 </div>
 {source_field}
 </form>
-<p class="meta" id="timeline-status" role="status">全{count}件 · 最新{len(rows)}件を表示</p>
+<p class="meta" id="timeline-status" role="status">全{count}件</p>
 <ul class="rows" id="timeline">
 {article_list}
 </ul>
-<button type="button" id="more" aria-controls="timeline" hidden>さらに表示</button>
 <script>{TIMELINE_SCRIPT}</script>
 """, footer, toggle=True))
     return count
@@ -445,30 +438,6 @@ def _company_page(company: Company, articles: list[Article], footer: str) -> str
 {items}
 """, footer, "../", toggle=any(a.ja for a in articles))
 
-
-# Builds the same two-rendering title as _title_link, for rows made in the page.
-TITLE_JS = """
-const titled = (a, title, ja) => {
-  a.title = title;
-  const jaText = document.createElement("span");
-  jaText.className = "tr-ja";
-  jaText.lang = "ja";
-  jaText.textContent = ja;
-  const original = document.createElement("span");
-  original.className = "tr-zh";
-  original.lang = "zh";
-  original.textContent = title;
-  a.append(jaText, original);
-  return a;
-};
-const mark = () => {
-  const span = document.createElement("span");
-  span.className = "tr-mark";
-  span.title = "機械翻訳";
-  span.textContent = "訳";
-  return span;
-};
-"""
 
 # Applied in <head> so a viewer who chose the original never sees a flash of
 # translations. Storage can throw (private windows, blocked site data).
@@ -540,18 +509,16 @@ READ_SCRIPT = """
 """
 
 
-SEARCH_SCRIPT = TITLE_JS + """
+SEARCH_SCRIPT = """
 (() => {
   const form = document.getElementById("search");
   const { q, from, to, sort, unread } = form.elements;
   const grid = document.getElementById("companies");
-  const more = document.getElementById("more-companies");
+  const rows = new Map([...grid.children].map(row => [row.dataset.slug, row]));
   const status = document.getElementById("search-status");
   const storage = document.getElementById("storage-status");
   const normalize = text => text.normalize("NFKC").toLowerCase();
   const byName = new Intl.Collator("ja", {sensitivity: "base"});
-  const batch = 24;
-  let limit = batch;
   const restore = () => {
     const params = new URLSearchParams(location.search);
     for (const input of [q, from, to]) input.value = params.get(input.name) || "";
@@ -573,8 +540,7 @@ SEARCH_SCRIPT = TITLE_JS + """
     if (!r.ok) throw new Error("index");
     return r.json();
   }).then(({companies}) => {
-    const link = (href, label) => Object.assign(document.createElement("a"),
-      {href, textContent: label});
+    if (companies.some(company => !rows.has(company.slug))) throw new Error("index");
     const render = () => {
       const term = normalize(q.value.trim());
       const filters = Boolean(term || from.value || to.value || unread.checked);
@@ -596,61 +562,17 @@ SEARCH_SCRIPT = TITLE_JS + """
       });
 
       const cards = document.createDocumentFragment();
-      for (const company of matches.slice(0, limit)) {
-        const card = document.createElement("li");
-        const header = document.createElement("h2");
-        const path = "c/" + company.slug + ".html";
-        header.append(link(path, company.name));
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        meta.textContent = company.items.length + "件" +
-          (company.items[0] ? " · 最新 " + company.items[0].date : "");
-        card.append(header, meta);
-        const highlights = filters ? company.items : company.items.slice(0, 3);
-        if (highlights.length) {
-          const list = document.createElement("ul");
-          const add = items => {
-            const fragment = document.createDocumentFragment();
-            for (const item of items) {
-              const row = document.createElement("li");
-              const article = link(item.url, item.title);
-              article.target = "_blank";
-              article.rel = "noopener";
-              article.dataset.radarArticle = item.anchor;
-              if (item.ja) titled(article, item.title, item.ja);
-              row.append(article);
-              fragment.append(row);
-            }
-            list.append(fragment);
-          };
-          add(highlights.slice(0, 3));
-          card.append(list);
-          if (highlights.length > 3) {
-            const expand = document.createElement("button");
-            expand.type = "button";
-            expand.textContent = "一致する記事をさらに表示";
-            expand.addEventListener("click", () => {
-              add(highlights.slice(list.childElementCount, list.childElementCount + 25));
-              expand.hidden = list.childElementCount >= highlights.length;
-            });
-            card.append(expand);
-          }
-        }
-        cards.append(card);
-      }
+      for (const company of matches) cards.append(rows.get(company.slug));
       grid.replaceChildren(cards);
-      more.hidden = limit >= matches.length;
       status.textContent = invalid ? "開始日は終了日以前にしてください。" :
-        matches.length + "カテゴリ · " + matches.reduce((n, c) => n + c.items.length, 0)
-        + "件（" + Math.min(limit, matches.length) + "カテゴリ表示）";
+        matches.length + "カテゴリ · " + matches.reduce((n, c) => n + c.items.length, 0) + "件";
       storage.textContent = window.radarRead.persistent() ?
         "閲覧状況はこのブラウザだけに保存します。" : "このブラウザでは閲覧状況を保存できません。";
     };
-    const changed = () => { limit = batch; save(); render(); };
+    const changed = () => { save(); render(); };
     form.addEventListener("submit", event => event.preventDefault());
     form.addEventListener("input", changed);
     form.addEventListener("reset", () => setTimeout(changed, 0));
-    more.addEventListener("click", () => { limit += batch; render(); });
     window.addEventListener("popstate", () => { restore(); render(); });
     window.addEventListener("radar-read-change", () => {
       if (unread.checked || !window.radarRead.persistent()) render();
@@ -666,15 +588,14 @@ SEARCH_SCRIPT = TITLE_JS + """
 """
 
 
-TIMELINE_SCRIPT = TITLE_JS + """
+TIMELINE_SCRIPT = """
 (() => {
   const form = document.getElementById("filters");
   const { q: query, days, topic, company, sort } = form.elements;
   const sources = Array.from(form.querySelectorAll('[name="source"]'));
   const list = document.getElementById("timeline");
   const status = document.getElementById("timeline-status");
-  const more = document.getElementById("more");
-  const batchSize = 200;
+  const rows = new Map([...list.children].map(row => [row.dataset.anchor, row]));
   const normalize = text => text.normalize("NFKC").toLowerCase();
 
   const restore = () => {
@@ -714,74 +635,27 @@ TIMELINE_SCRIPT = TITLE_JS + """
       searchTitle: normalize(ja ? title + " " + ja : title),
     }));
     const newest = [...scored].sort((a, b) => b.date - a.date);
-    let matches = [];
-
-    const row = article => {
-      const listItem = document.createElement("li");
-      const title = document.createElement("a");
-      title.href = article.url;
-      if (article.ja) titled(title, article.title, article.ja);
-      else title.textContent = article.title;
-      title.target = "_blank";
-      title.rel = "noopener";
-      if (article.anchor) title.dataset.radarArticle = article.anchor;
-
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      const time = document.createElement("time");
-      const jst = new Date(article.date * 1000 + 9 * 3600000).toISOString().slice(0, 16);
-      time.dateTime = jst + "+09:00";
-      time.textContent = jst.replace("T", " ");
-      meta.append(time, " JST · " + data.sources[article.source] + " · " + data.topics[article.topic]);
-
-      const companyLinks = document.createElement("div");
-      companyLinks.className = "meta article-companies";
-      for (const index of article.companies) {
-        const [name, slug] = data.companies[index];
-        const link = document.createElement("a");
-        link.href = "c/" + slug + ".html";
-        link.textContent = name;
-        if (companyLinks.childNodes.length) companyLinks.append(" · ");
-        companyLinks.append(link);
-      }
-      listItem.append(title);
-      if (article.ja) listItem.append(mark());
-      listItem.append(meta, companyLinks);
-      return listItem;
-    };
-
-    const showNext = () => {
-      const start = list.childElementCount;
-      const batch = document.createDocumentFragment();
-      for (const article of matches.slice(start, start + batchSize)) batch.append(row(article));
-      list.append(batch);
-      more.hidden = list.childElementCount >= matches.length;
-    };
-
+    if (scored.some(article => !rows.has(article.anchor))) throw new Error("timeline");
     const filter = () => {
       const term = normalize(query.value.trim());
       const cutoff = days.value === "30" ? -Infinity : Date.now() / 1000 - Number(days.value) * 86400;
       const selectedSources = new Set(sources.filter(input => input.checked).map(input => Number(input.dataset.source)));
       const companyIndex = data.companies.findIndex(([, slug]) => slug === company.value);
       const ordered = sort.value === "score" ? scored : newest;
-      matches = ordered.filter(article => article.date >= cutoff
+      const matches = ordered.filter(article => article.date >= cutoff
         && (!selectedSources.size || selectedSources.has(article.source))
         && (!topic.value || data.topics[article.topic] === topic.value)
         && (companyIndex === -1 || article.companies.includes(companyIndex))
         && article.searchTitle.includes(term));
 
       status.textContent = matches.length + "件";
-      list.replaceChildren();
-      showNext();
+      const results = document.createDocumentFragment();
+      for (const article of matches) results.append(rows.get(article.anchor));
+      list.replaceChildren(results);
     };
 
     form.addEventListener("submit", event => event.preventDefault());
     form.addEventListener("input", () => { save(); filter(); });
-    more.addEventListener("click", () => {
-      const first = list.childElementCount;
-      showNext();
-      list.children[first]?.firstElementChild.focus();
-    });
     window.addEventListener("popstate", () => { restore(); filter(); });
     restore();
     filter();
@@ -906,11 +780,7 @@ body.dashboard { max-width: none; padding: clamp(.75rem, 1.6vw, 1.5rem); }
   gap: .65rem; list-style: none; margin: 0; padding: 0; align-items: start; }
 .company-grid > li { min-width: 0; padding: .6rem .75rem; border: 1px solid var(--rule);
   border-radius: .45rem; background: var(--field); }
-.company-grid h2 { font-size: 1rem; line-height: 1.25; margin: 0; }
-.company-grid ul { padding-left: 1.1rem; margin: .4rem 0 .05rem; }
-.company-grid ul li { margin: .2rem 0; font-size: .86rem; line-height: 1.35; }
-.company-grid button, #more-companies { width: auto; cursor: pointer; }
-#more-companies { margin-top: .75rem; }
+.company-grid > li > a { display: block; overflow-wrap: anywhere; }
 @media (max-width: 62rem) {
   .dash-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

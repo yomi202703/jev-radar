@@ -548,6 +548,8 @@ def _gh_orgs(cutoff: datetime) -> list[Item]:
               "stargazerCount primaryLanguage { name } }")
     logins = list(label)
     fresh: list[tuple[str, dict]] = []
+    release_candidates: dict[str, str] = {}
+    explicit = {src["gh_releases"].casefold() for src in feeds() if src.get("gh_releases")}
     answered = 0
     for i in range(0, len(logins), GH_ORGS_BATCH):
         chunk = logins[i:i + GH_ORGS_BATCH]
@@ -564,6 +566,12 @@ def _gh_orgs(cutoff: datetime) -> list[Item]:
             answered += 1
             repos = {r["nameWithOwner"]: r for part in ("c", "p")
                      for r in (owner.get(part) or {}).get("nodes") or []}
+            # Releases are separate from repository creation and are checked
+            # on every scan, including repositories already in the seen file.
+            for r in (owner.get("p") or {}).get("nodes") or []:
+                name = r["nameWithOwner"]
+                if not (r.get("isFork") or r.get("isArchived") or name.casefold() in explicit):
+                    release_candidates.setdefault(name, label[lg])
             if lg not in seen:
                 # First sight: only what was created inside the window is news.
                 seen[lg] = sorted(repos)
@@ -601,7 +609,62 @@ def _gh_orgs(cutoff: datetime) -> list[Item]:
         ))
     print(f"  org_blogs/github: {answered}/{len(logins)} accounts answered, "
           f"{len(out)} new repositories")
+    out.extend(_gh_recent_releases(release_candidates, cutoff))
     return out
+
+
+# Bound the scan to the existing most-recently-pushed list per account.
+# Keep release checks separate from the original repo-list query so a
+# failed release batch does not discard new repositories or blog items.
+GH_RELEASE_BATCH = 35
+GH_RELEASE_WORKERS = 4
+GH_RECENT_RELEASES = 5
+GH_RELEASE_FIELDS = "name tagName url publishedAt isPrerelease isDraft description"
+
+
+def _gh_recent_release_batch(chunk: list[tuple[str, str]], cutoff: datetime
+                             ) -> tuple[int, list[Item]]:
+    queries = []
+    for i, (repo, _) in enumerate(chunk):
+        owner, name = repo.split("/", 1)
+        queries.append(
+            f'a{i}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{ '
+            f'latestRelease {{ {GH_RELEASE_FIELDS} }} '
+            f'releases(first: {GH_RECENT_RELEASES}, orderBy: {{field: CREATED_AT, direction: DESC}}) '
+            f'{{ nodes {{ {GH_RELEASE_FIELDS} }} }} }}'
+        )
+    data = _gh_graphql("{ " + " ".join(queries) + " }")
+    answered, out = 0, []
+    for i, (repo, org) in enumerate(chunk):
+        result = data.get(f"a{i}")
+        if not result or result.get("releases") is None:
+            continue
+        answered += 1
+        recent = (result["releases"].get("nodes") or [])
+        if result.get("latestRelease"):
+            recent = [*recent, result["latestRelease"]]
+        unique = {r["url"]: r for r in recent if r and r.get("url")}
+        out.extend(_gh_release_items(repo, org, unique.values(), cutoff))
+    return answered, out
+
+
+def _gh_recent_releases(candidates: dict[str, str], cutoff: datetime) -> list[Item]:
+    repos = sorted(candidates.items())
+    batches = [repos[i:i + GH_RELEASE_BATCH] for i in range(0, len(repos), GH_RELEASE_BATCH)]
+    answered, out = 0, []
+    with ThreadPoolExecutor(max_workers=GH_RELEASE_WORKERS) as pool:
+        pending = [pool.submit(_gh_recent_release_batch, batch, cutoff) for batch in batches]
+        for f in as_completed(pending):
+            try:
+                count, items = f.result()
+            except Exception as exc:
+                print(f"  org_blogs/github releases: batch failed ({type(exc).__name__})")
+                continue
+            answered += count
+            out.extend(items)
+    print(f"  org_blogs/github releases: {answered}/{len(repos)} repositories answered, "
+          f"{len(out)} stable releases in window")
+    return sorted(out, key=lambda item: (item.posted_at or "", item.url), reverse=True)
 
 
 # A product's own GitHub releases, stable ones only (2026-10-04). openai/codex
@@ -617,20 +680,24 @@ def _gh_releases(src: dict, cutoff: datetime) -> list[Item]:
     nodes = (((data.get("repository") or {}).get("releases") or {}).get("nodes")) or []
     if not data:
         raise RuntimeError(f"gh api graphql returned nothing for {src['gh_releases']}")
+    return _gh_release_items(src["gh_releases"], src.get("org") or "", nodes, cutoff)
+
+
+def _gh_release_items(repo: str, org: str, nodes, cutoff: datetime) -> list[Item]:
     out: list[Item] = []
     for r in nodes:
-        if r["isPrerelease"] or r["isDraft"] or not r.get("publishedAt"):
+        if not r or r.get("isPrerelease") or r.get("isDraft") or not r.get("publishedAt"):
             continue
         t = datetime.fromisoformat(r["publishedAt"].replace("Z", "+00:00"))
         if t < cutoff:
             continue
         out.append(Item(
             source="org_blogs", source_id=r["url"], url=r["url"],
-            title=f"{src['gh_releases']} {r.get('name') or r['tagName']}",
-            author=src.get("org") or src.get("name"),
+            title=f"{repo} {r.get('name') or r['tagName']}",
+            author=org,
             body=" ".join((r.get("description") or "").split())[:README_CHARS] or None,
             lang="en", posted_at=t.isoformat(),
-            metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
+            metrics={"org": org, "blog": f"GitHub Releases {repo}"},
         ))
         if len(out) >= PER_SOURCE_CAP:
             break

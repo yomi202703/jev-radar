@@ -299,13 +299,14 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
 {_external_link("https://linux.do/latest", "linux.do 最新")}</nav></header>
 <form class="search dash-filters" id="search" hidden>
 <div><label for="query">企業・記事を検索</label><input id="query" name="q" type="search" autocomplete="off"></div>
-<div><label for="from">掲載日（開始・JST）</label><input id="from" name="from" type="date"></div>
-<div><label for="to">掲載日（終了・JST）</label><input id="to" name="to" type="date"></div>
+<div><label for="from">掲載日（開始・JST）</label><input id="from" name="from" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" data-radar-date aria-describedby="date-status"></div>
+<div><label for="to">掲載日（終了・JST）</label><input id="to" name="to" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" data-radar-date aria-describedby="date-status"></div>
 <div><label for="sort">並び順</label><select id="sort" name="sort">
 <option value="latest">最新更新順</option><option value="count">件数順</option><option value="name">名前順</option>
 </select></div>
 <label class="dash-unread"><input id="unread" name="unread" type="checkbox">未閲覧のみ</label>
 <button type="reset">リセット</button>
+<p class="meta dash-status" id="date-status" role="status"></p>
 <p class="meta dash-status" id="search-status" role="status"></p>
 <p class="meta dash-storage" id="storage-status">閲覧状況はこのブラウザだけに保存します。</p>
 </form>
@@ -517,17 +518,67 @@ SEARCH_SCRIPT = """
   const rows = new Map([...grid.children].map(row => [row.dataset.slug, row]));
   const status = document.getElementById("search-status");
   const storage = document.getElementById("storage-status");
+  const dateStatus = document.getElementById("date-status");
+  const dateFields = [from, to];
+  const applied = {from: "", to: ""};
+  const parseDate = raw => {
+    const value = raw.normalize("NFKC").trim();
+    if (!value) return "";
+    const match = /^([0-9]{4})([-/])([0-9]{1,2})\\2([0-9]{1,2})$/.exec(value);
+    const compact = /^[0-9]{8}$/.test(value);
+    if (!match && !compact) return null;
+    const [y, m, d] = match ? [match[1], match[3], match[4]] :
+      [value.slice(0, 4), value.slice(4, 6), value.slice(6)];
+    const iso = y + "-" + m.padStart(2, "0") + "-" + d.padStart(2, "0");
+    const stamp = Date.parse(iso + "T00:00:00Z");
+    return y !== "0000" && Number.isFinite(stamp) &&
+      new Date(stamp).toISOString().slice(0, 10) === iso ? iso : null;
+  };
+  const showDateErrors = () => {
+    const invalid = dateFields.filter(input => input.getAttribute("aria-invalid") === "true");
+    dateStatus.textContent = invalid.length
+      ? invalid.map(input => input === from ? "開始日" : "終了日").join("・") +
+        "を実在する日付（例：2026-12-09）で入力してください。直前の絞り込みを維持しています。"
+      : "";
+  };
+  const commitDate = input => {
+    const value = parseDate(input.value);
+    if (value === null) input.setAttribute("aria-invalid", "true");
+    else {
+      input.removeAttribute("aria-invalid");
+      input.value = applied[input.name] = value;
+    }
+    showDateErrors();
+  };
   const normalize = text => text.normalize("NFKC").toLowerCase();
   const byName = new Intl.Collator("ja", {sensitivity: "base"});
   const restore = () => {
     const params = new URLSearchParams(location.search);
-    for (const input of [q, from, to]) input.value = params.get(input.name) || "";
+    q.value = params.get(q.name) || "";
+    let invalidURL = false;
+    for (const input of dateFields) {
+      const raw = params.get(input.name);
+      const value = parseDate(raw || "");
+      input.removeAttribute("aria-invalid");
+      input.value = applied[input.name] = value ?? "";
+      if (raw !== null && raw !== input.value) {
+        invalidURL = true;
+        if (input.value) params.set(input.name, input.value);
+        else params.delete(input.name);
+      }
+    }
+    if (invalidURL) {
+      const url = new URL(location.href);
+      url.search = params.toString();
+      history.replaceState(null, "", url);
+    }
+    showDateErrors();
     sort.value = ["count", "name"].includes(params.get("sort")) ? params.get("sort") : "latest";
     unread.checked = params.get("unread") === "1";
   };
   const save = () => {
     const url = new URL(location.href);
-    const filters = {q: q.value.trim(), from: from.value, to: to.value,
+    const filters = {q: q.value.trim(), from: applied.from, to: applied.to,
       sort: sort.value === "latest" ? "" : sort.value, unread: unread.checked ? "1" : ""};
     for (const [key, value] of Object.entries(filters)) {
       if (value) url.searchParams.set(key, value);
@@ -543,13 +594,14 @@ SEARCH_SCRIPT = """
     if (companies.some(company => !rows.has(company.slug))) throw new Error("index");
     const render = () => {
       const term = normalize(q.value.trim());
-      const filters = Boolean(term || from.value || to.value || unread.checked);
-      const invalid = from.value && to.value && from.value > to.value;
+      const {from: start, to: end} = applied;
+      const filters = Boolean(term || start || end || unread.checked);
+      const invalid = start && end && start > end;
       const matches = invalid ? [] : companies.map(company => {
         const nameMatches = normalize(company.name).includes(term);
         const items = company.items.filter(item =>
-          (!from.value || item.date >= from.value) &&
-          (!to.value || item.date <= to.value) &&
+          (!start || item.date >= start) &&
+          (!end || item.date <= end) &&
           (!unread.checked || !window.radarRead.has(item.anchor)) &&
           (nameMatches || normalize(item.title + " " + (item.ja || "")).includes(term)));
         return {...company, items};
@@ -570,9 +622,30 @@ SEARCH_SCRIPT = """
         "閲覧状況はこのブラウザだけに保存します。" : "このブラウザでは閲覧状況を保存できません。";
     };
     const changed = () => { save(); render(); };
-    form.addEventListener("submit", event => event.preventDefault());
-    form.addEventListener("input", changed);
-    form.addEventListener("reset", () => setTimeout(changed, 0));
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      for (const input of dateFields) commitDate(input);
+      changed();
+    });
+    form.addEventListener("input", event => {
+      if (!dateFields.includes(event.target)) changed();
+    });
+    form.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing || !dateFields.includes(event.target)) return;
+      event.preventDefault();
+      commitDate(event.target);
+      changed();
+    });
+    form.addEventListener("change", event => {
+      if (dateFields.includes(event.target)) {
+        commitDate(event.target);
+        changed();
+      }
+    });
+    form.addEventListener("reset", () => setTimeout(() => {
+      for (const input of dateFields) commitDate(input);
+      changed();
+    }, 0));
     window.addEventListener("popstate", () => { restore(); render(); });
     window.addEventListener("radar-read-change", () => {
       if (unread.checked || !window.radarRead.persistent()) render();
@@ -769,7 +842,7 @@ body.dashboard { max-width: none; padding: clamp(.75rem, 1.6vw, 1.5rem); }
 .dash-heading nav { padding-bottom: .15rem; }
 .dash-filters { clear: both; display: grid; gap: .4rem .75rem; align-items: end;
   grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(8rem, 1fr)) auto auto; }
-.dash-filters input[type="date"] { width: 100%; min-height: 2.75rem; margin-top: .35rem;
+.dash-filters input[data-radar-date] { width: 100%; min-height: 2.75rem; margin-top: .35rem;
   padding: .45rem; border: 1px solid var(--muted); border-radius: .35rem;
   background: var(--field); color: var(--ink); font: inherit; }
 .dash-filters select, .dash-filters input[type="search"] { min-height: 2.75rem; padding: .45rem; }

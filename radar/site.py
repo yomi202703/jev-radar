@@ -20,7 +20,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import digest, orgs, topics
+from . import coverage, digest, orgs, topics
 from .discover import mention_pattern
 from .paths import CONFIG, DB, STATE
 
@@ -296,6 +296,7 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
 <header class="dash-heading"><div><h1>ニュースレーダー</h1>
 <p>{len(groups) - 1}社 · {count}件</p></div>
 <nav><a href="timeline.html">全記事タイムライン</a> ·
+<a href="sources.html">収集状況</a> ·
 {_external_link("https://linux.do/latest", "linux.do 最新")}</nav></header>
 <form class="search dash-filters" id="search" hidden>
 <div><label for="query">企業・記事を検索</label><input id="query" name="q" type="search" autocomplete="off"></div>
@@ -896,6 +897,85 @@ def published_titles(days: int = 30) -> list[str]:
             if digest._key_for(s) and _web_url(s["url"])]
 
 
+def _sources_page(states: dict, now: datetime, footer: str) -> str:
+    from .sources.org_blogs import feeds
+    by_name, _, _ = _roster()
+
+    def company_name(name: str) -> str:
+        match = by_name.get(name.casefold())
+        return match.name if match else name
+
+    rows = []
+    registered = set()
+    counts: dict[str, int] = defaultdict(int)
+    labels = {"items": "取得あり", "empty": "期間内の取得0件",
+              "partial": "一部取得・再確認待ち", "error": "取得失敗・再試行待ち",
+              "unknown": "取得結果未確認", "unconfigured": "発信元未登録"}
+    reasons = {"item_limit": "記事上限", "probe_limit": "記事の確認上限",
+               "article_fetch": "一部の記事を取得できず", "undated_article": "一部の記事の日付が不明",
+               "feed_parse": "フィードの解析が不完全",
+               "release_page_limit": "リリースのページ上限",
+               "github_accounts_partial": "未応答のGitHubアカウントあり",
+               "github_releases_partial": "未応答のリポジトリあり",
+               "403": "HTTP 403", "429": "HTTP 429", "Unreadable": "記事一覧・日付を読み取れず"}
+
+    def jst(value):
+        return (_time(datetime.fromisoformat(value).astimezone(JST)) if value else "未確認")
+
+    def add(org, name, url, state, default="unknown"):
+        status = state.get("status", default)
+        counts[status] += 1
+        checked = state.get("checked_at")
+        stale = checked and now - datetime.fromisoformat(checked) > timedelta(days=2)
+        label = labels[status]
+        if status in ("items", "empty", "partial"):
+            label += f" ({state.get('count', 0)}件)"
+        if stale:
+            label += "・結果が古い"
+        reason = state.get("reason")
+        if reason:
+            label += "・" + reasons.get(reason, "取得または解析の問題")
+        if state.get("older_gap"):
+            label += "・30日より前に未確認期間あり"
+        if state.get("pending_from"):
+            label += "・遡り開始 " + jst(state["pending_from"])
+        link = _external_link(url, name) if url and coverage.safe_url(url) else escape(name)
+        rows.append((org, name, f"<li><strong>{escape(org)}</strong> · {link}<br>"
+                     f'<span class="meta">{escape(label)} · 最終試行 {jst(checked)}'
+                     f' · 最終取得完了 {jst(state.get("covered_through"))}</span></li>'))
+
+    for src in feeds():
+        label = company_name(src.get("org") or src["name"])
+        registered.add(label)
+        state = states.get(src["source_id"], {})
+        if state.get("identity") != coverage.identity(src):
+            state = {}
+        add(label, src["name"], src["url"], state)
+
+    roster = json.loads((CONFIG / "github_orgs.json").read_text(encoding="utf-8"))["orgs"]
+    ghstate = states.get(coverage.GITHUB_GROUP, {})
+    if ghstate.get("identity") != coverage.identity({"url": json.dumps(roster, sort_keys=True)}):
+        ghstate = {}
+    for entry in roster:
+        registered.add(company_name(entry["org"]))
+    accounts = ", ".join(sorted({g for entry in roster for g in entry["gh"]}, key=str.casefold))
+    add("GitHub", "登録アカウント一括収集（下記）", None, ghstate)
+    configured_orgs = {company_name(o["label"]) for o in orgs.load()
+                       if o["key"] not in ROSTER_BUCKETS}
+    for label in sorted(configured_orgs - registered):
+        add(label, "公式ニュース・GitHubの設定なし", None, {}, "unconfigured")
+    entries = "\n".join(r[2] for r in sorted(rows, key=lambda r: (r[0].casefold(), r[1].casefold())))
+    summary = " · ".join(f"{labels[key]} {counts[key]}" for key in labels if counts[key])
+    return _page("収集状況", f"""
+<nav><a href="index.html">← 企業別一覧</a></nav>
+<h1>発信元の収集状況</h1>
+<p>{escape(summary)}</p>
+<p>日時は日本時間。件数は収集結果で、掲載件数とは別です。0件でも、一覧やフィードに載っていない発表がないとは言えません。遡りは最大30日です。</p>
+<details><summary>GitHub一括収集の対象 ({len(accounts.split(", ")) if accounts else 0}アカウント)</summary>
+<p>{escape(accounts)}</p><p>最近作成・更新された公開リポジトリと、その正式リリースを対象にします。全リポジトリの履歴ではありません。個別指定のリリースは上の収集結果とは別に一覧に出ます。</p></details>
+<ul class="articles">{entries}</ul>""", footer)
+
+
 def build(out: Path, days: int = 30) -> dict[str, int]:
     """Write the site and return counts of companies, stories and unassigned stories."""
     if days < 1:
@@ -910,6 +990,7 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
         conn.row_factory = sqlite3.Row
         rows = digest._rows(days * 24, resend=True, conn=conn, fixed_window=True, now=now)
         translations = _translations(conn)
+        source_states = coverage.load(conn)
 
     groups = {company: [replace(a, ja=translations.get(a.title)) for a in articles]
               for company, articles in _groups(rows).items()}
@@ -933,6 +1014,7 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
         _write(path, _company_page(company, articles, footer))
     _write(out / "index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n")
     _write(out / "index.html", _index_page(groups, count, footer))
+    _write(out / "sources.html", _sources_page(source_states, now, footer))
 
     # An expired company page should not survive a later build of the same site.
     marker = f"<!doctype html>\n{PAGE_MARKER}".encode()

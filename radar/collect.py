@@ -6,7 +6,7 @@ from .sources.base import AuthRequired, Source
 from .sources.browser import BROWSER_SOURCES
 from .sources.feeds import FEED_SOURCES
 from .sources.forums import FORUM_SOURCES
-from .sources.org_blogs import ORG_BLOG_SOURCES
+from .sources.org_blogs import ORG_BLOG_SOURCES, fetch_org_blogs
 from .sources.public_api import PUBLIC_SOURCES
 
 # jiqizhixin is intentionally absent: as of 2026-09-20 the site retired its
@@ -37,8 +37,10 @@ def collect(only: list[str] | None = None, cadence: str = "all",
             print(f"  ブラウザを使う {', '.join(skipped)} は今回飛ばす（配信がプロファイルを使っている）")
     report: dict[str, dict] = {}
     for src in targets:
+        source_coverage = {}
         try:
-            items = src.fetch()
+            items = (fetch_org_blogs(source_coverage=source_coverage)
+                     if src.name == "org_blogs" else src.fetch())
         except AuthRequired as exc:
             store.record_run(src.name, "auth_required", detail=str(exc))
             report[src.name] = {"status": "auth_required", "detail": str(exc)}
@@ -51,7 +53,7 @@ def collect(only: list[str] | None = None, cadence: str = "all",
             print(f"{src.name:14s} ERROR - {detail[:160]}")
             continue
 
-        new = store.upsert_items(items)
+        new = store.upsert_items(items, source_coverage=source_coverage)
         status = "ok" if items else "empty"
         store.record_run(src.name, status, fetched=len(items), new_items=new)
         report[src.name] = {"status": status, "fetched": len(items), "new": new}

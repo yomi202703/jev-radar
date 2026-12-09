@@ -3461,5 +3461,15 @@
     "lookback_days": 21,
     "coverage_watch": true,
     "gh_releases": "typesafe-ai/typesafe-sdk-js"
+  },
+  {
+    "kind": "org_blog",
+    "enabled": 1,
+    "source_id": "s_writer_product_changelog",
+    "name": "WRITER product changelog",
+    "org": "Writer",
+    "url": "https://support.writer.com/articles/1313908954-what-s-new-at-writer",
+    "blocks": "(?is)<h3\\b[^>]*>(?P<title>.*?)</h3>",
+    "block_dates": "(?is)<h2\\b[^>]*>([^<]*[0-9]{4}[^<]*)</h2>"
   }
 ]

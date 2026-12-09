@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 
-from .. import store
+from .. import coverage, store
 from ..paths import CONFIG
 from ..store import Item
 from .base import Source, get_text
@@ -420,6 +420,12 @@ def post_dir_of(url: str) -> str:
     return urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[0] + "/"
 
 
+def _partial(src: dict, reason: str) -> None:
+    status = src.get("_scan")
+    if status is not None:
+        status.setdefault("reason", reason)
+
+
 class Unreadable(Exception):
     """A blog that answered but yielded nothing this reader can use."""
 
@@ -438,7 +444,12 @@ def _feed_items(src: dict, text: str, cutoff: datetime, base: str | None = None)
     """
     import feedparser
     out: list[Item] = []
-    for e in feedparser.parse(text).entries:
+    parsed = feedparser.parse(text)
+    if not parsed.version:
+        raise Unreadable("invalid RSS/Atom")
+    if parsed.bozo:
+        _partial(src, "feed_parse")
+    for e in parsed.entries:
         st = e.get("published_parsed") or e.get("updated_parsed")
         if not st or not e.get("link"):
             continue
@@ -455,7 +466,8 @@ def _feed_items(src: dict, text: str, cutoff: datetime, base: str | None = None)
             lang=src.get("lang", "en"), posted_at=posted.isoformat(),
             metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
         ))
-        if len(out) >= PER_SOURCE_CAP:
+        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
+            _partial(src, "item_limit")
             break
     return out
 
@@ -499,7 +511,8 @@ def _hf_items(src: dict, cutoff: datetime) -> list[Item]:
             body=body, lang="en", posted_at=t.isoformat(),
             metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
         ))
-        if len(out) >= PER_SOURCE_CAP:
+        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
+            _partial(src, "item_limit")
             break
     return out
 
@@ -537,13 +550,22 @@ def _gh_graphql(query: str) -> dict:
         return {}
 
 
-def _gh_orgs(cutoff: datetime) -> list[Item]:
+def _gh_orgs(cutoff: datetime, scan: dict | None = None, *, recover: bool = False) -> list[Item]:
     from ..paths import STATE
     roster = json.loads((CONFIG / "github_orgs.json").read_text(encoding="utf-8"))["orgs"]
     label = {gh: o["org"] for o in roster for gh in o["gh"]}
     seen_path = STATE / "github_seen.json"
     seen: dict[str, list[str]] = (json.loads(seen_path.read_text(encoding="utf-8"))
                                   if seen_path.exists() else {})
+    published = set()
+    if scan is not None:
+        with store.connect() as conn:
+            published = {r[0] for r in conn.execute(
+                "SELECT url FROM items WHERE source = 'org_blogs' AND posted_at >= ?"
+                " AND url LIKE 'https://github.com/%'", (cutoff.isoformat(),))}
+        # An earlier runner could have advanced its file before saving. Use
+        # the actual DB, not that file, to skip previous scheduled inserts.
+        seen = {lg: [] for lg in label}
     fields = ("nodes { nameWithOwner url description createdAt isFork isArchived "
               "stargazerCount primaryLanguage { name } }")
     logins = list(label)
@@ -581,16 +603,19 @@ def _gh_orgs(cutoff: datetime) -> list[Item]:
                 continue
             known = set(seen[lg])
             for name, r in repos.items():
-                if name in known:
+                if name in known and not recover:
                     continue
                 known.add(name)
                 if (r["createdAt"] >= cutoff.strftime("%Y-%m-%dT%H:%M:%SZ")
                         and not (r.get("isFork") or r.get("isArchived"))):
                     fresh.append((lg, r))
             seen[lg] = sorted(known)
-    seen_path.write_text(json.dumps(seen, indent=0), encoding="utf-8")
+    if scan is None:  # Legacy direct calls only; scheduled results are deduped in SQLite.
+        seen_path.write_text(json.dumps(seen, indent=0), encoding="utf-8")
     out: list[Item] = []
     for lg, r in fresh:
+        if r["url"] in published:
+            continue
         created = datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
         name = r["nameWithOwner"]
         try:
@@ -609,7 +634,9 @@ def _gh_orgs(cutoff: datetime) -> list[Item]:
         ))
     print(f"  org_blogs/github: {answered}/{len(logins)} accounts answered, "
           f"{len(out)} new repositories")
-    out.extend(_gh_recent_releases(release_candidates, cutoff))
+    if scan is not None and answered < len(logins):
+        scan["reason"] = "github_accounts_partial"
+    out.extend(_gh_recent_releases(release_candidates, cutoff, scan))
     return out
 
 
@@ -648,7 +675,8 @@ def _gh_recent_release_batch(chunk: list[tuple[str, str]], cutoff: datetime
     return answered, out
 
 
-def _gh_recent_releases(candidates: dict[str, str], cutoff: datetime) -> list[Item]:
+def _gh_recent_releases(candidates: dict[str, str], cutoff: datetime,
+                        scan: dict | None = None) -> list[Item]:
     repos = sorted(candidates.items())
     batches = [repos[i:i + GH_RELEASE_BATCH] for i in range(0, len(repos), GH_RELEASE_BATCH)]
     answered, out = 0, []
@@ -662,6 +690,8 @@ def _gh_recent_releases(candidates: dict[str, str], cutoff: datetime) -> list[It
                 continue
             answered += count
             out.extend(items)
+    if scan is not None and answered < len(repos):
+        scan.setdefault("reason", "github_releases_partial")
     print(f"  org_blogs/github releases: {answered}/{len(repos)} repositories answered, "
           f"{len(out)} stable releases in window")
     return sorted(out, key=lambda item: (item.posted_at or "", item.url), reverse=True)
@@ -673,17 +703,40 @@ def _gh_recent_releases(candidates: dict[str, str], cutoff: datetime) -> list[It
 # asks GraphQL, which carries `isPrerelease`.
 def _gh_releases(src: dict, cutoff: datetime) -> list[Item]:
     owner, name = src["gh_releases"].split("/")
-    data = _gh_graphql(
-        f'{{ repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{ '
-        f'releases(first: 50, orderBy: {{field: CREATED_AT, direction: DESC}}) {{ nodes {{ '
-        f'name tagName url publishedAt isPrerelease isDraft description }} }} }} }}')
-    nodes = (((data.get("repository") or {}).get("releases") or {}).get("nodes")) or []
-    if not data:
-        raise RuntimeError(f"gh api graphql returned nothing for {src['gh_releases']}")
-    return _gh_release_items(src["gh_releases"], src.get("org") or "", nodes, cutoff)
+    nodes = []
+    cursor = None
+    for _ in range(3 if src.get("_recover") else 1):
+        after = f", after: {json.dumps(cursor)}" if cursor else ""
+        data = _gh_graphql(
+            f'{{ repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{ '
+            f'releases(first: 50{after}, orderBy: {{field: CREATED_AT, direction: DESC}}) {{ '
+            f'pageInfo {{ hasNextPage endCursor }} nodes {{ {GH_RELEASE_FIELDS} }} }} }} }}')
+        connection = (data.get("repository") or {}).get("releases")
+        if connection is None:
+            raise Unreadable("GitHub releases did not answer")
+        page = [r for r in connection.get("nodes") or [] if r and r.get("url")]
+        nodes.extend(page)
+        info = connection.get("pageInfo") or {}
+        cursor = info.get("endCursor") if info.get("hasNextPage") else None
+        dates = [datetime.fromisoformat(r["publishedAt"].replace("Z", "+00:00"))
+                 for r in page if r.get("publishedAt")]
+        if not info.get("hasNextPage") or (dates and max(dates) < cutoff):
+            break
+        if not cursor:
+            _partial(src, "release_page_limit")
+            break
+    else:
+        _partial(src, "release_page_limit")
+    cap = src.get("_item_cap", PER_SOURCE_CAP)
+    items = _gh_release_items(src["gh_releases"], src.get("org") or "",
+                              {r["url"]: r for r in nodes}.values(), cutoff, cap=cap)
+    if len(items) >= cap:
+        _partial(src, "item_limit")
+    return items
 
 
-def _gh_release_items(repo: str, org: str, nodes, cutoff: datetime) -> list[Item]:
+def _gh_release_items(repo: str, org: str, nodes, cutoff: datetime, *,
+                      cap: int = PER_SOURCE_CAP) -> list[Item]:
     out: list[Item] = []
     for r in nodes:
         if not r or r.get("isPrerelease") or r.get("isDraft") or not r.get("publishedAt"):
@@ -699,7 +752,7 @@ def _gh_release_items(repo: str, org: str, nodes, cutoff: datetime) -> list[Item
             lang="en", posted_at=t.isoformat(),
             metrics={"org": org, "blog": f"GitHub Releases {repo}"},
         ))
-        if len(out) >= PER_SOURCE_CAP:
+        if len(out) >= cap:
             break
     return out
 
@@ -776,6 +829,8 @@ def _section_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
     # 288k-character page to 53k and two of its five entries with it.
     body = page
     heads = list(re.finditer(rf"(?is)<{tag}\b([^>]*)>(.*?)</{tag}>", body))
+    if not heads:
+        raise Unreadable("no changelog headings")
     out: list[Item] = []
     for n, h in enumerate(heads):
         end = heads[n + 1].start() if n + 1 < len(heads) else len(body)
@@ -818,7 +873,8 @@ def _section_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
             lang=src.get("lang", "en"), posted_at=posted,
             metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
         ))
-        if len(out) >= PER_SOURCE_CAP:
+        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
+            _partial(src, "item_limit")
             break
     return out
 
@@ -882,6 +938,8 @@ def _block_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
     home = src["url"]
     body = page.replace('\\"', '"') if src.get("unescape") else page
     starts = list(re.finditer(src["blocks"], body))
+    if not starts:
+        raise Unreadable("no matching changelog entries")
     labels = ([(m.start(), m.group(1)) for m in re.finditer(src["block_dates"], body)]
               if src.get("block_dates") else [])
     marks = [(m.start(), int(m.group(1))) for m in YEAR_MARK.finditer(body)]
@@ -915,6 +973,7 @@ def _block_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
         if mark and mark[-1] != last_mark:
             year, last_month, last_mark = mark[-1], None, mark[-1]
         where = raw_date if raw_date is not None else text[:400]
+        where = re.sub(r"(\d)(?:st|nd|rd|th)(?=,?\s)", r"\1", where, flags=re.I)
         # An anchor as the date ("oct-5-2026" on Lovable) reads once its
         # hyphens are spaces; an ISO one is read before that is tried.
         got = _loose_date(where, year) or _loose_date(where.replace("-", " "), year)
@@ -962,7 +1021,8 @@ def _block_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
             lang=src.get("lang", "en"), posted_at=posted,
             metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
         ))
-        if len(out) >= PER_SOURCE_CAP:
+        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
+            _partial(src, "item_limit")
             break
     return out
 
@@ -1032,15 +1092,18 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     site_title = _own_title(html_text)
     known = _known()
 
+    if not candidates:
+        raise Unreadable("no matching article links")
     out: list[Item] = []
     probes = 0
+    dated = 0
     for clean, text, at in candidates:
         posted = _date_in(urllib.parse.urlparse(clean).path) or _date_near(dates, at)
         summary = own_title = None
         if clean in known:                          # asked before, still true
             cached_posted, summary, own_title = known[clean]
             posted = posted or cached_posted
-        elif probes < MAX_PROBES:
+        elif probes < src.get("_probe_cap", MAX_PROBES):
             # Asked whether or not the index stated a date: the same page also
             # carries the post's own summary, and without it the judge sees a
             # headline and nothing else.
@@ -1055,10 +1118,17 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
                 probed, summary, own_title = meta
                 posted = posted or probed
                 _remember(clean, posted, summary, own_title)
+            elif posted is None:
+                _partial(src, "article_fetch")
         elif posted is None:
             # Out of probes for this index. Stop rather than guess: an index is
             # listed newest first, so what is left is older.
+            _partial(src, "probe_limit")
             break
+        if posted:
+            dated += 1
+        elif src.get("article_date_only") or src.get("post_dir") or src.get("post_prefix"):
+            _partial(src, "undated_article")
         if not posted or datetime.fromisoformat(posted) < cutoff:
             continue
         out.append(Item(
@@ -1072,8 +1142,11 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
             posted_at=posted,
             metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
         ))
-        if len(out) >= PER_SOURCE_CAP:
+        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
+            _partial(src, "item_limit")
             break
+    if not dated:
+        raise Unreadable("no reliable article dates")
     return out
 
 
@@ -1101,56 +1174,78 @@ def _verified_backfill(now: datetime) -> list[Item]:
     return out
 
 
-def fetch_org_blogs(days: int = 4) -> list[Item]:
+def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> list[Item]:
     srcs = feeds()
     now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(days=days)
+    with store.connect() as conn:
+        prior = coverage.load(conn)
+    updates = source_coverage if source_coverage is not None else {}
     items: list[Item] = []
     failed: list[str] = []
-    coverage = {}
-    # `render`: the index is drawn by JavaScript, so it is loaded in a browser
-    # first and the article links are read from what it drew.
+
+    def tracked(raw: dict):
+        key = raw["source_id"]
+        identity = coverage.identity(raw)
+        old = prior.get(key, {})
+        start, recover = coverage.window(now, raw.get("lookback_days", days), old, identity)
+        src = {**raw, "_scan": {}, "_recover": recover}
+        if recover:
+            src.update(_item_cap=60, _probe_cap=100)
+        return key, identity, old, start, src
+
     rendered = _render([s for s in srcs if s.get("render")])
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        # Recover missed items from explicitly configured sources without
-        # widening the scan of unrelated feeds or GitHub organizations.
-        futs = {pool.submit(_one, s,
-                            now - timedelta(days=max(days, s.get("lookback_days", days))),
-                            rendered.get(s["name"])): s for s in srcs}
+        futs = {}
+        for raw in srcs:
+            key, identity, old, start, src = tracked(raw)
+            futs[pool.submit(_one, src, start, rendered.get(src["name"]))] = (
+                key, identity, old, start, src)
         for f in as_completed(futs):
+            key, identity, old, start, src = futs[f]
             try:
                 got = f.result()
             except Exception as exc:
-                # Named, not counted: "114/121 reachable" hid 29 blogs that
-                # returned nothing for weeks (found 2026-09-29).
-                if futs[f].get("coverage_watch"):
-                    coverage[futs[f]["source_id"]] = {"status": "error", "error": type(exc).__name__}
-                failed.append(f"{futs[f]['name']}: {str(exc)[:70]}")
+                reason = str(getattr(exc, "code", type(exc).__name__))
+                updates[key] = coverage.result(now, start, identity, old, "error", reason=reason)
+                failed.append(f"{src['name']}: {str(exc)[:70]}")
                 continue
-            # `ai_only` (2026-10-05): a company whose posts are mostly not about
-            # AI - a chip maker's newsroom, a database vendor's blog. Added when
-            # the major AI-industry companies were swept in: 29 such companies
-            # posted about 380 times in 14 days, Galaxy tablets and workplace
-            # awards among them. Their posts go through the relevance gate like
-            # any other source's instead of being sent whole (digest._rows).
-            if futs[f].get("coverage_watch"):
-                coverage[futs[f]["source_id"]] = {"status": "items" if got else "no_items_in_window",
-                                                   "count": len(got)}
-            if futs[f].get("ai_only"):
+            reason = src["_scan"].get("reason", "")
+            status = "partial" if reason else ("items" if got else "empty")
+            updates[key] = coverage.result(now, start, identity, old, status, len(got), reason)
+            if src.get("ai_only"):
                 for it in got:
                     it.metrics = {**(it.metrics or {}), "ai_only": 1}
             items.extend(got)
+
+    key = coverage.GITHUB_GROUP
+    # Treat a changed account roster as a new observation, not a retroactive
+    # success under a previous set of accounts.
+    roster = json.loads((CONFIG / "github_orgs.json").read_text(encoding="utf-8"))
+    identity = coverage.identity({"url": json.dumps(roster["orgs"], sort_keys=True)})
+    old = prior.get(key, {})
+    start, recover = coverage.window(now, days, old, identity)
+    scan: dict = {}
     try:
-        items.extend(_gh_orgs(cutoff))
+        got = _gh_orgs(start, scan, recover=recover)
+        reason = scan.get("reason", "")
+        updates[key] = coverage.result(now, start, identity, old,
+                                       "partial" if reason else ("items" if got else "empty"),
+                                       len(got), reason)
+        items.extend(got)
     except Exception as exc:
+        updates[key] = coverage.result(now, start, identity, old, "error",
+                                       reason=type(exc).__name__)
         failed.append(f"github_orgs: {str(exc)[:70]}")
+
     automatic = {item.url for item in items}
     recovered = [item for item in _verified_backfill(now) if item.url not in automatic]
     items.extend(recovered)
-    print(f"  org_blogs/coverage: {json.dumps(coverage, sort_keys=True)}")
+    logs = {key: {"status": row["status"], "count": row["count"], "reason": row["reason"]}
+            for key, row in updates.items()}
+    print(f"  org_blogs/coverage: {json.dumps(logs, sort_keys=True)}")
     print(f"  org_blogs/backfill: {len(recovered)} verified links not in this automatic batch")
-    print(f"  org_blogs: {len(srcs) - len(failed)}/{len(srcs)} blogs readable, "
-          f"{len(items)} in window")
+    print(f"  org_blogs: {sum(r['status'] in ('items', 'empty') for r in updates.values())}"
+          f"/{len(updates)} sources completed, {len(items)} items")
     for line in sorted(failed):
         print(f"    unreadable - {line}")
     return items

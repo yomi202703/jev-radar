@@ -13,6 +13,10 @@ from typing import Any, Iterable, Iterator
 from .paths import DB
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS org_source_coverage (
+  source_id TEXT PRIMARY KEY,
+  state TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS items (
   id          TEXT PRIMARY KEY,
   source      TEXT NOT NULL,
@@ -283,7 +287,7 @@ COUNT_KEYS = ("comments", "score", "likes", "replies", "views",
               "like_count", "posts_count")
 
 
-def upsert_items(items: Iterable[Item]) -> int:
+def upsert_items(items: Iterable[Item], *, source_coverage: dict | None = None) -> int:
     """Insert new items. An existing (source, source_id) row keeps everything it
     has, except that `COUNT_KEYS` are refreshed and keys it lacks are filled in.
 
@@ -314,6 +318,12 @@ def upsert_items(items: Iterable[Item]) -> int:
                 merged["counts_at"] = ts
                 conn.execute("UPDATE items SET metrics = ? WHERE id = ?",
                              (json.dumps(merged, ensure_ascii=False), it.id))
+        # Advance collection watermarks only in the transaction that saved the items.
+        if source_coverage:
+            conn.executemany(
+                "INSERT INTO org_source_coverage(source_id, state) VALUES (?, ?) "
+                "ON CONFLICT(source_id) DO UPDATE SET state = excluded.state",
+                ((key, json.dumps(value, ensure_ascii=False)) for key, value in source_coverage.items()))
     return new
 
 

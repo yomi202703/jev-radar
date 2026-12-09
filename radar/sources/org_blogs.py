@@ -1007,7 +1007,8 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     # JavaScript (or is not an index), and the run would otherwise report the
     # blog as reachable while it yields nothing - 14 blogs sat like that,
     # Qwen, ByteDance Seed and Tencent Hunyuan among them.
-    if len(candidates) < MIN_LINKS:
+    sparse_index = src.get("sparse_index", False)
+    if len(candidates) < (1 if sparse_index else MIN_LINKS):
         raise Unreadable(f"{len(candidates)} links on the index (JavaScript-drawn?)")
     # `post_prefix`: where a blog's posts live, for an index whose page also
     # links every other section of the site (SoftBank's press list links News,
@@ -1025,7 +1026,9 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     # indexes it adds (see discover._post_dir).
     if src.get("post_dir"):
         candidates = [c for c in candidates if post_dir_of(c[0]) == src["post_dir"]]
-    dates = _page_dates(html_text)
+    # Sparse homepages can show event dates beside announcement links.
+    # Require the linked article's own date instead of borrowing from the index.
+    dates = [] if sparse_index else _page_dates(html_text)
     site_title = _own_title(html_text)
     known = _known()
 

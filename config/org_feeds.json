@@ -3292,5 +3292,25 @@
       "found": "index with dated posts",
       "evidence": "28日で 4 件（linuxdo, org_blogs, theinformation）"
     }
+  },
+  {
+    "source_id": "s_weight_space_labs",
+    "name": "Weight Space Labs Announcements",
+    "url": "https://weightspacelabs.ai/",
+    "kind": "org_blog",
+    "org": "Weight Space Labs",
+    "group_name": null,
+    "enabled": 1,
+    "sparse_index": true
+  },
+  {
+    "source_id": "s_hf_weight_space_labs",
+    "name": "Weight Space Labs on Hugging Face",
+    "url": "https://huggingface.co/weightspacelabs",
+    "kind": "org_blog",
+    "org": "Weight Space Labs",
+    "group_name": null,
+    "enabled": 1,
+    "hf_author": "weightspacelabs"
   }
 ]

@@ -1216,6 +1216,15 @@
         "nngroup.com"
       ],
       "models": []
+    },
+    {
+      "key": "weight-space-labs",
+      "label": "Weight Space Labs",
+      "criteria": "Weight Space Labs。ニューラルネットワークの重みを直接扱う基盤モデル Theta を開発。",
+      "aliases": [
+        "Weight Space Labs",
+        "WeightSpaceLabs"
+      ]
     }
   ]
 }

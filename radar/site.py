@@ -637,7 +637,8 @@ SEARCH_SCRIPT = """
       const filters = Boolean(term || start || end || unread.checked);
       const invalid = start && end && start > end;
       const matches = invalid ? [] : companies.map(company => {
-        const nameMatches = normalize(company.name).includes(term);
+        const nameMatches = [company.name, ...(company.searchAliases || [])]
+          .some(name => normalize(name).includes(term));
         const items = company.items.filter(item =>
           (!start || item.date >= start) &&
           (!end || item.date <= end) &&
@@ -1040,9 +1041,12 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
     groups = {company: [replace(a, ja=translations.get(a.title)) for a in articles]
               for company, articles in _groups(rows).items()}
     footer = f"生成 {_time(now.astimezone(JST))}（日本時間） · 直近{days}日間"
+    # Keep old labels searchable after the company cards are combined.
+    si_aliases = next((o.get("aliases", []) for o in orgs.load() if o["key"] == "xai"), [])
     index = {"companies": [{
         "name": company.name,
         "slug": company.slug,
+        **({"searchAliases": si_aliases} if company.slug == "xai" else {}),
         "count": len(articles),
         "latest": articles[0].date.date().isoformat() if articles else None,
         "items": [{"title": a.title, "anchor": a.anchor, "url": a.url,
@@ -1060,6 +1064,9 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
     _write(out / "index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n")
     _write(out / "index.html", _index_page(groups, count, footer))
     _write(out / "sources.html", _sources_page(source_states, now, footer))
+    # Cloudflare Pages serves the old company URLs as redirects; article IDs
+    # are keyed by story, not company, so existing fragment links still work.
+    _write(out / "_redirects", "/c/cursor /c/xai 301\n/c/cursor.html /c/xai 301\n")
 
     # An expired company page should not survive a later build of the same site.
     marker = f"<!doctype html>\n{PAGE_MARKER}".encode()

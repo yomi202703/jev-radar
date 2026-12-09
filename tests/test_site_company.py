@@ -99,6 +99,12 @@ class SiteCompanyTests(unittest.TestCase):
              topics.ORG_TOPIC, {"org": "Anthropic"}, "both", 1),
             ("press", "org_blogs", "An industry report", "OpenAI and Google",
              topics.ORG_TOPIC, {"org": "The Information"}, None, 1),
+            ("cursor-old", "org_blogs", "A new editor shortcut", "",
+             topics.ORG_TOPIC, {"org": "Cursor"}, None, 1),
+            ("xai-old", "org_blogs", "A new API feature", "",
+             topics.ORG_TOPIC, {"org": "xAI"}, None, 1),
+            ("cursor-joint", "news", "Cursor and xAI announce an integration", "",
+             "model_release", {}, None, 1),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -132,12 +138,22 @@ class SiteCompanyTests(unittest.TestCase):
             self.assertEqual(titles, {
                 "OpenAI": {"OpenAI releases a tool", "A new release is out"},
                 "Anthropic": {"AnthropicがOpenAIとの違いを説明"},
+                "SpaceX SI": {"A new editor shortcut", "A new API feature",
+                              "Cursor and xAI announce an integration"},
                 "その他": {"A tool for reading text", "An industry report",
                          "OpenAI and Anthropic announce a joint project", "An industry agreement"},
             })
             counts = Counter(i["anchor"] for c in index["companies"] for i in c["items"])
-            self.assertEqual(len(counts), 7)
+            self.assertEqual(len(counts), 10)
             self.assertTrue(all(n == 1 for n in counts.values()))
+            si = next(c for c in index["companies"] if c["name"] == "SpaceX SI")
+            self.assertEqual(si["slug"], "xai")
+            self.assertIn("Cursor", si["searchAliases"])
+            self.assertFalse((out / "c" / "cursor.html").exists())
+            self.assertIn("/c/cursor /c/xai 301", (out / "_redirects").read_text())
+            si_page = (out / "c" / "xai.html").read_text()
+            self.assertIn("A new editor shortcut", si_page)
+            self.assertIn("A new API feature", si_page)
             timeline = (out / "timeline.html").read_text()
             self.assertIn("OpenAI and Anthropic announce a joint project", timeline)
             self.assertNotIn("V2EX", timeline)

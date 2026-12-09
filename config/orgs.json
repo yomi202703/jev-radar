@@ -117,10 +117,14 @@
     },
     {
       "key": "xai",
-      "label": "xAI",
-      "criteria": "xAI。Grok, Colossus",
+      "label": "SpaceX SI",
+      "criteria": "SpaceX Super Intelligence（旧xAI）。Grok、Colossus、Cursor（Anysphere）",
       "aliases": [
         "xAI",
+        "SpaceX Super Intelligence",
+        "SpaceXSI",
+        "Cursor",
+        "Anysphere",
         "Grok"
       ],
       "models": [

@@ -1077,12 +1077,37 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     return out
 
 
+def _verified_backfill(now: datetime) -> list[Item]:
+    """Dated public links verified in the December coverage audit.
+
+    Keep the original date and URL. These are a bounded recovery batch for
+    the archive, not synthetic new releases or an alternative crawler.
+    """
+    records = json.loads((CONFIG / "org_news_backfill.json").read_text(encoding="utf-8"))
+    cutoff = now - timedelta(days=30)
+    out = []
+    for r in records:
+        url = r["url"]
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme != "https" or not parts.hostname or parts.username or parts.password:
+            raise ValueError("backfill requires a public HTTPS URL")
+        published = datetime.fromisoformat(r["posted_at"].replace("Z", "+00:00"))
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=timezone.utc)
+        if cutoff <= published <= now:
+            out.append(Item(source="org_blogs", source_id=url, url=url, title=r["title"],
+                            author=r["org"], lang=r.get("lang", "en"), posted_at=published.isoformat(),
+                            metrics={"org": r["org"], "blog": "Verified backfill"}))
+    return out
+
+
 def fetch_org_blogs(days: int = 4) -> list[Item]:
     srcs = feeds()
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=days)
     items: list[Item] = []
     failed: list[str] = []
+    coverage = {}
     # `render`: the index is drawn by JavaScript, so it is loaded in a browser
     # first and the article links are read from what it drew.
     rendered = _render([s for s in srcs if s.get("render")])
@@ -1098,6 +1123,8 @@ def fetch_org_blogs(days: int = 4) -> list[Item]:
             except Exception as exc:
                 # Named, not counted: "114/121 reachable" hid 29 blogs that
                 # returned nothing for weeks (found 2026-09-29).
+                if futs[f].get("coverage_watch"):
+                    coverage[futs[f]["source_id"]] = {"status": "error", "error": type(exc).__name__}
                 failed.append(f"{futs[f]['name']}: {str(exc)[:70]}")
                 continue
             # `ai_only` (2026-10-05): a company whose posts are mostly not about
@@ -1106,6 +1133,9 @@ def fetch_org_blogs(days: int = 4) -> list[Item]:
             # posted about 380 times in 14 days, Galaxy tablets and workplace
             # awards among them. Their posts go through the relevance gate like
             # any other source's instead of being sent whole (digest._rows).
+            if futs[f].get("coverage_watch"):
+                coverage[futs[f]["source_id"]] = {"status": "items" if got else "no_items_in_window",
+                                                   "count": len(got)}
             if futs[f].get("ai_only"):
                 for it in got:
                     it.metrics = {**(it.metrics or {}), "ai_only": 1}
@@ -1114,6 +1144,11 @@ def fetch_org_blogs(days: int = 4) -> list[Item]:
         items.extend(_gh_orgs(cutoff))
     except Exception as exc:
         failed.append(f"github_orgs: {str(exc)[:70]}")
+    automatic = {item.url for item in items}
+    recovered = [item for item in _verified_backfill(now) if item.url not in automatic]
+    items.extend(recovered)
+    print(f"  org_blogs/coverage: {json.dumps(coverage, sort_keys=True)}")
+    print(f"  org_blogs/backfill: {len(recovered)} verified links not in this automatic batch")
     print(f"  org_blogs: {len(srcs) - len(failed)}/{len(srcs)} blogs readable, "
           f"{len(items)} in window")
     for line in sorted(failed):

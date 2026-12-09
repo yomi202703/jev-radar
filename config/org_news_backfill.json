@@ -1,0 +1,81 @@
+[
+  {
+    "org": "TSMC",
+    "posted_at": "2026-12-04",
+    "url": "https://pr.tsmc.com/english/news/3358",
+    "title": "TSMC Celebrates Continued U.S. Expansion"
+  },
+  {
+    "org": "Mercari",
+    "posted_at": "2026-12-02",
+    "url": "https://about.mercari.com/press/news/articles/20261202_mercari0/",
+    "title": "メルカリ、新しいAIサービスを「かたち」にする場「mercari0」を始動",
+    "lang": "ja"
+  },
+  {
+    "org": "HeyGen",
+    "posted_at": "2026-12-03",
+    "url": "https://www.heygen.com/blog/heygen-november-2026-release",
+    "title": "HeyGen November product updates: Avatar 6"
+  },
+  {
+    "org": "Writer",
+    "posted_at": "2026-12-02",
+    "url": "https://support.writer.com/articles/7380430388-watermarking",
+    "title": "WRITER: Invisible watermarking for generated text begins December 2"
+  },
+  {
+    "org": "Micron",
+    "posted_at": "2026-12-01",
+    "url": "https://my.micron.com/about/press/news/micron-expands-ai-pc-memory-portfolio",
+    "title": "Micron expands AI PC memory portfolio with 64GB DDR5 modules"
+  },
+  {
+    "org": "The Biological Computing Co.",
+    "posted_at": "2026-12-02",
+    "url": "https://www.tbc.co/press-releases/aws-reinvent-2026-energy-efficient-ai",
+    "title": "TBC presents its energy-efficient AI approach at AWS re:Invent"
+  },
+  {
+    "org": "Dropbox",
+    "posted_at": "2026-12-04",
+    "url": "https://help.dropbox.com/installs/dash-deprecation",
+    "title": "Dropbox Dash deprecation notice"
+  },
+  {
+    "org": "Nous Research",
+    "posted_at": "2026-12-08T12:23:18Z",
+    "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0",
+    "title": "NousResearch/hermes-agent v1.0.0"
+  },
+  {
+    "org": "SGLang",
+    "posted_at": "2026-12-04T22:25:32Z",
+    "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.0",
+    "title": "sgl-project/sglang v1.0.0"
+  },
+  {
+    "org": "TypeSafe AI",
+    "posted_at": "2026-11-25T10:50:36Z",
+    "url": "https://github.com/typesafe-ai/typesafe-sdk-python/releases/tag/v0.7.6",
+    "title": "typesafe-ai/typesafe-sdk-python v0.7.6"
+  },
+  {
+    "org": "xAI",
+    "posted_at": "2026-12-02",
+    "url": "https://grok.com/news/grok-bot-small-business-connectors",
+    "title": "Grok Bot connectors for small businesses"
+  },
+  {
+    "org": "xAI",
+    "posted_at": "2026-12-04",
+    "url": "https://grok.com/news/post-quantum-migration-with-grok-build",
+    "title": "Migrate to Post-Quantum Cryptography with Grok Build"
+  },
+  {
+    "org": "xAI",
+    "posted_at": "2026-12-01T18:03:05Z",
+    "url": "https://github.com/xai-org/xai-sdk-ts/releases/tag/v0.2.13",
+    "title": "xai-org/xai-sdk-ts v0.2.13"
+  }
+]

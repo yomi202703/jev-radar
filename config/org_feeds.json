@@ -3273,18 +3273,15 @@
   {
     "source_id": "s_auto_tsmc",
     "kind": "org_blog",
-    "name": "TSMC",
-    "url": "https://www.tsmc.com/",
+    "name": "TSMC official newsroom",
+    "url": "https://pr.tsmc.com/english/latest-news",
     "org": "TSMC",
     "group_name": null,
     "enabled": 1,
-    "post_dir": "/english/",
-    "auto": {
-      "added": "2026-11-13",
-      "via": "data:mentions",
-      "found": "index with dated posts",
-      "evidence": "28日で 10 件（linuxdo, news, org_blogs, theinformation）"
-    }
+    "lookback_days": 14,
+    "coverage_watch": true,
+    "post_dir": "/english/news/",
+    "ai_only": 1
   },
   {
     "source_id": "s_auto_hubspot",
@@ -3336,5 +3333,133 @@
     "group_name": null,
     "enabled": 1,
     "hf_author": "weightspacelabs"
+  },
+  {
+    "source_id": "s_mercari_news",
+    "kind": "org_blog",
+    "name": "Mercari corporate press",
+    "url": "https://about.mercari.com/press/news/",
+    "org": "Mercari",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 14,
+    "coverage_watch": true,
+    "post_dir": "/press/news/articles/",
+    "lang": "ja",
+    "ai_only": 1
+  },
+  {
+    "source_id": "s_heygen_product_updates",
+    "kind": "org_blog",
+    "name": "HeyGen product updates",
+    "url": "https://www.heygen.com/blog/category/product-updates",
+    "org": "HeyGen",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 14,
+    "coverage_watch": true,
+    "post_dir": "/blog/",
+    "article_date_only": true
+  },
+  {
+    "source_id": "s_writer_product_blog",
+    "kind": "org_blog",
+    "name": "WRITER product blog",
+    "url": "https://writer.com/blog/",
+    "org": "Writer",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 14,
+    "coverage_watch": true,
+    "post_dir": "/blog/"
+  },
+  {
+    "source_id": "s_micron_newsroom",
+    "kind": "org_blog",
+    "name": "Micron newsroom",
+    "url": "https://my.micron.com/about/press/news",
+    "org": "Micron",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 14,
+    "coverage_watch": true,
+    "post_dir": "/about/press/news/",
+    "ai_only": 1
+  },
+  {
+    "source_id": "s_tbc_announcements",
+    "kind": "org_blog",
+    "name": "The Biological Computing Co. announcements",
+    "url": "https://www.tbc.co/news",
+    "org": "The Biological Computing Co.",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 14,
+    "coverage_watch": true,
+    "post_dir": "/press-releases/"
+  },
+  {
+    "source_id": "s_dropbox_product_updates",
+    "kind": "org_blog",
+    "name": "Dropbox product updates",
+    "url": "https://www.dropbox.com/product-updates",
+    "org": "Dropbox",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 14,
+    "coverage_watch": true,
+    "post_prefix": [
+      "/features/",
+      "/product-updates/"
+    ],
+    "ai_only": 1
+  },
+  {
+    "source_id": "s_nous_hermes_agent_releases",
+    "kind": "org_blog",
+    "name": "Nous Research Hermes Agent releases",
+    "url": "https://github.com/NousResearch/hermes-agent/releases",
+    "org": "Nous Research",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 21,
+    "coverage_watch": true,
+    "gh_releases": "NousResearch/hermes-agent"
+  },
+  {
+    "source_id": "s_sglang_releases",
+    "kind": "org_blog",
+    "name": "SGLang stable releases",
+    "url": "https://github.com/sgl-project/sglang/releases",
+    "org": "SGLang",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 21,
+    "coverage_watch": true,
+    "gh_releases": "sgl-project/sglang"
+  },
+  {
+    "source_id": "s_typesafe_python_releases",
+    "kind": "org_blog",
+    "name": "TypeSafe Python SDK releases",
+    "url": "https://github.com/typesafe-ai/typesafe-sdk-python/releases",
+    "org": "TypeSafe AI",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 21,
+    "coverage_watch": true,
+    "gh_releases": "typesafe-ai/typesafe-sdk-python"
+  },
+  {
+    "source_id": "s_typesafe_js_releases",
+    "kind": "org_blog",
+    "name": "TypeSafe JavaScript SDK releases",
+    "url": "https://github.com/typesafe-ai/typesafe-sdk-js/releases",
+    "org": "TypeSafe AI",
+    "group_name": null,
+    "enabled": 1,
+    "lookback_days": 21,
+    "coverage_watch": true,
+    "gh_releases": "typesafe-ai/typesafe-sdk-js"
   }
 ]

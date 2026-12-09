@@ -1028,7 +1028,7 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
         candidates = [c for c in candidates if post_dir_of(c[0]) == src["post_dir"]]
     # Sparse homepages can show event dates beside announcement links.
     # Require the linked article's own date instead of borrowing from the index.
-    dates = [] if sparse_index else _page_dates(html_text)
+    dates = [] if sparse_index or src.get("article_date_only") else _page_dates(html_text)
     site_title = _own_title(html_text)
     known = _known()
 
@@ -1079,14 +1079,19 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
 
 def fetch_org_blogs(days: int = 4) -> list[Item]:
     srcs = feeds()
-    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=days)
     items: list[Item] = []
     failed: list[str] = []
     # `render`: the index is drawn by JavaScript, so it is loaded in a browser
     # first and the article links are read from what it drew.
     rendered = _render([s for s in srcs if s.get("render")])
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        futs = {pool.submit(_one, s, cutoff, rendered.get(s["name"])): s for s in srcs}
+        # Recover missed items from explicitly configured sources without
+        # widening the scan of unrelated feeds or GitHub organizations.
+        futs = {pool.submit(_one, s,
+                            now - timedelta(days=max(days, s.get("lookback_days", days))),
+                            rendered.get(s["name"])): s for s in srcs}
         for f in as_completed(futs):
             try:
                 got = f.result()

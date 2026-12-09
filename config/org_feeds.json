@@ -281,11 +281,35 @@
   {
     "source_id": "s_xai_news",
     "kind": "org_blog",
-    "name": "xAI News",
-    "url": "https://x.ai/news",
+    "name": "SpaceX Super Intelligence News",
+    "url": "https://spacexsi.com/news",
     "org": "xAI",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "post_prefix": "/news/"
+  },
+  {
+    "source_id": "s_grok_news",
+    "kind": "org_blog",
+    "name": "Grok News",
+    "url": "https://grok.com/news",
+    "org": "xAI",
+    "group_name": null,
+    "enabled": 1,
+    "post_prefix": "/news/",
+    "lookback_days": 14,
+    "article_date_only": true
+  },
+  {
+    "source_id": "s_xai_sdk_ts_releases",
+    "kind": "org_blog",
+    "name": "xAI TypeScript SDK releases (GitHub)",
+    "url": "https://github.com/xai-org/xai-sdk-ts/releases",
+    "org": "xAI",
+    "group_name": null,
+    "enabled": 1,
+    "gh_releases": "xai-org/xai-sdk-ts",
+    "lookback_days": 14
   },
   {
     "source_id": "s_thinking_machines_blog",
@@ -2714,7 +2738,7 @@
     "source_id": "s_xai_xai_api_release_notes",
     "kind": "org_blog",
     "name": "xAI API release notes",
-    "url": "https://docs.x.ai/developers/release-notes",
+    "url": "https://docs.grok.com/developers/release-notes",
     "org": "xAI",
     "group_name": null,
     "enabled": 1,

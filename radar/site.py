@@ -324,7 +324,7 @@ def _external_link(url: str, label: str) -> str:
 
 def _title_link(article: Article) -> str:
     """Render a translated title without losing the original."""
-    title = escape(article.title)
+    title = escape(article.title if article.title.strip() else article.url)
     content = (f'<span class="tr-ja" lang="ja">{escape(article.ja)}</span>'
                f'<span class="tr-zh" lang="zh">{title}</span>') if article.ja else title
     marker = '<span class="tr-mark" title="機械翻訳">訳</span>' if article.ja else ""
@@ -421,24 +421,62 @@ def _write_timeline(out: Path, groups: dict[Company, list[Article]], footer: str
 
 
 def _company_page(company: Company, articles: list[Article], footer: str) -> str:
-    rows = []
-    for article in articles:
-        meta = " · ".join(filter(None, (_time(article.date), escape(article.source),
+    days: dict[str, list[str]] = defaultdict(list)
+    for article in sorted(articles, key=lambda a: a.date, reverse=True):
+        local = article.date.astimezone(JST)
+        meta = " · ".join(filter(None, (local.strftime("%H:%M"), escape(article.source),
                                        escape(article.topic))))
         also = ""
         if article.also:
             links = " · ".join(_external_link(url, source) for source, url in article.also)
             also = f'<div class="meta also">関連リンク {links}</div>'
-        rows.append(
+        days[local.date().isoformat()].append(
             f'<li id="{article.anchor}">{_title_link(article)}'
             f'<div class="meta">{meta}</div>{also}</li>')
-    article_list = "\n".join(rows)
-    items = f'<ul class="rows">\n{article_list}\n</ul>' if rows else "<p>掲載記事はありません。</p>"
+    sections = [
+        f'<section class="article-day" aria-labelledby="day-{day}">'
+        f'<div class="day-header"><h2 id="day-{day}"><time datetime="{day}">{day}</time></h2>'
+        f'<button type="button" class="day-copy" aria-label="{day}のURLをすべてコピー" hidden>'
+        f'URLをすべてコピー</button></div>'
+        f'<p class="meta day-copy-status" role="status"></p>'
+        f'<textarea class="day-copy-text" aria-label="{day}のURL一覧" readonly hidden></textarea>'
+        f'<ul class="rows">{"".join(rows)}</ul></section>'
+        for day, rows in days.items()
+    ]
+    items = "\n".join(sections) if sections else "<p>掲載記事はありません。</p>"
     return _page(company.name, f"""
 <nav><a href="../index.html">← 企業別一覧</a> · <a href="../timeline.html">全記事タイムライン</a></nav>
-<header><h1>{escape(company.name)}</h1><p>{len(articles)}件</p></header>
+<header><h1>{escape(company.name)}</h1><p>{len(articles)}件 · 日本時間</p></header>
 {items}
+<script>{DAY_COPY_SCRIPT}</script>
 """, footer, "../", toggle=any(a.ja for a in articles))
+
+DAY_COPY_SCRIPT = r"""
+(() => {
+  for (const section of document.querySelectorAll(".article-day")) {
+    const button = section.querySelector(".day-copy");
+    const status = section.querySelector(".day-copy-status");
+    const field = section.querySelector(".day-copy-text");
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const urls = [...new Set([...section.querySelectorAll(".rows a[href]")]
+        .map(link => link.getAttribute("href")))];
+      const value = urls.join("\n");
+      try {
+        await navigator.clipboard.writeText(value);
+        field.hidden = true;
+        status.textContent = urls.length + "件のURLをコピーしました";
+      } catch (e) {
+        field.value = value;
+        field.hidden = false;
+        field.focus();
+        field.select();
+        status.textContent = "自動コピーできませんでした。選択されたURLをコピーしてください。";
+      }
+    });
+  }
+})();
+"""
 
 
 # Applied in <head> so a viewer who chose the original never sees a flash of
@@ -816,6 +854,13 @@ nav { font-size: .92rem; }
 .rows > li { padding: .8rem 0; border-bottom: 1px solid var(--rule); }
 .rows > li:target { outline: 2px solid var(--link); outline-offset: .2rem; }
 .rows > li > a { font-weight: 620; }
+.article-day + .article-day { margin-top: 1.5rem; }
+.day-header { display: flex; align-items: center; justify-content: space-between; gap: .35rem .75rem; flex-wrap: wrap; margin-bottom: .35rem; }
+.day-header h2 { margin: 0; font-size: 1.12rem; }
+.day-header button { width: auto; margin: 0; padding: .35rem .65rem; font-size: .85rem; cursor: pointer; }
+.day-copy-status { margin: 0 0 .35rem; }
+.day-copy-status:empty { margin: 0; }
+.day-copy-text { display: block; width: 100%; min-height: 5rem; margin: 0 0 .5rem; font: inherit; }
 .rows ul { padding-inline-start: 1.25rem; margin-top: .35rem; }
 .companies > li { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .15rem .9rem; }
 .meta, footer { color: var(--muted); font-size: .875rem; }

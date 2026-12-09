@@ -12,6 +12,31 @@ from radar import cli, collect, site, store, taxonomy, topics
 
 
 class SiteCompanyTests(unittest.TestCase):
+    def test_company_groups_jst_dates_and_labels_empty_title_with_url(self):
+        older = site.Article(
+            anchor="older", title="Previous day", url="https://example.com/older",
+            date=datetime.fromisoformat("2026-12-08T14:59:00+00:00"),
+            source="Fixture", topic="", score=0, also=(),
+        )
+        newer = site.Article(
+            anchor="newer", title=" ", url="https://example.com/newer?a=1&b=2",
+            date=datetime.fromisoformat("2026-12-08T15:00:00+00:00"),
+            source="Fixture", topic="", score=0,
+            also=(("Related", "https://example.com/related"),),
+        )
+        page = site._company_page(site.Company("Fixture", "fixture"), [older, newer], "Fixture")
+        later, earlier = page.split('<section class="article-day" aria-labelledby="day-2026-12-08">')
+        self.assertIn('<time datetime="2026-12-09">2026-12-09</time>', later)
+        self.assertIn('aria-label="2026-12-09のURLをすべてコピー"', later)
+        self.assertIn('>https://example.com/newer?a=1&amp;b=2</a>', later)
+        self.assertIn('id="newer"', later)
+        self.assertIn('00:00 · Fixture', later)
+        self.assertIn('https://example.com/related', later)
+        self.assertNotIn('id="older"', later)
+        self.assertIn('id="older"', earlier)
+        self.assertIn('>Previous day</a>', earlier)
+        self.assertIn('23:59 · Fixture', earlier)
+
     def test_classify_and_legacy_authors_command_only_allow_reading_judge(self):
         reading, author = Mock(), Mock()
         with (patch.object(cli, "load_env"), patch.object(store, "init"),

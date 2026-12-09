@@ -254,6 +254,8 @@ def _rows(hours: int, resend: bool = False, *,
     if fixed_window:
         daily_cutoff = case_cutoff = cutoff
         published_cutoff = ""  # A fetch is sufficient inside the archive window.
+    versions = (taxonomy.VERSION, *taxonomy.LEGACY_VERSIONS)
+    version_slots = ",".join("?" for _ in versions)
     with (store.connect() if conn is None else nullcontext(conn)) as db:
         return [dict(r) for r in db.execute(
             # Filtered here rather than in SQL: the shape is a pattern on the
@@ -266,7 +268,7 @@ def _rows(hours: int, resend: bool = False, *,
                            WHEN i.source IN ({cases}) THEN 'case:general'
                            ELSE 'unclassified' END AS subject
                FROM items i
-               JOIN verdicts v ON v.item_id = i.id AND v.taxonomy = ?
+               JOIN verdicts v ON v.item_id = i.id AND v.taxonomy IN ({version_slots})
                WHERE i.posted_at IS NOT NULL
                  AND i.source IN ({sources})
                  -- Which timestamp the window is measured on is per source;
@@ -279,8 +281,8 @@ def _rows(hours: int, resend: bool = False, *,
                  -- And not a backlog read for the first time; see PUBLISHED_HOURS.
                  AND (i.source NOT IN ({pubw}) OR i.posted_at >= ?)
                  -- Keep the existing explicit official/case source exemptions;
-                 -- an official feed marked ai_only still needs both scores.
-                 AND ((v.relevance >= ? AND v.noise <= ?)
+                 -- keep the historical noise cutoff only for legacy verdicts.
+                 AND ((v.relevance >= ? AND (v.taxonomy = ? OR v.noise <= ?))
                       OR (i.source IN ({exempt})
                           AND COALESCE(json_extract(i.metrics, '$.ai_only'), 0) = 0))
                  -- Not "has this item gone out" but "has this story gone out".
@@ -294,11 +296,11 @@ def _rows(hours: int, resend: bool = False, *,
                                 SELECT COALESCE(c.cluster_id, c.id)
                                   FROM deliveries dd JOIN items c ON c.id = dd.item_id)))
                ORDER BY v.priority DESC""",
-            (*topics.CASE_SOURCES, taxonomy.VERSION, *ITEM_SOURCES,
+            (*topics.CASE_SOURCES, *versions, *ITEM_SOURCES,
              *FETCH_WINDOWED, *topics.CASE_SOURCES, case_cutoff,
              *DAILY_SOURCES, daily_cutoff, cutoff,
              *PUBLISHED_WINDOWED, published_cutoff,
-             MIN_RELEVANCE, MAX_NOISE, *topics.GATE_EXEMPT, *topics.CASE_SOURCES,
+             MIN_RELEVANCE, taxonomy.VERSION, MAX_NOISE, *topics.GATE_EXEMPT, *topics.CASE_SOURCES,
              1 if resend else 0))]
 
 

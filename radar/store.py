@@ -381,7 +381,8 @@ def record_run(source: str, status: str, fetched: int = 0, new_items: int = 0,
 
 
 def unjudged(taxonomy_version: str, limit: int | None = None,
-             defer: tuple[str, ...] = ()) -> list[sqlite3.Row]:
+             defer: tuple[str, ...] = (), *,
+             legacy: tuple[str, ...] = ()) -> list[sqlite3.Row]:
     """Items from active sources waiting for their first verdict.
 
     `defer` names sources left for a later pass (DAILY_JUDGE on the hourly
@@ -398,8 +399,10 @@ def unjudged(taxonomy_version: str, limit: int | None = None,
     from .collect import ITEM_SOURCES
 
     sources = ",".join("?" * len(ITEM_SOURCES))
+    versions = (taxonomy_version, *legacy)
+    version_slots = ",".join("?" for _ in versions)
     q = f"""SELECT i.* FROM items i
-           LEFT JOIN verdicts v ON v.item_id = i.id AND v.taxonomy = ?
+           LEFT JOIN verdicts v ON v.item_id = i.id AND v.taxonomy IN ({version_slots})
            WHERE v.item_id IS NULL
              AND i.source IN ({sources})
              AND NOT (i.source = 'linuxdo'
@@ -409,7 +412,7 @@ def unjudged(taxonomy_version: str, limit: int | None = None,
                       AND coalesce(json_extract(i.metrics, '$.like_count'), 0) < ?)
              AND i.source NOT IN ({','.join('?' * len(defer)) or "''"})
            ORDER BY i.fetched_at DESC"""
-    args: list[Any] = [taxonomy_version, *ITEM_SOURCES, BODY_THIN,
+    args: list[Any] = [*versions, *ITEM_SOURCES, BODY_THIN,
                        LINUXDO_MIN_LIKES, *defer]
     if limit:
         q += " LIMIT ?"

@@ -34,11 +34,9 @@ def _row_to_item(row: sqlite3.Row) -> Item:
 def _extract(resp: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     a = resp.answers
     relevance = float(a["relevance"].noul)
-    noise = float(a["noise"].noul)
     fields = {
         "relevance": relevance,
-        "noise": noise,
-        "priority": taxonomy.priority(relevance, noise),
+        "priority": taxonomy.priority(relevance),
     }
     answers = {
         "usage": {"input_tokens": resp.usage.input_tokens,
@@ -88,7 +86,7 @@ async def _run(rows: list[sqlite3.Row]) -> dict[str, int]:
 def classify(limit: int | None = None, defer: tuple[str, ...] = ()) -> dict[str, int]:
     load_env()
     store.init()
-    rows = store.unjudged(taxonomy.VERSION, limit, defer)
+    rows = store.unjudged(taxonomy.VERSION, limit, defer, legacy=taxonomy.LEGACY_VERSIONS)
     if not rows:
         print("nothing to judge")
         return {"judged": 0, "failed": 0, "input_tokens": 0}
@@ -106,21 +104,13 @@ def classify(limit: int | None = None, defer: tuple[str, ...] = ()) -> dict[str,
 
 
 def reprioritize() -> int:
-    """Recompute `priority` from answers already stored. No model call.
-
-    The composite in `taxonomy.priority()` is an argument about what matters,
-    not a measurement, so it is expected to change. Its inputs do not: a
-    verdict's relevance and noise are what
-    Jev said,
-    and they stay valid while the weighting is rearranged. Re-judging to apply a
-    new formula would pay for the same answers twice.
-    """
+    """Recompute current-version rankings without touching legacy verdicts."""
     rows = []
     with store.connect() as conn:
         for r in conn.execute(
-                "SELECT item_id, relevance, noise "
+                "SELECT item_id, relevance "
                 "FROM verdicts WHERE taxonomy = ?", (taxonomy.VERSION,)):
-            rows.append((taxonomy.priority(r["relevance"] or 0.0, r["noise"] or 0.0),
+            rows.append((taxonomy.priority(r["relevance"] or 0.0),
                          r["item_id"]))
         conn.executemany("UPDATE verdicts SET priority = ? WHERE item_id = ?", rows)
     print(f"reprioritize: {len(rows)} verdict(s) recomputed under {taxonomy.VERSION}")

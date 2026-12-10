@@ -1,3 +1,14 @@
+/.env
+/.env.*
+!/.env.example
+/.secrets
+/data/
+/outputs/
+/.venv/
+/node_modules/
+/_dev/explore/
+__pycache__/
+.pytest_cache/
 # Allow-list: everything is ignored, then only what may be tracked comes back.
 /*
 !/.gitignore
@@ -22,3 +33,5 @@
 **/*.env
 !**/.env.example
 .leak-denylist
+!/.agent-harness.json
+!/.agent-harness-check

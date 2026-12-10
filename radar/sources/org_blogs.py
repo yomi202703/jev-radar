@@ -26,6 +26,7 @@ from html.parser import HTMLParser
 
 from .. import coverage, store
 from ..paths import CONFIG
+from ..source_policy import is_github_release_url
 from ..store import Item
 from .base import Source, get_text
 
@@ -379,6 +380,7 @@ def feeds() -> list[dict]:
     data = json.loads((CONFIG / "org_feeds.json").read_text(encoding="utf-8"))
     return [s for s in data
             if s.get("enabled", 1) and s.get("url")
+            and not s.get("gh_releases") and not is_github_release_url(s["url"])
             and s.get("kind") in ("org_blog", "tech_report")]
 
 
@@ -570,8 +572,6 @@ def _gh_orgs(cutoff: datetime, scan: dict | None = None, *, recover: bool = Fals
               "stargazerCount primaryLanguage { name } }")
     logins = list(label)
     fresh: list[tuple[str, dict]] = []
-    release_candidates: dict[str, str] = {}
-    explicit = {src["gh_releases"].casefold() for src in feeds() if src.get("gh_releases")}
     answered = 0
     for i in range(0, len(logins), GH_ORGS_BATCH):
         chunk = logins[i:i + GH_ORGS_BATCH]
@@ -588,13 +588,6 @@ def _gh_orgs(cutoff: datetime, scan: dict | None = None, *, recover: bool = Fals
             answered += 1
             repos = {r["nameWithOwner"]: r for part in ("c", "p")
                      for r in (owner.get(part) or {}).get("nodes") or []}
-            # Releases are separate from repository creation and are checked
-            # on every scan, including repositories already in the seen file.
-            for r in (owner.get("p") or {}).get("nodes") or []:
-                name = r["nameWithOwner"]
-                if not (r.get("isFork") or r.get("isArchived") or name.casefold() in explicit
-                        or name.partition("/")[0].casefold() == "anthropics"):
-                    release_candidates.setdefault(name, label[lg])
             if lg not in seen:
                 # First sight: only what was created inside the window is news.
                 seen[lg] = sorted(repos)
@@ -637,7 +630,6 @@ def _gh_orgs(cutoff: datetime, scan: dict | None = None, *, recover: bool = Fals
           f"{len(out)} new repositories")
     if scan is not None and answered < len(logins):
         scan["reason"] = "github_accounts_partial"
-    out.extend(_gh_recent_releases(release_candidates, cutoff, scan))
     return out
 
 
@@ -1031,8 +1023,8 @@ def _block_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
 def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -> list[Item]:
     if src.get("hf_author"):
         return _hf_items(src, cutoff)
-    if src.get("gh_releases"):
-        return _gh_releases(src, cutoff)
+    if src.get("gh_releases") or is_github_release_url(src["url"]):
+        return []
     if isinstance(rendered, Exception):
         raise rendered
     home = src["url"]
@@ -1162,6 +1154,8 @@ def _verified_backfill(now: datetime) -> list[Item]:
     out = []
     for r in records:
         url = r["url"]
+        if is_github_release_url(url):
+            continue
         parts = urllib.parse.urlsplit(url)
         if parts.scheme != "https" or not parts.hostname or parts.username or parts.password:
             raise ValueError("backfill requires a public HTTPS URL")

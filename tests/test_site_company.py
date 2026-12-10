@@ -79,6 +79,7 @@ class SiteCompanyTests(unittest.TestCase):
         self.assertNotIn("nodeseek", collect.BY_NAME)
         self.assertNotIn("nodeseek", collect.ITEM_SOURCES)
         entries = [
+            ("old-release", "org_blogs", "Old GitHub release", "", "model_release", {}, None, 1),
             ("old-node", "nodeseek", "NodeSeek existing post", "", "model_release", {}, None, 1),
             ("node-link", "news", "NodeSeek syndicated post", "", "model_release", {}, None, 1),
             ("removed", "v2ex", "OpenAI on V2EX", "",
@@ -119,6 +120,7 @@ class SiteCompanyTests(unittest.TestCase):
                         (id,source,source_id,url,title,body,posted_at,fetched_at,metrics,cluster_id)
                         VALUES (?,?,?,?,?,?,?,?,?,?)""",
                         (uid, source, uid, "https://www.nodeseek.com/post-1" if uid == "node-link"
+                         else "https://github.com/openai/codex/releases/tag/1" if uid == "old-release"
                          else f"https://example.com/{uid}", title, body,
                          now, now, json.dumps(metrics), cluster))
                     conn.execute("UPDATE items SET author = ? WHERE id = ?", ("previously-flagged", uid))
@@ -162,6 +164,7 @@ class SiteCompanyTests(unittest.TestCase):
             self.assertIn("OpenAI and Anthropic announce a joint project", timeline)
             self.assertNotIn("V2EX", timeline)
             self.assertNotIn("NodeSeek", timeline)
+            self.assertNotIn("Old GitHub release", timeline)
             dashboard = (out / "index.html").read_text()
             for marker in ('class="dashboard"', 'name="from"', 'name="to"', 'name="unread"'):
                 self.assertIn(marker, dashboard)
@@ -188,6 +191,22 @@ class EngineeringTests(unittest.TestCase):
                 release("v5.0", prerelease=True), release("v5.1", draft=True)]
         with patch.object(engineering, "read", return_value=json.dumps(rows).encode()):
             self.assertEqual([r["title"] for r in engineering.releases("leanprover/lean4")], ["v4.36.0"])
+
+    def test_engineering_drops_cached_github_releases_without_fetching(self):
+        from radar import engineering
+        now = datetime(2026, 12, 10, tzinfo=timezone.utc)
+        url = "https://github.com/leanprover/lean4/releases/tag/v4.36"
+        fixture = [{"name": "Lean 4", "group": "formal", "repo": "leanprover/lean4"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "state.json"
+            cache.write_text(json.dumps({"Lean 4": {"repo": {"items": [
+                {"title": "Cached GitHub release", "url": url, "date": now.isoformat()}]}}}))
+            with patch.object(engineering, "sources", return_value=fixture), patch.object(engineering, "read") as read:
+                page = engineering.render(site._page, "Fixture", cache, now)
+                self.assertNotIn("Cached GitHub release", page)
+                self.assertIn('href="https://github.com/leanprover/lean4"', page)
+                self.assertEqual(engineering.refresh(cache, now, force=True), {"Lean 4": {}})
+                read.assert_not_called()
 
     def test_formal_sources_are_separate_and_listed_even_when_empty(self):
         from radar import engineering

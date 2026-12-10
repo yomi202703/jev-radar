@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 
 from . import engineering_news
 from .paths import CONFIG, STATE
+from .source_policy import is_github_release_url
 
 GROUPS = {
     "formal": "形式検証", "language": "言語・コンパイラ", "optimization": "自動推論・数理最適化",
@@ -224,20 +225,23 @@ def refresh(cache=None, now=None, force=False):
     since = now - timedelta(days=30)
     previous = load(cache)
     projects = sources()
+    scan_fields = ("feed", "blog", "roadmap", "news")
+    active = [p for p in projects if any(p.get(k) and not is_github_release_url(p[k])
+                                        for k in scan_fields)]
     def pending(project):
         prior = previous.get(project["name"], {})
         return min((date(prior.get(key, {}).get("checked")) or datetime.min.replace(tzinfo=timezone.utc)
-                    for key in ("repo", "feed", "blog", "roadmap", "news") if project.get(key)),
+                    for key in scan_fields if project.get(key) and not is_github_release_url(project[key])),
                    default=now)
     # Bound traffic per production deploy and favor sources least recently seen.
-    batch = sorted(projects, key=pending)[:32] if not force else projects
+    batch = sorted(active, key=pending)[:32] if not force else active
     def scan(project):
         name = project["name"]
         prior = previous.get(name, {})
         result = {}
-        for field in ("repo", "feed", "blog", "roadmap", "news"):
+        for field in scan_fields:
             target = project.get(field)
-            if not target:
+            if not target or is_github_release_url(target):
                 continue
             old = prior.get(field, {})
             last = date(old.get("checked"))
@@ -256,8 +260,6 @@ def refresh(cache=None, now=None, force=False):
                     path, _, _ = max(paths, key=lambda p: (int(p[1]), int(p[2] or 0)))
                     state["reference"] = urljoin(target, path + "/")
                     rows = []
-                elif field == "repo":
-                    rows = releases(target)
                 elif field == "feed":
                     rows = feed(target)
                 elif field == "news":
@@ -279,7 +281,8 @@ def refresh(cache=None, now=None, force=False):
             result[field] = state
         return name, result
     with ThreadPoolExecutor(max_workers=10) as pool:
-        current = {p["name"]: previous.get(p["name"], {}) for p in projects}
+        current = {p["name"]: {k: v for k, v in previous.get(p["name"], {}).items() if k != "repo"}
+                   for p in projects}
         current.update(dict(pool.map(scan, batch)))
     cache.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=cache.parent, delete=False) as tmp:
@@ -291,6 +294,8 @@ def refresh(cache=None, now=None, force=False):
 def merge(fresh, old, since, now):
     items = {}
     for item in [*fresh, *old]:
+        if is_github_release_url(item["url"]):
+            continue
         dt = date(item.get("date"))
         if dt and since <= dt <= now:
             items.setdefault(item["url"], item)
@@ -304,12 +309,12 @@ def render(page, footer, cache=None, now=None):
     roster = sources()
     options = "".join(f'<option value="{key}">{label}</option>' for key, label in GROUPS.items())
     parts = [f'<nav><a href="index.html">← AIニュース</a></nav><h1>技術レーダー</h1>'
-             f'<p>{len(GROUPS)}分野・{len(roster)}件。公式の安定版リリース・技術記事・発表。直近30日、日本時間。</p>'
+             f'<p>{len(GROUPS)}分野・{len(roster)}件。公式の技術記事・発表。直近30日、日本時間。</p>'
              '<p class="meta">参照のみは自動収集未設定。取得失敗と新着なしは別です。</p>'
              '<div id="engineering-filter" hidden><label for="engineering-group">分野を絞る</label> '
              f'<select id="engineering-group"><option value="">すべて</option>{options}</select></div>'
              f'<nav aria-label="分野">{nav}</nav>']
-    kinds = {"repo": "GitHub Releases", "feed": "公式フィード", "blog": "公式ブログ", "roadmap": "公式ロードマップ", "news": "公式ニュース", "reference": "公式サイト"}
+    kinds = {"repo": "GitHubリポジトリ", "feed": "公式フィード", "blog": "公式ブログ", "roadmap": "公式ロードマップ", "news": "公式ニュース", "reference": "公式サイト"}
     statuses = {"ok": "取得済み", "partial": "一部取得", "error": "取得失敗"}
     for group, label in GROUPS.items():
         parts.append(f'<section id="{group}" data-engineering-group><h2>{label}</h2>')
@@ -317,17 +322,17 @@ def render(page, footer, cache=None, now=None):
             if project["group"] != group:
                 continue
             name = project["name"]
-            state = current.get(name, {})
+            state = {k: v for k, v in current.get(name, {}).items() if k != "repo"}
             links, rows = [], []
             for field, kind in kinds.items():
                 target = project.get(field)
-                if not target:
+                if not target or is_github_release_url(target):
                     continue
                 sub = state.get(field, {})
-                url = (f"https://github.com/{target}/releases" if field == "repo" else target)
+                url = (f"https://github.com/{target}" if field == "repo" else target)
                 ref = sub.get("reference")
                 url = official_url(ref or url, url)
-                status = ("参照のみ" if field == "reference" else statuses.get(sub.get("status"), "未取得"))
+                status = ("参照のみ" if field in {"reference", "repo"} else statuses.get(sub.get("status"), "未取得"))
                 if url:
                     links.append(f'<a href="{escape(url)}">{kind}</a>（{status}）')
                 rows.extend(sub.get("items", []))
@@ -345,7 +350,7 @@ def render(page, footer, cache=None, now=None):
                                      f'<a href="{escape(url)}">{escape(item["title"])}</a></li>')
                 parts.append("</ul>")
             else:
-                if set(project).isdisjoint({"repo", "feed", "blog", "news", "roadmap"}):
+                if set(project).isdisjoint({"feed", "blog", "news", "roadmap"}):
                     note = "公式サイトへのリンクのみ。"
                 elif any(s.get("status") != "ok" for s in state.values()) or not state:
                     note = "一部の取得結果を確認できていません。"

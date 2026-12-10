@@ -67,9 +67,9 @@ class CoverageTests(TestCase):
         self.assertIn('after: "NEXT"', seen[1])
         self.assertEqual(src["_scan"], {})
 
-    def test_skips_only_anthropics_github_releases(self):
+    def test_skips_all_github_releases_but_keeps_new_repositories(self):
         active = org_blogs.feeds()
-        self.assertFalse(any(f.get("gh_releases", "").lower().startswith("anthropics/")
+        self.assertFalse(any(f.get("gh_releases")
                              for f in active))
         self.assertTrue(any(f.get("org") == "Anthropic"
                             and f["url"].startswith("https://www.anthropic.com/")
@@ -94,7 +94,7 @@ class CoverageTests(TestCase):
                 found = org_blogs._gh_orgs(when(8), {})
                 self.assertEqual({it.url for it in found},
                                  {f"https://github.com/{name}" for name in names})
-                self.assertEqual(set(releases.call_args.args[0]), set(names[1:]))
+                releases.assert_not_called()
 
     def test_writer_ordinal_and_missing_html(self):
         raw = next(s for s in org_blogs.feeds() if s["source_id"] == "s_writer_product_changelog")

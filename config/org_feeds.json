@@ -213,6 +213,15 @@
     "enabled": 1
   },
   {
+    "source_id": "s_google_labs",
+    "kind": "org_blog",
+    "name": "Google Labs Blog",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/rss/",
+    "org": "Google",
+    "group_name": "Google Labs",
+    "enabled": 1
+  },
+  {
     "source_id": "s_google_developers",
     "kind": "org_blog",
     "name": "Google Developers Blog",

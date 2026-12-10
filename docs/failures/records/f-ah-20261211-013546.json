@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261211-013546",
+  "premise": "The TYPESAFE_API_KEY set in the Claude Code session's shell environment on the owner's Mac authenticates with Jev, so the investigate agent can measure a Jev question locally.",
+  "source": "UNKNOWN",
+  "broke": "A script with typesafe-sdk 0.7.0 calling AsyncTypeSafeClient().system_one from the field-news investigate session on 2026-12-11 got TypeSafeAuthenticationError, POST https://api.typesafe.ai/v1/systemone: 401 Cannot authenticate with the server (request_id=req_01a260cf62a073e48642139999b3acec); jev-radar's .env is empty and ../API.env does not exist.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-11; actor=field-news investigate agent; model=claude-opus-5-5; kind=agent; observed=2026-12-11; git=1e95065; run=field-news jev kind test 2026-12-11"
+}

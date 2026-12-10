@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261211-021646",
+  "premise": "`inv field-news follow-up --text TEXT` records the owner's later work as an idea row and lands it on jev-radar's main.",
+  "source": "the field-news start brief (_dev/explore/field-news/brief.md, \"Your role\")",
+  "broke": "Run from the main checkout of jev-radar on 2026-12-11 02:16 JST, it pushed branch records/idea-20261211-021626-30991 and printed {\"landed\": false, \"reason\": \"landing failed: unexpected end of JSON input\"} with row id t-ah-a5ad4447a2a8b264f36855f829716ee6.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-11; actor=field-news investigate agent; model=claude-opus-5-5; kind=agent; observed=2026-12-11; git=8669549; run=inv field-news follow-up 2026-12-11 02:16"
+}

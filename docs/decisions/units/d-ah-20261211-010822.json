@@ -1,0 +1,13 @@
+{
+  "id": "d-ah-20261211-010822",
+  "question": "How is this repository kept?",
+  "choice": "On GitHub as yomi202703/jev-radar, through the remote origin. Lanes land by PR to main (`.agent-harness.json`).",
+  "rejected": [
+    "Local Git",
+    "Bitbucket"
+  ],
+  "unknown-then": "UNKNOWN: no further uncertainty was supplied with the owner's choice.",
+  "retrigger": "The owner changes how the repository is kept.",
+  "confirmation": "`cat .agent-harness.json`",
+  "provenance": "date=2026-12-11; actor=owner; model=UNKNOWN; basis=setup_repo.py --hosting github; note=the first decision unit"
+}

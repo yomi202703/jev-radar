@@ -35,3 +35,11 @@ __pycache__/
 .leak-denylist
 !/.agent-harness.json
 !/.agent-harness-check
+!/AGENTS.md
+!/CLAUDE.md
+!/TEAM.md
+!/CONTRIBUTING.md
+!/contracts/
+!/docs/
+!/_dev/
+!/tests/EVIDENCE.jsonl

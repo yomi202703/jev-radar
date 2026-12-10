@@ -1,0 +1,9 @@
+{
+  "id": "t-ah-80644992bec2192ccf9073eed2b72158",
+  "spec": null,
+  "status": "idea",
+  "depends_on": [],
+  "reason": "",
+  "summary": "A tab of the jev-radar site that follows, field by field, the originals the news is written from (companies' announcements and research releases, organisations' own pages) instead of news outlets, with each item's title, date, issuer and link and a copy button for a field's or an issuer's links; fields (gadgets, beauty and its research, film, food and drink, sake breweries first) are added by configuration. Carried from the newsdesk investigation news-site, dropped 2026-12-11 (newsdesk follow-up t-ah-db182b3f0f5695307f2d487b2dc1582d). The owner, 2026-12-11: 「一般ニュースって、正直いろんな企業のブログやレポートとかをカジュアルな記事にした派生の派生な気がするんだよな。てことで原本を追えばよくね？って。」 and 「jevraderのあのサイトに別たぶを設けるみたいなのが良いとおう」.",
+  "summary_date": "2026-12-11"
+}

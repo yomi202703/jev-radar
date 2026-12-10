@@ -1,0 +1,1 @@
+export PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1; python3 -m pytest -q -p no:cacheprovider -rs tests || [ $? -eq 5 ]

@@ -67,6 +67,35 @@ class CoverageTests(TestCase):
         self.assertIn('after: "NEXT"', seen[1])
         self.assertEqual(src["_scan"], {})
 
+    def test_skips_only_anthropics_github_releases(self):
+        active = org_blogs.feeds()
+        self.assertFalse(any(f.get("gh_releases", "").lower().startswith("anthropics/")
+                             for f in active))
+        self.assertTrue(any(f.get("org") == "Anthropic"
+                            and f["url"].startswith("https://www.anthropic.com/")
+                            for f in active))
+        def repo(name):
+            return {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                    "createdAt": "2026-12-09T01:00:00Z"}
+        names = ["Anthropics/new-repo", "modelcontextprotocol/example", "openai/example"]
+        with TemporaryDirectory() as tmp, patch.object(store, "DB", Path(tmp) / "test.db"):
+            store.init()
+            with (patch.object(org_blogs, "GH_ORGS_BATCH", 9999),
+                  patch.object(org_blogs, "_gh_graphql") as graphql,
+                  patch.object(org_blogs, "_gh_recent_releases", return_value=[]) as releases,
+                  patch.object(org_blogs, "get_text", return_value="")):
+                import json
+                roster = json.loads((org_blogs.CONFIG / "github_orgs.json").read_text())["orgs"]
+                logins = list({gh: o["org"] for o in roster for gh in o["gh"]})
+                graphql.return_value = {
+                    f"a{logins.index(name.split("/")[0].lower())}":
+                        {"p": {"nodes": [repo(name)]}} for name in names
+                }
+                found = org_blogs._gh_orgs(when(8), {})
+                self.assertEqual({it.url for it in found},
+                                 {f"https://github.com/{name}" for name in names})
+                self.assertEqual(set(releases.call_args.args[0]), set(names[1:]))
+
     def test_writer_ordinal_and_missing_html(self):
         raw = next(s for s in org_blogs.feeds() if s["source_id"] == "s_writer_product_changelog")
         page = "<h2>December 2nd, 2026</h2><h3>New feature</h3><p>Details</p>"

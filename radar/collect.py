@@ -1,24 +1,33 @@
 """Run every enabled source. One source failing is recorded, never fatal."""
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from . import store
 from .sources.base import AuthRequired, Source
 from .sources.browser import BROWSER_SOURCES
 from .sources.feeds import FEED_SOURCES
-from .sources.forums import FORUM_SOURCES
 from .sources.org_blogs import ORG_BLOG_SOURCES, fetch_org_blogs
 from .sources.public_api import PUBLIC_SOURCES
 
 # jiqizhixin is intentionally absent: as of 2026-09-20 the site retired its
 # public article listing (/articles and /rss both redirect to the data-service
 # page), so the old fetcher can only ever return zero rows.
-ALL_SOURCES: list[Source] = [*PUBLIC_SOURCES, *FEED_SOURCES, *FORUM_SOURCES,
+ALL_SOURCES: list[Source] = [*PUBLIC_SOURCES, *FEED_SOURCES,
                              *ORG_BLOG_SOURCES, *BROWSER_SOURCES]
 # openreview was here until 2026-09-30. It needed an account that was never
 # set, so it returned 0 items on every run; removed at the owner's word.
 BY_NAME = {s.name: s for s in ALL_SOURCES}
 # Keep routing history from retired collectors without scheduling new fetches.
 ITEM_SOURCES = (*BY_NAME, "ux_blogs", "news")
+
+
+def is_nodeseek_url(url: str) -> bool:
+    try:
+        host = (urlsplit(url).hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False
+    return host == "nodeseek.com" or host.endswith(".nodeseek.com")
 
 
 def collect(only: list[str] | None = None, cadence: str = "all",
@@ -53,6 +62,7 @@ def collect(only: list[str] | None = None, cadence: str = "all",
             print(f"{src.name:14s} ERROR - {detail[:160]}")
             continue
 
+        items = [item for item in items if not is_nodeseek_url(item.url)]
         new = store.upsert_items(items, source_coverage=source_coverage)
         status = "ok" if items else "empty"
         store.record_run(src.name, status, fetched=len(items), new_items=new)

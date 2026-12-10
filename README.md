@@ -61,7 +61,6 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 | `org_blogs` | 公式ブログ（`config/org_feeds.json`）。RSS、一覧ページ、JS 描画、HF のモデル公開、1ページに見出しごとに並ぶ変更履歴（`sections`）、見出しで区切れない変更履歴をパターンで区切る `blocks`（年の省略された日付は上の「October, 2026」見出しか並び順から年を補う）のいずれかで読む。加えて `config/github_orgs.json` の GitHub アカウントで期間内に作られた新規リポジトリ（`gh` のログインで GraphQL、既読は `state/github_seen.json`）。名簿で `ai_only` の付いた会社（AI が本業でない大手のエンタープライズ・半導体企業）は、他のソースと同じ AI 関連度の判定を通った記事だけ届く | 日次 |
 | `cases` | AI を実務に使った組織の事例（ZenML LLMOps Database、AWS ML ブログ、Google Cloud、InfoQ、各社の技術ブログ） | 日次 |
 | ~~`news`~~ | Bloomberg Technology の新規収集を停止。既存記事は通常の掲載期間内で表示 | 停止 |
-| `nodeseek` | NodeSeek の RSS（最新20件） | 毎時 |
 | ~~`ux_blogs`~~ | UI/UX の記事フィード。2026-10-07 に廃止（名簿は `config/feeds.json` に残る） | — |
 
 arXiv・HF Papers・学術誌の収集は 2026-10-26 に廃止。YouTube は 2026-11-30 に廃止。

@@ -28,7 +28,6 @@ JST = timezone(timedelta(hours=9))
 SOURCE_LABELS = {
     "org_blogs": "公式ブログ",
     "linuxdo": "linux.do",
-    "nodeseek": "NodeSeek",
     "news": "Bloomberg",
     "theinformation": "The Information",
     "theinformation_feed": "The Information",

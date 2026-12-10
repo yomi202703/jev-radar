@@ -592,7 +592,8 @@ def _gh_orgs(cutoff: datetime, scan: dict | None = None, *, recover: bool = Fals
             # on every scan, including repositories already in the seen file.
             for r in (owner.get("p") or {}).get("nodes") or []:
                 name = r["nameWithOwner"]
-                if not (r.get("isFork") or r.get("isArchived") or name.casefold() in explicit):
+                if not (r.get("isFork") or r.get("isArchived") or name.casefold() in explicit
+                        or name.partition("/")[0].casefold() == "anthropics"):
                     release_candidates.setdefault(name, label[lg])
             if lg not in seen:
                 # First sight: only what was created inside the window is news.

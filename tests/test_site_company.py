@@ -76,8 +76,11 @@ class SiteCompanyTests(unittest.TestCase):
         self.assertNotIn("v2ex", collect.BY_NAME)
         self.assertNotIn("news", collect.BY_NAME)  # Bloomberg is never fetched.
         self.assertIn("news", collect.ITEM_SOURCES)  # Past articles still render.
-        self.assertIn("nodeseek", collect.BY_NAME)
+        self.assertNotIn("nodeseek", collect.BY_NAME)
+        self.assertNotIn("nodeseek", collect.ITEM_SOURCES)
         entries = [
+            ("old-node", "nodeseek", "NodeSeek existing post", "", "model_release", {}, None, 1),
+            ("node-link", "news", "NodeSeek syndicated post", "", "model_release", {}, None, 1),
             ("removed", "v2ex", "OpenAI on V2EX", "",
              "model_release", {}, None, 1),
             ("primary", "news", "OpenAI releases a tool",
@@ -115,7 +118,8 @@ class SiteCompanyTests(unittest.TestCase):
                     conn.execute("""INSERT INTO items
                         (id,source,source_id,url,title,body,posted_at,fetched_at,metrics,cluster_id)
                         VALUES (?,?,?,?,?,?,?,?,?,?)""",
-                        (uid, source, uid, f"https://example.com/{uid}", title, body,
+                        (uid, source, uid, "https://www.nodeseek.com/post-1" if uid == "node-link"
+                         else f"https://example.com/{uid}", title, body,
                          now, now, json.dumps(metrics), cluster))
                     conn.execute("UPDATE items SET author = ? WHERE id = ?", ("previously-flagged", uid))
                     conn.execute("""INSERT INTO verdicts
@@ -157,6 +161,7 @@ class SiteCompanyTests(unittest.TestCase):
             timeline = (out / "timeline.html").read_text()
             self.assertIn("OpenAI and Anthropic announce a joint project", timeline)
             self.assertNotIn("V2EX", timeline)
+            self.assertNotIn("NodeSeek", timeline)
             dashboard = (out / "index.html").read_text()
             for marker in ('class="dashboard"', 'name="from"', 'name="to"', 'name="unread"'):
                 self.assertIn(marker, dashboard)

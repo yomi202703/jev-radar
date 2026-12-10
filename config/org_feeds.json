@@ -1670,7 +1670,7 @@
     "url": "https://github.com/anthropics/claude-code/releases",
     "org": "Anthropic",
     "group_name": null,
-    "enabled": 1,
+    "enabled": 0,
     "honest_ua": 1,
     "added": "2026-10-04 dev/changelog sweep",
     "gh_releases": "anthropics/claude-code"

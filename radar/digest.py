@@ -67,7 +67,7 @@ from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 
 from . import store, taxonomy, topics
-from .collect import ITEM_SOURCES
+from .collect import ITEM_SOURCES, is_nodeseek_url
 
 # Ordinary reading, not a screening: the same gate the dashboard applies before
 # anything is shown at all.
@@ -301,7 +301,7 @@ def _rows(hours: int, resend: bool = False, *,
              *DAILY_SOURCES, daily_cutoff, cutoff,
              *PUBLISHED_WINDOWED, published_cutoff,
              MIN_RELEVANCE, taxonomy.VERSION, MAX_NOISE, *topics.GATE_EXEMPT, *topics.CASE_SOURCES,
-             1 if resend else 0))]
+             1 if resend else 0)) if not is_nodeseek_url(r["url"])]
 
 
 def _stories(rows: list[dict]) -> list[dict]:

@@ -1,0 +1,16 @@
+[
+  {"name":"Lean 4","group":"formal","repo":"leanprover/lean4","roadmap":"https://lean-lang.org/fro/roadmap/"},
+  {"name":"Mathlib","group":"formal","repo":"leanprover-community/mathlib4","feed":"https://leanprover-community.github.io/blog/rss.xml"},
+  {"name":"Rocq","group":"formal","repo":"rocq-prover/rocq"},
+  {"name":"Dafny","group":"formal","repo":"dafny-lang/dafny"},
+  {"name":"TLA+","group":"formal","repo":"tlaplus/tlaplus"},
+  {"name":"Quint","group":"formal","repo":"quint-co/quint","feed":"https://quint.sh/rss.xml"},
+  {"name":"Galois","group":"formal","blog":"https://www.galois.com/blog"},
+  {"name":"Formal Land","group":"formal","feed":"https://formal.land/blog/rss.xml"},
+  {"name":"LLVM","group":"language","repo":"llvm/llvm-project","feed":"https://blog.llvm.org/index.xml"},
+  {"name":"Rust","group":"language","repo":"rust-lang/rust","feed":"https://blog.rust-lang.org/feed.xml"},
+  {"name":"Zig","group":"language","repo":"ziglang/zig","feed":"https://ziglang.org/news/index.xml"},
+  {"name":"TigerBeetle","group":"database","repo":"tigerbeetle/tigerbeetle","feed":"https://tigerbeetle.com/blog/atom.xml"},
+  {"name":"DuckDB","group":"database","repo":"duckdb/duckdb","feed":"https://duckdb.org/feed.xml"},
+  {"name":"ClickHouse","group":"database","repo":"ClickHouse/ClickHouse","feed":"https://clickhouse.com/rss.xml"}
+]

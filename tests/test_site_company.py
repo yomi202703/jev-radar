@@ -171,3 +171,43 @@ class SiteCompanyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EngineeringTests(unittest.TestCase):
+    def test_release_filters_unstable_and_drafts(self):
+        from radar import engineering
+        def release(tag, **extra):
+            return {"tag_name": tag, "name": tag, "published_at": "2026-12-09T00:00:00Z",
+                    "html_url": f"https://github.com/leanprover/lean4/releases/tag/{tag}", **extra}
+        rows = [release("v4.36.0"), release("v4.37.0-rc1"), release("nightly-2026-12-10"),
+                release("v5.0", prerelease=True), release("v5.1", draft=True)]
+        with patch.object(engineering, "read", return_value=json.dumps(rows).encode()):
+            self.assertEqual([r["title"] for r in engineering.releases("leanprover/lean4")], ["v4.36.0"])
+
+    def test_formal_sources_are_separate_and_listed_even_when_empty(self):
+        from radar import engineering
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "engineering.json"
+            page = engineering.render(site._page, "Fixture", cache)
+            self.assertEqual(page.count("<h3>"), 14)
+            for label in ("Lean 4", "Quint", "LLVM", "ClickHouse"):
+                self.assertIn(f"<h3>{label}</h3>", page)
+            self.assertIn('href="#formal"', page)
+            self.assertIn('href="#language"', page)
+            self.assertIn('href="#database"', page)
+            self.assertIn("未取得", page)
+            main = site._index_page({site.OTHER: []}, 0, "Fixture")
+            self.assertIn('href="engineering.html"', main)
+            self.assertNotIn("Quint", main)
+
+    def test_feed_uses_published_and_drops_hiring(self):
+        from radar import engineering
+        atom = b"""<feed xmlns="http://www.w3.org/2005/Atom">
+          <entry><title>Release &amp; benchmarks</title><link href="https://duckdb.org/2026/12/01"/>
+            <published>2026-12-01T00:00:00Z</published><updated>2026-12-10T00:00:00Z</updated></entry>
+          <entry><title>Now hiring</title><link href="https://duckdb.org/jobs/new"/>
+            <updated>2026-12-10T00:00:00Z</updated></entry></feed>"""
+        with patch.object(engineering, "read", return_value=atom):
+            rows = engineering.feed("https://duckdb.org/feed.xml")
+        self.assertEqual([(row["title"], row["date"]) for row in rows],
+                         [("Release & benchmarks", "2026-12-01T00:00:00+00:00")])

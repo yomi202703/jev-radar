@@ -20,7 +20,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import coverage, digest, orgs, topics
+from . import coverage, digest, engineering, orgs, topics
 from .discover import mention_pattern
 from .paths import CONFIG, DB, STATE
 
@@ -297,6 +297,7 @@ def _index_page(groups: dict[Company, list[Article]], count: int, footer: str) -
 <p>{len(groups) - 1}社 · {count}件</p></div>
 <nav><a href="timeline.html">全記事タイムライン</a> ·
 <a href="sources.html">収集状況</a> ·
+<a href="engineering.html">技術レーダー</a> ·
 {_external_link("https://linux.do/latest", "linux.do 最新")}</nav></header>
 <form class="search dash-filters" id="search" hidden>
 <div><label for="query">企業・記事を検索</label><input id="query" name="q" type="search" autocomplete="off"></div>
@@ -1064,6 +1065,7 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
     _write(out / "index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n")
     _write(out / "index.html", _index_page(groups, count, footer))
     _write(out / "sources.html", _sources_page(source_states, now, footer))
+    _write(out / "engineering.html", engineering.render(_page, footer, now=now))
     # Cloudflare Pages serves the old company URLs as redirects; article IDs
     # are keyed by story, not company, so existing fragment links still work.
     _write(out / "_redirects", "/c/cursor /c/xai 301\n/c/cursor.html /c/xai 301\n")

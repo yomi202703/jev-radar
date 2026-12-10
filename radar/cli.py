@@ -253,7 +253,10 @@ def main(argv: list[str] | None = None) -> int:
 
     args = ap.parse_args(argv)
     if args.cmd == "site":
-        from . import site
+        import os
+        from . import engineering, site
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            engineering.refresh()
         try:
             stats = site.build(args.out, args.days)
         except (OverflowError, ValueError) as exc:

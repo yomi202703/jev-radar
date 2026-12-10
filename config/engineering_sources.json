@@ -1,16 +1,602 @@
 [
-  {"name":"Lean 4","group":"formal","repo":"leanprover/lean4","roadmap":"https://lean-lang.org/fro/roadmap/"},
-  {"name":"Mathlib","group":"formal","repo":"leanprover-community/mathlib4","feed":"https://leanprover-community.github.io/blog/rss.xml"},
-  {"name":"Rocq","group":"formal","repo":"rocq-prover/rocq"},
-  {"name":"Dafny","group":"formal","repo":"dafny-lang/dafny"},
-  {"name":"TLA+","group":"formal","repo":"tlaplus/tlaplus"},
-  {"name":"Quint","group":"formal","repo":"quint-co/quint","feed":"https://quint.sh/rss.xml"},
-  {"name":"Galois","group":"formal","blog":"https://www.galois.com/blog"},
-  {"name":"Formal Land","group":"formal","feed":"https://formal.land/blog/rss.xml"},
-  {"name":"LLVM","group":"language","repo":"llvm/llvm-project","feed":"https://blog.llvm.org/index.xml"},
-  {"name":"Rust","group":"language","repo":"rust-lang/rust","feed":"https://blog.rust-lang.org/feed.xml"},
-  {"name":"Zig","group":"language","repo":"ziglang/zig","feed":"https://ziglang.org/news/index.xml"},
-  {"name":"TigerBeetle","group":"database","repo":"tigerbeetle/tigerbeetle","feed":"https://tigerbeetle.com/blog/atom.xml"},
-  {"name":"DuckDB","group":"database","repo":"duckdb/duckdb","feed":"https://duckdb.org/feed.xml"},
-  {"name":"ClickHouse","group":"database","repo":"ClickHouse/ClickHouse","feed":"https://clickhouse.com/rss.xml"}
+  {
+    "name": "Lean 4",
+    "group": "formal",
+    "repo": "leanprover/lean4",
+    "roadmap": "https://lean-lang.org/fro/roadmap/",
+    "requested_name": "Lean FRO"
+  },
+  {
+    "name": "Mathlib",
+    "group": "formal",
+    "repo": "leanprover-community/mathlib4",
+    "feed": "https://leanprover-community.github.io/blog/rss.xml"
+  },
+  {
+    "name": "Rocq",
+    "group": "formal",
+    "repo": "rocq-prover/rocq"
+  },
+  {
+    "name": "Dafny",
+    "group": "formal",
+    "repo": "dafny-lang/dafny"
+  },
+  {
+    "name": "TLA+",
+    "group": "formal",
+    "repo": "tlaplus/tlaplus"
+  },
+  {
+    "name": "Quint",
+    "group": "formal",
+    "repo": "quint-co/quint",
+    "feed": "https://quint.sh/rss.xml"
+  },
+  {
+    "name": "Galois",
+    "group": "formal",
+    "blog": "https://www.galois.com/blog"
+  },
+  {
+    "name": "Formal Land",
+    "group": "formal",
+    "feed": "https://formal.land/blog/rss.xml"
+  },
+  {
+    "name": "LLVM",
+    "group": "language",
+    "repo": "llvm/llvm-project",
+    "feed": "https://blog.llvm.org/index.xml"
+  },
+  {
+    "name": "Rust",
+    "group": "language",
+    "repo": "rust-lang/rust",
+    "feed": "https://blog.rust-lang.org/feed.xml",
+    "requested_name": "Rust Foundation",
+    "news": "https://rustfoundation.org/media/",
+    "article_prefix": "/media/"
+  },
+  {
+    "name": "Zig",
+    "group": "language",
+    "repo": "ziglang/zig",
+    "feed": "https://ziglang.org/news/index.xml",
+    "requested_name": "Zig Software Foundation"
+  },
+  {
+    "name": "TigerBeetle",
+    "group": "database",
+    "repo": "tigerbeetle/tigerbeetle",
+    "feed": "https://tigerbeetle.com/blog/atom.xml"
+  },
+  {
+    "name": "DuckDB",
+    "group": "database",
+    "repo": "duckdb/duckdb",
+    "feed": "https://duckdb.org/feed.xml",
+    "requested_name": "DuckDB Labs",
+    "news": "https://ducklabs.com/"
+  },
+  {
+    "name": "ClickHouse",
+    "group": "database",
+    "repo": "ClickHouse/ClickHouse",
+    "feed": "https://clickhouse.com/rss.xml"
+  },
+  {
+    "name": "Certora",
+    "group": "formal",
+    "news": "https://www.certora.com/blog",
+    "repo": "Certora/CertoraProver"
+  },
+  {
+    "name": "Runtime Verification",
+    "group": "formal",
+    "news": "https://runtimeverification.com/blog",
+    "repo": "runtimeverification/k"
+  },
+  {
+    "name": "Cryspen",
+    "group": "formal",
+    "repo": "cryspen/hax",
+    "feed": "https://pereq.eu/blog/atom.xml",
+    "reference": "https://cryspen.com/"
+  },
+  {
+    "name": "Informal Systems",
+    "group": "formal",
+    "news": "https://informal.systems/blog",
+    "repo": "informalsystems/apalache"
+  },
+  {
+    "name": "Veridise",
+    "group": "formal",
+    "feed": "https://veridise.com/feed/"
+  },
+  {
+    "name": "Modular",
+    "group": "language",
+    "repo": "modular/modular",
+    "feed": "https://www.modular.com/blog/rss.xml"
+  },
+  {
+    "name": "Igalia",
+    "group": "language",
+    "feed": "https://www.igalia.com/feed.xml"
+  },
+  {
+    "name": "Jane Street",
+    "group": "language",
+    "feed": "https://blog.janestreet.com/feed.xml"
+  },
+  {
+    "name": "OCaml Labs",
+    "group": "language",
+    "reference": "https://ocamllabs.io/"
+  },
+  {
+    "name": "GraalVM",
+    "group": "language",
+    "repo": "oracle/graal",
+    "reference": "https://www.graalvm.org/release-notes/"
+  },
+  {
+    "name": "Gurobi",
+    "group": "optimization",
+    "news": "https://www.gurobi.com/company/newsroom"
+  },
+  {
+    "name": "Hexaly",
+    "group": "optimization",
+    "news": "https://www.hexaly.com/hexaly-product-updates"
+  },
+  {
+    "name": "Timefold",
+    "group": "optimization",
+    "news": "https://timefold.ai/blog",
+    "repo": "TimefoldAI/timefold-solver"
+  },
+  {
+    "name": "AMPL",
+    "group": "optimization",
+    "news": "https://dev.ampl.com/releases/index.html"
+  },
+  {
+    "name": "FICO",
+    "group": "optimization",
+    "news": "https://www.fico.com/en/newsroom",
+    "article_prefix": "/en/newsroom/"
+  },
+  {
+    "name": "cvc5",
+    "group": "optimization",
+    "repo": "cvc5/cvc5",
+    "reference": "https://cvc5.github.io/"
+  },
+  {
+    "name": "SCIP",
+    "group": "optimization",
+    "repo": "scipopt/scip",
+    "reference": "https://www.scipopt.org/"
+  },
+  {
+    "name": "HiGHS",
+    "group": "optimization",
+    "repo": "ERGO-Code/HiGHS",
+    "reference": "https://highs.dev/"
+  },
+  {
+    "name": "Antithesis",
+    "group": "database",
+    "news": "https://antithesis.com/learn/"
+  },
+  {
+    "name": "Cockroach Labs",
+    "group": "database",
+    "news": "https://www.cockroachlabs.com/blog/",
+    "repo": "cockroachdb/cockroach"
+  },
+  {
+    "name": "PingCAP",
+    "group": "database",
+    "repo": "pingcap/tidb",
+    "feed": "https://www.pingcap.com/feed/"
+  },
+  {
+    "name": "Neon",
+    "group": "database",
+    "repo": "neondatabase/neon",
+    "feed": "https://neon.com/blog/rss.xml"
+  },
+  {
+    "name": "ScyllaDB",
+    "group": "database",
+    "news": "https://www.scylladb.com/company/news/",
+    "repo": "scylladb/scylladb"
+  },
+  {
+    "name": "Materialize",
+    "group": "database",
+    "repo": "MaterializeInc/materialize",
+    "feed": "https://materialize.com/rss.xml"
+  },
+  {
+    "name": "Red Hat",
+    "group": "os",
+    "feed": "https://www.redhat.com/en/rss/press-releases"
+  },
+  {
+    "name": "Canonical",
+    "group": "os",
+    "feed": "https://canonical.com/blog/feed"
+  },
+  {
+    "name": "Oxide Computer",
+    "group": "os",
+    "news": "https://oxide.computer/blog"
+  },
+  {
+    "name": "MirageOS",
+    "group": "os",
+    "repo": "mirage/mirage",
+    "feed": "https://mirage.io/feed.xml"
+  },
+  {
+    "name": "FreeBSD",
+    "group": "os",
+    "feed": "https://www.freebsd.org/news/feed.xml"
+  },
+  {
+    "name": "QEMU",
+    "group": "os",
+    "feed": "https://www.qemu.org/feed.xml"
+  },
+  {
+    "name": "Xen",
+    "group": "os",
+    "feed": "https://xenproject.org/blog/rss/"
+  },
+  {
+    "name": "Succinct",
+    "group": "zk",
+    "repo": "succinctlabs/sp1",
+    "feed": "https://blog.succinct.xyz/rss/"
+  },
+  {
+    "name": "RISC Zero",
+    "group": "zk",
+    "news": "https://risczero.com/blog",
+    "repo": "risc0/risc0"
+  },
+  {
+    "name": "Aztec",
+    "group": "zk",
+    "repo": "AztecProtocol/aztec-packages",
+    "feed": "https://aztec.network/blog/rss.xml"
+  },
+  {
+    "name": "StarkWare",
+    "group": "zk",
+    "feed": "https://starkware.co/feed/"
+  },
+  {
+    "name": "Zama",
+    "group": "zk",
+    "news": "https://www.zama.org/blog",
+    "repo": "zama-ai/tfhe-rs"
+  },
+  {
+    "name": "Espresso Systems",
+    "group": "zk",
+    "news": "https://www.espressosys.com/blog",
+    "repo": "EspressoSystems/espresso-network"
+  },
+  {
+    "name": "Nethermind",
+    "group": "zk",
+    "news": "https://www.nethermind.io/blog",
+    "repo": "NethermindEth/nethermind"
+  },
+  {
+    "name": "zkSecurity",
+    "group": "zk",
+    "news": "https://www.zksecurity.xyz/blog/"
+  },
+  {
+    "name": "Trail of Bits",
+    "group": "security",
+    "public_announcements": true,
+    "reference": "https://blog.trailofbits.com/",
+    "news": "https://blog.trailofbits.com/categories/press-release/",
+    "article_prefix": "/",
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Quarkslab",
+    "group": "security",
+    "public_announcements": true,
+    "reference": "https://blog.quarkslab.com/",
+    "news": "https://www.quarkslab.com/category/press/",
+    "article_prefix": "/",
+    "announcement_titles_only": true
+  },
+  {
+    "name": "NCC Group",
+    "group": "security",
+    "news": "https://www.nccgroup.com/newsroom/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Binary Ninja",
+    "group": "security",
+    "news": "https://binary.ninja/blog/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "OpenSSF",
+    "group": "security",
+    "news": "https://openssf.org/blog/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Cure53",
+    "group": "security",
+    "public_announcements": true,
+    "reference": "https://cure53.de/"
+  },
+  {
+    "name": "Arm",
+    "group": "chips",
+    "news": "https://newsroom.arm.com/"
+  },
+  {
+    "name": "Intel",
+    "group": "chips",
+    "news": "https://www.intel.com/content/www/us/en/newsroom/home.html"
+  },
+  {
+    "name": "Tenstorrent",
+    "group": "chips",
+    "news": "https://tenstorrent.com/news",
+    "article_prefix": "/news/"
+  },
+  {
+    "name": "SiFive",
+    "group": "chips",
+    "news": "https://www.sifive.com/press",
+    "article_prefix": "/press/"
+  },
+  {
+    "name": "Synopsys",
+    "group": "chips",
+    "feed": "https://news.synopsys.com/home?pagetemplate=rss"
+  },
+  {
+    "name": "ASML",
+    "group": "chips",
+    "news": "https://www.asml.com/en/news/press-releases"
+  },
+  {
+    "name": "Rambus",
+    "group": "chips",
+    "feed": "https://www.rambus.com/feed/"
+  },
+  {
+    "name": "Imagination Technologies",
+    "group": "chips",
+    "feed": "https://www.imaginationtech.com/feed/"
+  },
+  {
+    "name": "lowRISC",
+    "group": "chips",
+    "news": "https://lowrisc.org/news/"
+  },
+  {
+    "name": "JuliaHub",
+    "group": "scientific",
+    "news": "https://juliahub.com/blog"
+  },
+  {
+    "name": "SciML",
+    "group": "scientific",
+    "news": "https://sciml.ai/news/",
+    "repo": "SciML/DifferentialEquations.jl"
+  },
+  {
+    "name": "Kitware",
+    "group": "scientific",
+    "news": "https://www.kitware.com/blog/"
+  },
+  {
+    "name": "Ansys",
+    "group": "scientific",
+    "news": "https://ansys.synopsys.com/news-center",
+    "official_hosts": [
+      "www.ansys.com",
+      "ansys.synopsys.com"
+    ]
+  },
+  {
+    "name": "MathWorks",
+    "group": "scientific",
+    "news": "https://www.mathworks.com/company/newsroom.html"
+  },
+  {
+    "name": "Wolfram Research",
+    "group": "scientific",
+    "feed": "https://blog.wolfram.com/feed/"
+  },
+  {
+    "name": "NumFOCUS",
+    "group": "scientific",
+    "feed": "https://numfocus.org/feed"
+  },
+  {
+    "name": "Quantinuum",
+    "group": "quantum",
+    "news": "https://www.quantinuum.com/news/news"
+  },
+  {
+    "name": "IonQ",
+    "group": "quantum",
+    "news": "https://ionq.com/news"
+  },
+  {
+    "name": "PsiQuantum",
+    "group": "quantum",
+    "news": "https://www.psiquantum.com/news"
+  },
+  {
+    "name": "QuEra",
+    "group": "quantum",
+    "news": "https://www.quera.com/news"
+  },
+  {
+    "name": "Pasqal",
+    "group": "quantum",
+    "news": "https://www.pasqal.com/newsroom/",
+    "article_prefix": "/newsroom/"
+  },
+  {
+    "name": "Xanadu",
+    "group": "quantum",
+    "news": "https://www.xanadu.ai/news"
+  },
+  {
+    "name": "Alice & Bob",
+    "group": "quantum",
+    "news": "https://alice-bob.com/newsroom/"
+  },
+  {
+    "name": "D-Wave",
+    "group": "quantum",
+    "news": "https://www.dwavequantum.com/company/newsroom/"
+  },
+  {
+    "name": "Arc Institute",
+    "group": "biology",
+    "news": "https://arcinstitute.org/news",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Recursion",
+    "group": "biology",
+    "news": "https://ir.recursion.com/news-events/news-releases",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Insilico Medicine",
+    "group": "biology",
+    "news": "https://insilico.com/news/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Generate Biomedicines",
+    "group": "biology",
+    "news": "https://generatebiomedicines.com/news-releases/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "EvolutionaryScale",
+    "group": "biology",
+    "public_announcements": true,
+    "reference": "https://www.evolutionaryscale.ai/"
+  },
+  {
+    "name": "Cradle",
+    "group": "biology",
+    "public_announcements": true,
+    "reference": "https://www.cradle.bio/presskit",
+    "news": "https://www.cradle.bio/blog",
+    "article_prefix": "/blog/",
+    "announcement_titles_only": true
+  },
+  {
+    "name": "CFS",
+    "group": "fusion",
+    "news": "https://cfs.energy/news-and-media",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Helion",
+    "group": "fusion",
+    "news": "https://www.helionenergy.com/newsroom",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "TAE Technologies",
+    "group": "fusion",
+    "news": "https://tae.com/news/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Type One Energy",
+    "group": "fusion",
+    "news": "https://typeoneenergy.com/newsroom/",
+    "public_announcements": true,
+    "article_prefix": "/insights-announcements/",
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Tokamak Energy",
+    "group": "fusion",
+    "news": "https://tokamakenergy.com/category/press-release/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Proxima Fusion",
+    "group": "fusion",
+    "news": "https://www.proximafusion.com/news",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Rocket Lab",
+    "group": "space",
+    "news": "https://investors.rocketlabcorp.com/news",
+    "public_announcements": true,
+    "article_prefix": "/news-releases/news-release-details/",
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Relativity Space",
+    "group": "space",
+    "public_announcements": true,
+    "feed": "https://www.relativityspace.com/press-release?format=rss",
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Firefly Aerospace",
+    "group": "space",
+    "news": "https://fireflyspace.com/news/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Astroscale",
+    "group": "space",
+    "news": "https://www.astroscale.com/en/news",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  },
+  {
+    "name": "Planet Labs",
+    "group": "space",
+    "news": "https://investors.planet.com/news/",
+    "public_announcements": true,
+    "announcement_titles_only": true
+  }
 ]

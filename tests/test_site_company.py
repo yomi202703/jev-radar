@@ -189,7 +189,7 @@ class EngineeringTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp) / "engineering.json"
             page = engineering.render(site._page, "Fixture", cache)
-            self.assertEqual(page.count("<h3>"), 14)
+            self.assertEqual(page.count("<h3>"), 100)
             for label in ("Lean 4", "Quint", "LLVM", "ClickHouse"):
                 self.assertIn(f"<h3>{label}</h3>", page)
             self.assertIn('href="#formal"', page)
@@ -211,3 +211,35 @@ class EngineeringTests(unittest.TestCase):
             rows = engineering.feed("https://duckdb.org/feed.xml")
         self.assertEqual([(row["title"], row["date"]) for row in rows],
                          [("Release & benchmarks", "2026-12-01T00:00:00+00:00")])
+
+    def test_news_requires_first_party_and_a_real_publication_date(self):
+        from radar import engineering, engineering_news
+        root = "https://duckdb.org/news"
+        good = root + "/new-feature"
+        undated = root + "/other-feature"
+        def fetch(url, final_url=False):
+            values = {
+                "https://duckdb.org/robots.txt": b"User-agent: *\nDisallow: /news/private/",
+                root: b'<a href="/news/new-feature">yes</a><a href="/news/other-feature">undated</a><a href="https://quint.sh/news/outside-story">third party</a>',
+                good: b'<title>News title</title><meta property="article:published_time" content="2026-12-09">',
+                undated: b'<title>Not dated</title><meta property="article:modified_time" content="2026-12-09">',
+            }
+            return (values[url], url) if final_url else values[url]
+        items, partial = engineering_news.scan(root, engineering.official_url, fetch,
+                                               engineering.entry, engineering.date)
+        self.assertEqual([x["url"] for x in items], [good])
+        self.assertTrue(partial)
+
+    def test_roster_counts_and_group_filter(self):
+        from radar import engineering
+        rows = engineering.sources()
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(len({r["name"] for r in rows}), 100)
+        self.assertEqual({r["group"] for r in rows}, set(engineering.GROUPS))
+        self.assertEqual(len(engineering.GROUPS), 13)
+        self.assertTrue(all(set(r) & {"repo", "feed", "news", "blog", "roadmap", "reference"} for r in rows))
+        with tempfile.TemporaryDirectory() as tmp:
+            page = engineering.render(site._page, "Fixture", Path(tmp)/"state.json")
+            self.assertEqual(page.count("data-engineering-group><h2>"), 13)
+            self.assertIn('id="engineering-group"', page)
+            self.assertIn("公式サイトへのリンクのみ。", page)

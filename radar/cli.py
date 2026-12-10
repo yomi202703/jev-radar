@@ -256,7 +256,10 @@ def main(argv: list[str] | None = None) -> int:
         import os
         from . import engineering, site
         if os.environ.get("GITHUB_ACTIONS") == "true":
-            engineering.refresh()
+            try:
+                engineering.refresh()
+            except (OSError, ValueError) as error:
+                print(f"技術レーダーの更新を見送り、前回結果で公開: {type(error).__name__}", file=sys.stderr)
         try:
             stats = site.build(args.out, args.days)
         except (OverflowError, ValueError) as exc:

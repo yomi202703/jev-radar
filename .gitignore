@@ -21,8 +21,6 @@ __pycache__/
 !/config/
 !/.github/
 !/tests/
-/tests/*
-!/tests/test_site_company.py
 
 # Inside the restored directories, state, secrets and caches still stay out.
 **/.DS_Store

@@ -1,0 +1,9 @@
+{
+  "id": "t-ah-a5ad4447a2a8b264f36855f829716ee6",
+  "spec": null,
+  "status": "idea",
+  "depends_on": [],
+  "reason": "",
+  "summary": "From docs/specs/field-news.md: Food field of field-news (restaurants, takeout, retail food): the owner set it aside on 2026-12-11 (「ちょっと飯はむずいわ。別ジャンルを先にやろう」). Measured in the investigation: of 238 PR TIMES food releases of one day, 107 restaurant, 65 takeout, 21 retail, 45 not food; restaurant genres sorted by Jev; the owner leaned to restaurants as a starting point for where to eat and away from retail. Open: whether takeout and sweets shops stay, the genre list, seasonal tags. Data in _dev/explore/field-news/survey.md.",
+  "summary_date": "2026-12-11"
+}

@@ -14,7 +14,7 @@ name: radar
 on:
   schedule:
     - cron: "53 * * * *"    # hourly: fast sources. Off the top of the hour, where GitHub drops scheduled runs under load (:05 never fired on 2026-12-05), and before it: people shift their crons later, not earlier.
-    - cron: "37 22 * * *"   # 07:37 JST: every source, daily judging
+    - cron: "17 0,12 * * *" # 09:17 and 21:17 JST: every source
   workflow_dispatch:
     inputs:
       cadence:
@@ -111,7 +111,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "value=${{ inputs.cadence }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "37 22 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" = "17 0,12 * * *" ]; then
             echo "value=slow" >> "$GITHUB_OUTPUT"
           else
             echo "value=fast" >> "$GITHUB_OUTPUT"

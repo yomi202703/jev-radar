@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-031253",
+  "premise": "The field-news page built from the lane worktree on 2026-12-13 would list the 19 makers' products, as the investigation's build of 2026-12-12 did (237 products), so it could be shown to the owner beside the reference.",
+  "source": "the investigation agent's plan for the lane item asking to show the owner the work, and the Spec's Scope listing the 19 makers whose stores answered on 2026-12-12.",
+  "broke": "`python3 -m radar.field_news` from the lane worktree at 3d3743a15e0a reported HTTP 429 Too Many Requests from eight stores (Noble Audio, Kiwi Ears, Westone, Etymotic, Hidizs, House of Marley, Skullcandy, Koss) and wrote a page of 14 products, while the investigation's website probe of HIGH END exhibitors was running from the same machine.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=53646f5"
+}

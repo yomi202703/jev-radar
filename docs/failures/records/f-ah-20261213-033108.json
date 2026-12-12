@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-033108",
+  "premise": "Once one refusing Shopify store answered a single request again, the field-news build from the lane worktree, which pauses 2 s between stores, would be answered by the stores and could be shown to the owner.",
+  "source": "the investigation agent's plan after record f-ah-20261213-031253, waiting with one request every two minutes until www.nobleaudio.com answered.",
+  "broke": "Right after that store answered, the build from the lane worktree at 3d3743a15e0a was refused with HTTP 429 by every store and wrote nothing (\"no product to list\"); a store's 429 answer carries retry-after 60. The agent then ran the build a second time by mistake, while checking the refusal.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=8aaee7c"
+}

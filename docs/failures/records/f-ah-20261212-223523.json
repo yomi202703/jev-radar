@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261212-223523",
+  "premise": "The corrected field-news Spec (2026-12-12) held that a Worker's Version (preview) URLs stay on when the workers.dev route is off, and that Workers Scripts edit on the token is enough to deploy the new Worker.",
+  "source": "The investigation agent's fix of field-news.md after the first /inv discussed check, taken from the first check's finding.",
+  "broke": "Cloudflare's Version URL docs and its 2025-10-23 changelog: with no setting, Version URLs follow workers_dev and are off when it is off. Cloudflare's Workers authorization (2026-09-15): Workers Scripts edit maps to Editor, which cannot create a Worker; the first wrangler deploy of a new Worker needs Admin at the Workers product scope.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-12, actor=field-news investigation agent, model=claude-opus-5-5; observed=2026-12-12; git=748fb7d"
+}

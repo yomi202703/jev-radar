@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261212-212040",
+  "premise": "The research brief for the fair-directory survey named ISPO as \"ISPO Munich\", and the IFA reader assumed that IFA's paged exhibitor list (/exhibitors?page=N) returns each exhibitor once across pages.",
+  "source": "The investigation agent's own brief and its first IFA reader in _dev/explore/field-news/fairs/collect.py (2026-12-12).",
+  "broke": "ISPO 2026 is held at RAI Amsterdam, not Munich. IFA's list order changes between requests: page 2 repeated 12 of page 1's 28 exhibitors, so paging alone misses some; the exhibitor sitemap lists 1,898 profiles.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-12, actor=field-news investigation agent, model=claude-opus-5-5; observed=2026-12-12; git=a9ce620"
+}

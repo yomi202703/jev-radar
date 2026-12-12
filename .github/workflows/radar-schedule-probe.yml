@@ -1,0 +1,20 @@
+# Temporary schedule delivery probe for 2026-12-12 only.
+name: radar-schedule-probe
+run-name: "radar-schedule-probe | ${{ github.event_name }} | ${{ github.event.schedule }}"
+on:
+  schedule:
+    - cron: "40 2 12 12 *"   # 2026-12-12 11:40 JST
+    - cron: "10 3 12 12 *"   # 2026-12-12 12:10 JST
+permissions: {}
+jobs:
+  timestamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Print UTC clock
+        env:
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          stamp="$(date -u +%FT%TZ)"
+          printf 'UTC: %s\nCron: %s\n' "$stamp" "$EVENT_SCHEDULE"
+          printf 'UTC: %s\nCron: %s\n' "$stamp" "$EVENT_SCHEDULE" >> "$GITHUB_STEP_SUMMARY"

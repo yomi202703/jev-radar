@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261212-190427",
+  "premise": "Each maker's Shopify store answers `/products/<handle>.js` for every product, so the session can read each product's media list (pictures, videos, 3D models) by asking the stores directly.",
+  "source": "the session's own plan for the owner's question about a click-to-rotate popup (field-news, 2026-12-12)",
+  "broke": "Asked with 8 requests at a time for 119 products across 11 stores, the stores answered HTTP 429 Too Many Requests for 111 of them; asked again one at a time with 1.2 s between requests after a 60 s pause, 117 of 119 still came back refused, so whether any product carries a 3D model stays unknown.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-12; actor=field-news investigate agent; model=claude-opus-5-5; kind=agent; observed=2026-12-12; git=af73ada; run=product media check on maker Shopify stores 2026-12-12"
+}

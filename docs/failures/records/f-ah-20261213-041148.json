@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-041148",
+  "premise": "Waiting 40 minutes before asking a Shopify store again would leave this machine quiet towards Shopify for those 40 minutes, so that its HTTP 429 refusals could end before the field-news page was built again for the owner.",
+  "source": "the investigation agent's plan after record f-ah-20261213-031253 and its later failed rebuild.",
+  "broke": "During the wait the agent ran the website probe over IFA exhibitors, six sites at a time, which fetched the home pages of about 190 Shopify stores; after the 40 minutes the store asked answered HTTP 429 again.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=225884f"
+}

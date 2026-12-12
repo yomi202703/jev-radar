@@ -3,8 +3,8 @@ name: radar-schedule-probe
 run-name: "radar-schedule-probe | ${{ github.event_name }} | ${{ github.event.schedule }}"
 on:
   schedule:
-    - cron: "40 2 12 12 *"   # 2026-12-12 11:40 JST
-    - cron: "10 3 12 12 *"   # 2026-12-12 12:10 JST
+    - cron: "53 4 12 12 *"   # 2026-12-12 13:53 JST
+    - cron: "20 14 12 12 *"  # 2026-12-12 23:20 JST
 permissions: {}
 jobs:
   timestamp:

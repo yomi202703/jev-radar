@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261212-222743",
+  "premise": "The rewritten field-news Spec (2026-12-12) took four things as given: the investigation's page code and survey would be at hand in a lane made from main; Cloudflare Access on the Workers address keeps the page private; frankfurter.app gives the day's ECB rate; Cloudflare's build-token permissions are the narrow set a Worker deploy needs.",
+  "source": "The investigation agent's Spec draft of field-news.md, checked by the owner's /inv discussed review.",
+  "broke": "/_dev/explore/ is ignored by .gitignore, so none of the code, survey or old Spec is on main; Workers Version (preview) URLs are public by default and stay on when workers.dev is off; api.frankfurter.app now answers only HTTP 301, and v2 needs the ECB provider path; Cloudflare's build tokens also carry KV, R2 and zone Workers Routes edit.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-12, actor=field-news investigation agent, model=claude-opus-5-5; observed=2026-12-12; git=450efae"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-031338",
+  "premise": "The investigation's website probe (fairs/probe_sites.py) marks every exhibitor site that is a Shopify store as platform shopify, so its count of stores with a product catalog can be reported to the owner.",
+  "source": "the investigation agent's probe design, reporting a four-tier breakdown of HIGH END exhibitor sites.",
+  "broke": "The probe over 475 HIGH END exhibitor sites, run with six sites at a time, marked only 4 sites as Shopify; www.hidizs.net, whose /products.json answered on 2026-12-12, was marked with no platform and no note, because the probe drops any error of the /products.json request, and Shopify stores answered this machine with HTTP 429 in the same hour.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=6e83d26"
+}

@@ -10,11 +10,13 @@
 # Secrets: STATE_KEY, TYPESAFE_API_KEY (Jev), CLOUDFLARE_API_TOKEN,
 # CLOUDFLARE_ACCOUNT_ID. Until all four are set the run stops at `ready`.
 name: radar
+run-name: "radar | ${{ github.event_name }} | ${{ github.event.schedule || inputs.cadence || 'unknown' }}"
 
 on:
   schedule:
     - cron: "53 * * * *"    # hourly: fast sources. Off the top of the hour, where GitHub drops scheduled runs under load (:05 never fired on 2026-12-05), and before it: people shift their crons later, not earlier.
-    - cron: "17 0,12 * * *" # 09:17 and 21:17 JST: every source
+    - cron: "20 2 * * *"     # 11:20 JST: all sources
+    - cron: "20 14 * * *"    # 23:20 JST: all sources
   workflow_dispatch:
     inputs:
       cadence:
@@ -52,8 +54,9 @@ jobs:
           if [ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ] && [ -n "$D" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::secrets not set yet; nothing to do"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::error title=RADAR_NOT_CONFIGURED::Required workflow secrets are missing; collection did not start."
+            printf '%s\n' '### RADAR_NOT_CONFIGURED' 'Required workflow secrets are missing. Collection did not start.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
 
   radar:
@@ -108,16 +111,28 @@ jobs:
 
       - name: cadence
         id: cadence
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_CADENCE: ${{ inputs.cadence }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "value=${{ inputs.cadence }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "17 0,12 * * *" ]; then
-            echo "value=slow" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=fast" >> "$GITHUB_OUTPUT"
-          fi
+          case "$EVENT_NAME:$EVENT_SCHEDULE" in
+            "workflow_dispatch:") cadence="$INPUT_CADENCE" ;;
+            "schedule:20 2 * * *"|"schedule:20 14 * * *") cadence=all ;;
+            "schedule:53 * * * *") cadence=fast ;;
+            *) echo "::error title=RADAR_UNKNOWN_TRIGGER::Unrecognized collection trigger"; exit 1 ;;
+          esac
+          case "$cadence" in
+            fast|slow|all) ;;
+            *) echo "::error title=RADAR_INVALID_CADENCE::Expected fast, slow, or all"; exit 1 ;;
+          esac
+          printf 'value=%s\n' "$cadence" >> "$GITHUB_OUTPUT"
+          printf 'Collection cadence: %s\n' "$cadence" >> "$GITHUB_STEP_SUMMARY"
 
-      - run: python -m radar.cli run --days 3 --cadence ${{ steps.cadence.outputs.value }}
+      - name: collect
+        env:
+          RADAR_CADENCE: ${{ steps.cadence.outputs.value }}
+        run: python -m radar.cli run --days 3 --cadence "$RADAR_CADENCE"
 
       # Never in the way of the deploy: a failed or skipped translation only
       # leaves those titles in the original until the next run.

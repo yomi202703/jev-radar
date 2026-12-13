@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261213-180027",
+  "question": "How is the adopted docs/specs/field-news.md changed while lane 80644992-1 works it?",
+  "choice": "Amend docs/specs/field-news.md on the owner's words 「shopifyにそんなにこだわる必要あるの？リリースのニュースとかで報告していそうだけど / はい対応して / 分野: ガジェット系から (推奨) / 動かし方: 既存の radar に相乗り (推奨) / 過去分: 始めた日から積み上げる (推奨) / 価格: 価格は出さない」; the amended text has SHA-256 9d15565deef2f31b9f9aa573b509be6b8fa52734a824b0e1c6ab831b853aa4bf.",
+  "rejected": [
+    "UNKNOWN: no rejected alternative was supplied."
+  ],
+  "unknown-then": "UNKNOWN: no further uncertainty was supplied with the owner's agreement.",
+  "retrigger": "The owner changes the adopted purpose or requirements again.",
+  "confirmation": "`python3 scripts/todo_v3.py validate`",
+  "provenance": "date=2026-12-13; actor=owner; model=UNKNOWN; basis=shopifyにそんなにこだわる必要あるの？リリースのニュースとかで報告していそうだけど / はい対応して / 分野: ガジェット系から (推奨) / 動かし方: 既存の radar に相乗り (推奨) / 過去分: 始めた日から積み上げる (推奨) / 価格: 価格は出さない; note=amendment of investigation field-news during lane 80644992-1; kind=spec"
+}

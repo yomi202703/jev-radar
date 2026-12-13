@@ -1,0 +1,5 @@
+{
+  "input": "b2de72e526f5695a3ca0",
+  "answer": "Lane tests made: 6 tests in _dev/explore/field-news/lane-tests/tests.json, one per Test item of the Spec's Verification, each quoting its item as its ground (listing, failed-store, new-maker, polite, browser, wrangler). All 6 pass on 3d3743a15e0a in the lane run. Each test serves generated catalogs, stores and image servers on this machine and asks no outside store; the wrangler test fetches Wrangler 4 through npx, preferring the local cache. Against altered copies of the build, the tests fail as they should: with relisting days kept, the highest price shown, months counted in UTC, out-of-stock products listed, a next page asked after a page that was not full, no pause between stores, and one failed store stopping the run.",
+  "closed_at": "2026-12-13T03:09:10.295750+09:00"
+}

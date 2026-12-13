@@ -1,0 +1,11 @@
+// The Worker that serves the field-news page, deployed by .github/workflows/radar.yml.
+// It is private through a Cloudflare Access policy attached to the Worker itself,
+// which this file does not set up.
+{
+  "name": "field-news",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Left unset, Version URLs follow workers_dev and keep an earlier setting.
+  "preview_urls": false,
+  "assets": { "directory": "../out/field-news" }
+}

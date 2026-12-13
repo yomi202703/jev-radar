@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261212-230125",
+  "premise": "The field-news Spec held that its reference picture is at _dev/explore/references/field-news-grid.png and that a Wrangler 4 dry run of the deploy shows the Worker's Version (preview) URLs off; the lane worker's own shell helper assumed an unquoted argument splits into two.",
+  "source": "docs/specs/field-news.md (Verification) and the lane worker's evidence-recording command (2026-12-12).",
+  "broke": "The picture is at _dev/explore/field-news/references/field-news-grid.png in the main checkout. `wrangler deploy --dry-run` of Wrangler 4.173.1 prints no preview URL setting; the value shows only through Wrangler's own config reader. zsh does not split the unquoted argument, so record_evidence.py refused all six calls and wrote nothing.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-12; actor=field-news lane worker; model=claude-sonnet-5-5; kind=agent; observed=2026-12-12; git=5b1596d@investigate-field-news"
+}

@@ -152,6 +152,28 @@ CREATE TABLE IF NOT EXISTS translations (
   created_at TEXT NOT NULL
 );
 
+-- The field-news page (radar/field_news.py): the makers of config/field_news.json
+-- whose listing a run has read, and the product pages found in those listings.
+CREATE TABLE IF NOT EXISTS field_news_makers (
+  maker           TEXT PRIMARY KEY,  -- the entry's name
+  first_listed_at TEXT NOT NULL      -- the run that first read its listing
+);
+CREATE TABLE IF NOT EXISTS field_news_products (
+  url       TEXT PRIMARY KEY,
+  maker     TEXT NOT NULL,
+  found_at  TEXT NOT NULL,     -- the run that first found the address in the listing
+  earlier   INTEGER NOT NULL,  -- 1: found by the run that first read the maker's listing
+  listed    INTEGER NOT NULL,  -- 1: in the listing as last read
+  read_at   TEXT,              -- the run that last read the page
+  name      TEXT,
+  picture   TEXT,
+  kind      TEXT,              -- wired, wireless, headphones; NULL for anything else
+  price     REAL,              -- NULL: no price, or オープン価格
+  currency  TEXT,
+  ended     INTEGER,           -- 1: the page says 生産完了
+  released  TEXT               -- 発売日 as YYYY-MM-DD, where the page gives one
+);
+
 """
 
 

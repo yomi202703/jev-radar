@@ -12,6 +12,7 @@
   deliver-to [SITE]      show or set where --send delivers (chatgpt | gemini)
   login <site>           open a headed browser to sign a site in
   status                 last run per source
+  field-news --out DIR [--now ISO]  makers' headphones and earphones, as a month-by-month page
 """
 from __future__ import annotations
 
@@ -21,6 +22,15 @@ from pathlib import Path
 
 from . import dedup, store
 from .paths import OUT, load_env
+
+
+def _aware(text: str):
+    """An ISO 8601 time with its offset."""
+    from datetime import datetime
+    value = datetime.fromisoformat(text)
+    if value.tzinfo is None:
+        raise argparse.ArgumentTypeError("an offset is needed, as in 2026-12-14T11:20:00+09:00")
+    return value
 
 
 def _sent_cmd(args) -> int:
@@ -250,6 +260,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="自動で足したソースを外し、今後も候補にしない")
     p_disc.add_argument("--replay", help="保存済みの ChatGPT の返答（out/discover/*-gpt.txt）を聞き直さずに使う")
     p_disc.add_argument("--max", type=int, help="今回足す上限（既定 10）")
+
+    p_fn = sub.add_parser("field-news", help="メーカーのサイトからヘッドホン・イヤホンを読み、月ごとのページにする")
+    p_fn.add_argument("--out", type=Path, default=OUT / "field-news", metavar="DIR",
+                      help="出力先（既定 out/field-news）")
+    p_fn.add_argument("--now", type=_aware, metavar="ISO",
+                      help="時計の代わりに使う時刻（ISO 8601、オフセット付き）")
 
     args = ap.parse_args(argv)
     if args.cmd == "site":
@@ -513,6 +529,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import duplicates
         duplicates.check()
         return 0
+
+    if args.cmd == "field-news":
+        from . import field_news
+        return field_news.run(args.out, args.now)
 
     if args.cmd == "translate":
         from . import translate

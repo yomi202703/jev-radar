@@ -1,0 +1,11 @@
+{
+  "lane": "80644992-1",
+  "worktree": "~/Projects/investigate-field-news",
+  "contract": "contracts/80644992-1.toml",
+  "contract_sha256": "ec72fe9d01126505721efa20194cfb03ac9ea4d09685e60399326884deacefd7",
+  "base_commit": "53646f556ae461fadd480f7f581059309079f470",
+  "opened_at": "2026-12-12T13:48:34Z",
+  "row_id": "t-ah-80644992bec2192ccf9073eed2b72158",
+  "spec": "docs/specs/field-news.md",
+  "admitted": "9005118d72c28724621fdc671a05ca3ccb26f56c"
+}

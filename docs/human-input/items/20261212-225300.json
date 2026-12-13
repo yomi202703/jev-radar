@@ -1,0 +1,26 @@
+{
+  "id": "7f249a440ba836505edc",
+  "type": "ESCALATION",
+  "recipient": "session",
+  "rows": [
+    "t-ah-80644992bec2192ccf9073eed2b72158"
+  ],
+  "lane": "80644992-1",
+  "decision": "The writer of round 1 of lane 80644992-1 rests: it has not been seen working for 10 s and the round has accepted no report of it. Pane w38:p2, status blocked.\nIts screen is saved at ~/Projects/jev-radar/_dev/farm/rounds/80644992-1/round-1/screens/1-39aa8f3c5aec4d1ba0f0efc38fedbb6f.txt.\nThe round is still waiting for this worker. This item is withdrawn by itself when the worker goes on; an answer is sent to this same worker.\nBefore the answer is sent, what its screen asks for is declined.\n\nThis item belongs to the repository at ~/Projects/jev-radar. Answer it with `cd ~/Projects/jev-radar && python3 ~/harness/agent-harness/harness/supervisor/supervisor.py answer --id 7f249a440ba836505edc --text W`.",
+  "evidence": {
+    "kind": "worker-rest",
+    "run": "~/Projects/jev-radar/_dev/farm/rounds/80644992-1/round-1",
+    "attempt": "39aa8f3c5aec4d1ba0f0efc38fedbb6f",
+    "round": 1,
+    "role": "writer",
+    "pane": "w38:p2",
+    "episode": 1,
+    "status": "blocked",
+    "screen": "~/Projects/jev-radar/_dev/farm/rounds/80644992-1/round-1/screens/1-39aa8f3c5aec4d1ba0f0efc38fedbb6f.txt",
+    "line": null
+  },
+  "created_at": "2026-12-12T22:53:00.355906+09:00",
+  "origin_writer": true,
+  "session": "3372834c-fb08-4a57-bdb9-3d0bc1a4c1ce",
+  "runtime": "claude"
+}

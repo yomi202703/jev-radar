@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261213-212423",
+  "question": "How is the adopted docs/specs/field-news.md changed while lane 80644992-1 works it?",
+  "choice": "Amend docs/specs/field-news.md on the owner's words 「私は、商品を全部みる画面が欲しいっていったんだけど。 / OK. 画面は以前使っていたものと全く同じで良いです。 / そこまで網羅性にこだわる必要はまあない気がしますよ。…むしろちゃんとページがしっかりしている大手から収集を始めるべきだと / 一度試してみて / ok / OK (to this Spec, and to leaving PR TIMES releases and Jev out)」; the amended text has SHA-256 ce70b95091b90ed4b700253ea43f4a9d05e8317a48d16b129cad34d34b2e20bd.",
+  "rejected": [
+    "UNKNOWN: no rejected alternative was supplied."
+  ],
+  "unknown-then": "UNKNOWN: no further uncertainty was supplied with the owner's agreement.",
+  "retrigger": "The owner changes the adopted purpose or requirements again.",
+  "confirmation": "`python3 scripts/todo_v3.py validate`",
+  "provenance": "date=2026-12-13; actor=owner; model=UNKNOWN; basis=私は、商品を全部みる画面が欲しいっていったんだけど。 / OK. 画面は以前使っていたものと全く同じで良いです。 / そこまで網羅性にこだわる必要はまあない気がしますよ。…むしろちゃんとページがしっかりしている大手から収集を始めるべきだと / 一度試してみて / ok / OK (to this Spec, and to leaving PR TIMES releases and Jev out); note=amendment of investigation field-news during lane 80644992-1; kind=spec"
+}

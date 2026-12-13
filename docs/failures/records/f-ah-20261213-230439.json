@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-230439",
+  "premise": "Audio-Technica's price is the text of `h2.product_model_number > span` (希望小売価格 ￥N（税込）), and it is the price the Spec's Preconditions record for ATH-M50x (￥20,570) and ATH-TWX9MK2 (￥38,500).",
+  "source": "The round-3 brief of lane 80644992-1 and the lane tests' fixture.py docstring (2026-12-13), after survey.md's \"The price is in `h2.product_model_number > span`\".",
+  "broke": "Shown in Chromium on 2026-12-13 23:05 JST, ATH-M50x's and ATH-TWX9MK2's `h2.product_model_number > span` read オープン価格; ￥20,570 and ￥38,500 are in `.gry_box .product_price` (公式オンラインストア価格). A live run read every one of its first eight Audio-Technica products as オープン価格.",
+  "decision": "d-ah-20261213-212423",
+  "provenance": "date=2026-12-13; actor=field-news lane fixing reviewer (round 3); model=claude-opus-5-5; kind=agent; observed=2026-12-13; git=b34b177@investigate-field-news"
+}

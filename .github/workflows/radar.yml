@@ -154,6 +154,35 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy out/site --project-name=jev-radar --branch=main
 
+      # field-news (docs/specs/field-news.md): makers' headphones and earphones,
+      # read from their own sites, as a page on the Worker `field-news`, kept
+      # private by Cloudflare Access. On the two daily runs of all sources only.
+      # After radar's own deploy, and never in its way: a failure here leaves the
+      # collection, the site and the sealing below as they would be without it.
+      # At most 150 product pages, 3 s apart, fit in the step's limit, and the
+      # step's limit within the job's.
+      - name: field-news
+        id: field_news
+        if: steps.cadence.outputs.value == 'all'
+        continue-on-error: true
+        timeout-minutes: 25
+        run: python -m radar.cli field-news --out out/field-news
+
+      # `deployments list` fails when the Worker does not exist, so that this run
+      # never creates one: a new Worker would be public until Access is attached.
+      # The owner creates it once; the token needs the Editor role on Workers.
+      - name: field-news deploy
+        if: steps.field_news.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: |
+            deployments list --config config/field-news.wrangler.jsonc
+            deploy --config config/field-news.wrangler.jsonc
+
       # Never save a database that is not the real one: the newest entry is the
       # one restored next time, so an empty one saved once would replace the
       # history for good. The browser profile and the logs are not carried.

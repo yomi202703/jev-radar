@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-192340",
+  "premise": "the trade-fair exhibitor database could be left out of the release-led field-news Spec as a Non-goal without asking the owner",
+  "source": "the investigate agent's rewrite of docs/specs/field-news.md on 2026-12-13 (amend commits 1cb7824, 0af9296); the owner's four answers did not mention the database",
+  "broke": "shown the lane's page, the owner asked what had become of the database and, told it had been left out, asked why",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=1a245bb"
+}

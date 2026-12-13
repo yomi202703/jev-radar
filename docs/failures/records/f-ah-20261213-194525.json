@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-194525",
+  "premise": "the majors' sites needed a fresh probe before choosing makers for the page",
+  "source": "the investigate agent's majors/probe.py run on 2026-12-13, made after the owner asked to start from major makers",
+  "broke": "fairs/fairs.db's site_probe table already held the same findings for these sites (Audio-Technica 2,094 product URLs from its sitemap, Denon and Bose with JSON-LD Product, JBL, Victor and AKG answering 403); the agent read the sites again and asked the owner to choose makers instead of using the collected data, and the owner asked what the time spent collecting had been for",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=f948c39"
+}

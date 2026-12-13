@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-215610",
+  "premise": "The amended field-news Spec (lane 80644992-1, commit a248b72) says the run asks the makers one request at a time, and its third Test item checks this for both ways of reading, `browser` included.",
+  "source": "The investigate agent's Spec amendment of 2026-12-13, which carried the rule over from the `page` way without checking how a headless browser loads one page.",
+  "broke": "The scratch reference build showed local test pages in Playwright Chromium, one page at a time, with the cache kept. Each first page asked its site for two style sheets and a script at once: 6 overlapping pairs across two sites, measured from the sites' own logs. Audio-Technica's real first page asked the maker 24 times in 1.5 to 2.6 s.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=245e725"
+}

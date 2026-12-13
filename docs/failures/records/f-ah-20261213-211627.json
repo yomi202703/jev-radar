@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-211627",
+  "premise": "the owner's `/inv discussed` would have the agent check the whole rewritten field-news Spec",
+  "source": "the owner's command in the investigate tab, 2026-12-13, after the agent presented the maker-catalog Spec and asked for approval to amend",
+  "broke": "`inv field-news tool discussed` refused: \"`/inv discussed` is taken only in discussing, and investigation field-news is adopted\"; the investigation is adopted with lane 80644992-1 stopped on an open owner item, where a Spec change goes through `inv field-news amend` after the owner agrees",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=328ea6d"
+}

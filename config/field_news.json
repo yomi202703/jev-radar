@@ -1,0 +1,40 @@
+{
+  "makers": [
+    {
+      "name": "final",
+      "read": "page",
+      "sitemap": "https://final-inc.com/sitemap.xml",
+      "sitemaps": "https://final-inc.com/sitemap_products_*",
+      "pages": "https://final-inc.com/products/*",
+      "kinds": {"^有線イヤホン$": "wired", "^ワイヤレスイヤホン$": "wireless", "^ヘッドホン$": "headphones"},
+      "skip": "アウトレット|サポート専用|福袋"
+    },
+    {
+      "name": "Audio-Technica",
+      "read": "browser",
+      "sitemap": "https://www.audio-technica.co.jp/sitemap.xml",
+      "pages": "https://www.audio-technica.co.jp/product/ATH-*",
+      "fields": {
+        "name": "h2.product_model_number",
+        "kind": "title",
+        "price": [".gry_box .product_price", "h2.product_model_number > span"],
+        "ended": ".free_box",
+        "release": ".tablecell"
+      },
+      "kinds": {"｜イヤホン：[^｜]*ワイヤレス": "wireless", "｜イヤホン：": "wired", "｜ヘッドホン：": "headphones"}
+    },
+    {
+      "name": "Yamaha",
+      "read": "html",
+      "sitemap": "https://jp.yamaha.com/sitemap.xml",
+      "pages": "https://jp.yamaha.com/audio/headphones/products/headphones/*/",
+      "fields": {
+        "name": "h1.p-header-products__title",
+        "kind": "h1.p-header-products__title",
+        "price": [".c-text-lead b"],
+        "ended": ".p-header-products__category-label"
+      },
+      "kinds": {"^TW-": "wireless", "^EPH-": "wired", "^(YH|HPH)-": "headphones"}
+    }
+  ]
+}

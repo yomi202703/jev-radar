@@ -1,0 +1,22 @@
+{
+  "id": "e5b91125e4b5c427e1b0",
+  "type": "ESCALATION",
+  "recipient": "session",
+  "rows": [
+    "t-ah-80644992bec2192ccf9073eed2b72158"
+  ],
+  "lane": "80644992-1",
+  "decision": "Lane 80644992-1 stopped before its PR opens, at commit 8bc7a3570b48: the Spec names what the owner judges, and the owner has accepted no commit of the lane\nShow the owner the work from the lane worktree ~/Projects/investigate-field-news, beside the references, and end what you started. When the owner accepts it, run `python3 ~/harness/agent-harness/scripts/investigate.py accept --name field-news --words TEXT`, TEXT being the owner's words, then answer.\nThe lane is stopped until this item is answered.\n\nThis item belongs to the repository at ~/Projects/jev-radar. Answer it with `cd ~/Projects/jev-radar && python3 ~/harness/agent-harness/harness/supervisor/supervisor.py answer --id e5b91125e4b5c427e1b0 --text W`.",
+  "evidence": {
+    "kind": "lane-look",
+    "resume": "lane",
+    "record": "~/Projects/jev-radar/_dev/farm/rounds/80644992-1/round-2.json",
+    "commit": "8bc7a3570b48a03fb88b3a224134b7ab46b2140e",
+    "starts_round": true
+  },
+  "created_at": "2026-12-13T18:42:38.861508+09:00",
+  "origin_writer": true,
+  "session": "3372834c-fb08-4a57-bdb9-3d0bc1a4c1ce",
+  "runtime": "claude",
+  "kept": "field-news"
+}

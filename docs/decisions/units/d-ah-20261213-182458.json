@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261213-182458",
+  "question": "How is the adopted docs/specs/field-news.md changed while lane 80644992-1 works it?",
+  "choice": "Amend docs/specs/field-news.md on the owner's words 「はい対応して (the run command, configuration form, issuer field and reference path that the lane tests rely on, written into the release-led Spec)」; the amended text has SHA-256 23fab10f3a5c2eb3880401787aaf6053303ba3b833873da0410e64b0242f67e0.",
+  "rejected": [
+    "UNKNOWN: no rejected alternative was supplied."
+  ],
+  "unknown-then": "UNKNOWN: no further uncertainty was supplied with the owner's agreement.",
+  "retrigger": "The owner changes the adopted purpose or requirements again.",
+  "confirmation": "`python3 scripts/todo_v3.py validate`",
+  "provenance": "date=2026-12-13; actor=owner; model=UNKNOWN; basis=はい対応して (the run command, configuration form, issuer field and reference path that the lane tests rely on, written into the release-led Spec); note=amendment of investigation field-news during lane 80644992-1; kind=spec"
+}

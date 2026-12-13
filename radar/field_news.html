@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ヘッドホン・イヤホンの流れ</title>
+<style>
+:root { --bg: #f7f3ee; --ink: #2b2622; --muted: #7a716a; --soft: #a79e96; --line: rgba(43, 38, 34, .14); --accent: #b98a5e; --dark: #2f2924;
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; --sans: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: radial-gradient(1400px 700px at 30% 10%, #fbf8f4 0%, transparent 70%), var(--bg); color: var(--ink);
+  font-family: var(--sans); line-height: 1.6; word-break: auto-phrase; line-break: strict; }
+main { max-width: 88rem; margin: 0 auto; padding-bottom: 5rem; }
+
+/* top: title, a line of text and the figures on the left; kinds and price on the right */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 34rem); gap: 1.5rem 3rem; padding: 2.2rem 3.5rem 0; align-items: start; }
+.eyebrow { display: flex; align-items: center; gap: 1.2rem; font-size: .78rem; letter-spacing: .32em; color: var(--muted); }
+.eyebrow::after { content: ""; width: 5rem; height: 1px; background: var(--muted); opacity: .6; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 3.6vw, 3.4rem); letter-spacing: .02em; margin: 1rem 0 .6rem; line-height: 1.25; }
+.lead { font-family: var(--serif); color: #4a423c; font-size: 1.02rem; margin: 0; max-width: 34rem; }
+.figures { display: flex; margin-top: 1.6rem; }
+.figures div { padding: 0 2.2rem; border-left: 1px solid var(--line); }
+.figures div:first-child { padding-left: 0; border-left: 0; }
+.figures b { display: block; font-family: var(--serif); font-weight: 600; font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.figures span { font-size: .85rem; color: var(--muted); }
+.side { display: flex; flex-direction: column; gap: 1.2rem; align-items: stretch; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; align-items: center; }
+.chip { font: inherit; font-family: var(--serif); font-size: .9rem; padding: .32rem 1.05rem; border-radius: 2rem; border: 1px solid var(--line); background: rgba(255, 255, 255, .55); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--dark); color: #fff; border-color: var(--dark); }
+.more { font: inherit; font-size: .88rem; background: none; border: 0; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .4rem; }
+.more svg { width: 1.05rem; height: 1.05rem; }
+.price { display: none; background: rgba(255, 255, 255, .75); border: 1px solid var(--line); border-radius: 1rem; padding: .7rem 1rem .8rem; }
+.price.on { display: block; }
+.price .head { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+.price .val { font-family: var(--serif); font-size: 1rem; color: var(--ink); }
+.range { position: relative; height: 1.8rem; margin-top: .2rem; }
+.range .track { position: absolute; left: 0; right: 0; top: .8rem; height: .22rem; border-radius: 1rem; background: #e6ded5; }
+.range .fill { position: absolute; top: .8rem; height: .22rem; border-radius: 1rem; background: var(--accent); }
+.range input { position: absolute; left: 0; width: 100%; top: .3rem; margin: 0; appearance: none; -webkit-appearance: none; background: none; pointer-events: none; height: 1.2rem; }
+.range input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: #fff; border: 1.5px solid var(--dark); cursor: grab; }
+.range input::-moz-range-thumb { pointer-events: auto; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; border: 1.5px solid var(--dark); cursor: grab; }
+.ticks { display: flex; justify-content: space-between; font-size: .68rem; color: var(--soft); }
+
+/* months, newest first: a large month name with its count, then a grid of products */
+.month { padding: 0 3.5rem; }
+.month + .month > h2 { border-top: 1px solid var(--line); }
+.month > h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 2.2rem 0 1.2rem; font-weight: 400; }
+.month > h2 b { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.2vw, 2.9rem); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.month > h2 span { font-family: var(--serif); font-size: .95rem; color: #4a423c; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: 2.2rem 1.6rem; padding-bottom: 2.6rem; }
+.tile { min-width: 0; }
+.tile .pic { display: block; aspect-ratio: 1; border-radius: .9rem; background: #efeae3; overflow: hidden; position: relative; }
+.tile .pic img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; mix-blend-mode: multiply;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.tile .pic:hover img { transform: scale(1.05); }
+.tile .name { margin: .8rem .2rem 0; font-family: var(--serif); font-size: 1.02rem; font-weight: 600; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile .sub { margin: .25rem .2rem 0; display: flex; justify-content: space-between; gap: .6rem; font-family: var(--serif); font-size: .84rem; color: var(--muted); }
+.tile .sub b { font-weight: 400; color: var(--ink); white-space: nowrap; }
+.tile .sub small { font-size: .74rem; color: var(--muted); margin-left: .25rem; }
+.top { padding-bottom: 1rem; }
+.empty { padding: 4rem 3.5rem; color: var(--muted); font-family: var(--serif); }
+@media (max-width: 52rem) {
+  .top { grid-template-columns: minmax(0, 1fr); padding: 1.6rem 1.2rem 1rem; }
+  .chips { justify-content: flex-start; }
+  .figures div { padding: 0 1rem; }
+  .month, .empty { padding-left: 1.2rem; padding-right: 1.2rem; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.6rem 1rem; }
+  .tile .sub { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="top">
+    <div>
+      <div class="eyebrow">HEADPHONES &amp; EARPHONES</div>
+      <h1>ヘッドホン・イヤホンの流れ</h1>
+      <p class="lead">展示会に出るメーカーの公式サイトから、発売の順に製品をたどります。</p>
+      <div class="figures" id="figures"></div>
+    </div>
+    <div class="side">
+      <div class="chips" id="kinds"><button type="button" class="more" id="more" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M7 12h10M10 17h4"/></svg>価格で絞る</button></div>
+      <div class="price" id="price">
+        <div class="head"><span>価格</span><span class="val" id="pv"></span></div>
+        <div class="range"><div class="track"></div><div class="fill" id="fill"></div>
+          <input type="range" id="lo" min="0" max="1000" value="0" aria-label="下限の価格">
+          <input type="range" id="hi" min="0" max="1000" value="1000" aria-label="上限の価格"></div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+    </div>
+  </section>
+  <div id="list"></div>
+</main>
+<script>
+const DATA = /*DATA*/[];  // months newest first, これまでの製品 last; newest first within a month
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const yen = v => "¥" + Math.round(v).toLocaleString("ja-JP");
+const short = v => v >= 10000 ? `${+(v / 10000).toFixed(v < 100000 ? 1 : 0)}万` : `${Math.round(v).toLocaleString("ja-JP")}`;
+const KIND_LABEL = { wired: "有線イヤホン", wireless: "ワイヤレスイヤホン", headphones: "ヘッドホン" };
+
+// kinds: one at a time, or all
+const KINDS = Object.keys(KIND_LABEL).filter(k => DATA.some(r => r.kind === k));
+let kind = null;
+$("kinds").insertAdjacentHTML("afterbegin", [`<button type="button" class="chip" aria-pressed="true" data-k="">すべて</button>`,
+  ...KINDS.map(k => `<button type="button" class="chip" aria-pressed="false" data-k="${esc(k)}">${esc(KIND_LABEL[k])}</button>`)].join(""));
+$("kinds").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  kind = b.dataset.k || null;
+  for (const c of $("kinds").querySelectorAll(".chip")) c.setAttribute("aria-pressed", c === b);
+  render();
+});
+$("more").addEventListener("click", () => { const on = $("price").classList.toggle("on"); $("more").setAttribute("aria-expanded", on); });
+
+// price on a log scale between the cheapest and dearest priced product; オープン価格 has none
+const PRICED = DATA.filter(r => r.jpy !== null).map(r => r.jpy);
+const pmin = Math.max(1, PRICED.length ? Math.min(...PRICED) : 1), pmax = Math.max(pmin, ...PRICED);
+const L0 = Math.log10(pmin * .95), L1 = Math.log10(pmax * 1.05);
+const toPrice = v => 10 ** (L0 + (L1 - L0) * v / 1000);
+$("ticks").innerHTML = [0, 250, 500, 750, 1000].map(v => `<span>¥${short(toPrice(v))}</span>`).join("");
+const price = { lo: 0, hi: 1000 };
+for (const id of ["lo", "hi"]) $(id).addEventListener("input", e => {
+  let v = +e.target.value;
+  if (id === "lo") v = Math.min(v, price.hi - 10); else v = Math.max(v, price.lo + 10);
+  e.target.value = v; price[id] = v; render();
+});
+
+const list = $("list");
+function render() {
+  // the ends of the slider mean no bound
+  const lo = price.lo === 0 ? 0 : Math.round(toPrice(price.lo)), hi = price.hi === 1000 ? Infinity : Math.round(toPrice(price.hi));
+  $("pv").textContent = `${price.lo === 0 ? "下限なし" : yen(lo)} 〜 ${price.hi === 1000 ? "上限なし" : yen(hi)}`;
+  $("fill").style.left = price.lo / 10 + "%"; $("fill").style.width = (price.hi - price.lo) / 10 + "%";
+  // オープン価格 only when no range is chosen
+  const any = price.lo === 0 && price.hi === 1000;
+  const shown = DATA.filter(r => (!kind || r.kind === kind) && (r.jpy === null ? any : r.jpy >= lo && r.jpy <= hi));
+  const years = shown.filter(r => r.month !== "これまでの製品").map(r => r.day.slice(0, 4)).sort();
+  $("figures").innerHTML = `<div><b>${shown.length}</b><span>製品</span></div><div><b>${new Set(shown.map(r => r.brand)).size}</b><span>メーカー</span></div>` +
+    (years.length ? `<div><b>${years[0]}–${years.at(-1)}</b><span>収録期間</span></div>` : "");
+  const months = [];
+  for (const r of shown) {
+    const key = r.month;  // set when the page was built, whatever the reader's time zone
+    if (months.at(-1)?.key !== key) months.push({ key, rows: [] });
+    months.at(-1).rows.push(r);
+  }
+  list.innerHTML = months.map(m => `<section class="month"><h2><b>${m.key}</b><span>${m.rows.length}製品</span></h2><div class="grid">` +
+    m.rows.map(r => `<div class="tile">
+<a class="pic" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.name)}：クリックで公式サイト">${r.src ? `<img src="${esc(r.src)}" alt="${esc(r.name)}" loading="lazy">` : ""}</a>
+<p class="name" title="${esc(r.name)}">${esc(r.name)}</p>
+<p class="sub"><span>${esc(r.brand)}</span><b>${esc(r.price)}${r.currency !== "JPY" && r.jpy !== null ? `<small>約${yen(r.jpy)}</small>` : ""}</b></p></div>`).join("") +
+    `</div></section>`).join("") || `<p class="empty">この条件の製品はありません</p>`;
+}
+render();
+</script>
+</body>
+</html>

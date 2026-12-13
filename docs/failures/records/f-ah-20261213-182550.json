@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-182550",
+  "premise": "the answer to lane item c3066373d526a63d3b69 stated that the new field-news lane tests caught 16 deliberately broken builds",
+  "source": "the investigate agent's own answer through supervisor.py answer, 2026-12-13",
+  "broke": "counting the mutant runs again gave 17 broken builds, 15 caught by the test aimed at each; one changed nothing observable and one was caught only by a different test than the one aimed at it",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=c9d10a7"
+}

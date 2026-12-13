@@ -1,0 +1,8 @@
+{
+  "id": "f-ah-20261213-213125",
+  "premise": "The amended field-news Spec (lane 80644992-1, commit a248b72) says Yamaha's prices and 生産完了 are filled in by the page's script, so Yamaha needs the `browser` way.",
+  "source": "The investigate agent's Spec amendment of 2026-12-13, generalised from a read of a Yamaha specs.html page, which carries no price, and from a browser trial that showed the price.",
+  "broke": "One plain GET of Yamaha's YH-E700B product page (index.html) on 2026-12-13 returned HTML that already holds `<p class=\"c-text-lead\"><b>希望小売価格:オープン価格</b></p>`. The cached TW-E3C specs.html already holds `<span class=\"p-header-products__category-label\">生産完了品</span>`. Neither is filled in by a script.",
+  "decision": "UNKNOWN",
+  "provenance": "date=2026-12-13, actor=investigate agent field-news, model=claude-opus-5-5; observed=2026-12-13; git=03e2b8a"
+}

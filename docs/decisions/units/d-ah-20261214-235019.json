@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-235019",
+  "question": "How is the adopted docs/specs/news-brush.md changed while lane 6ce3555e-1 works it?",
+  "choice": "Amend docs/specs/news-brush.md on the owner's words 「削っていいや」; the amended text has SHA-256 89189bd68bae90e0bbd774488a0fc2d34eead910fd0968fd15cd32bdb15a547e.",
+  "rejected": [
+    "UNKNOWN: no rejected alternative was supplied."
+  ],
+  "unknown-then": "UNKNOWN: no further uncertainty was supplied with the owner's agreement.",
+  "retrigger": "The owner changes the adopted purpose or requirements again.",
+  "confirmation": "`python3 scripts/todo_v3.py validate`",
+  "provenance": "date=2026-12-14; actor=owner; model=UNKNOWN; basis=削っていいや; note=amendment of investigation news-brush during lane 6ce3555e-1; kind=spec"
+}

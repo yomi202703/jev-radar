@@ -1,0 +1,11 @@
+{
+  "id": "t-ah-6ce3555e7706bc0810d08bd6b4e042a7",
+  "spec": "docs/specs/news-brush.md",
+  "status": "open",
+  "depends_on": [],
+  "reason": "",
+  "summary": "Show on the field-news page (out/field-news/index.html, built by `python3 -m radar.cli field-news`) what the database already holds, not only the few products it shows today. The owner, 2026-12-14, on the page: 「あまりにも私が求めていたものと違うんだよな。企業のを全然集めきれていない気がする。」, then 「dbとして集めていたはずだ,それらを画面にも反映させるideaをしましょう」. Read 2026-12-14 in state/radar.db, table field_news_products: 607 product addresses found in the makers' listings (Audio-Technica 417, final 177, Yamaha 13), of which 150 pages have been read (read_at set: Audio-Technica 68, final 69, Yamaha 13); the page built on 2026-12-14 shows 70 products of the 3 makers. config/field_news.json names only these 3 makers.",
+  "summary_date": "2026-12-14",
+  "session": "f36c571b-0b69-401f-9a51-b73b1fab0db2",
+  "runtime": "claude"
+}

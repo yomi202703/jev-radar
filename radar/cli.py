@@ -266,6 +266,7 @@ def main(argv: list[str] | None = None) -> int:
                       help="出力先（既定 out/field-news）")
     p_fn.add_argument("--now", type=_aware, metavar="ISO",
                       help="時計の代わりに使う時刻（ISO 8601、オフセット付き）")
+    p_fn.add_argument("--guide", action="store_true")
 
     args = ap.parse_args(argv)
     if args.cmd == "site":
@@ -532,6 +533,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "field-news":
         from . import field_news
+        if args.guide:
+            print(field_news.GUIDE)
+            return 0
         return field_news.run(args.out, args.now)
 
     if args.cmd == "translate":

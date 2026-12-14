@@ -1,0 +1,13 @@
+{
+  "id": "d-ah-20261214-165320",
+  "question": "How is the field-news deploy fixed, and what is recorded about the Worker?",
+  "choice": "Within this work: the deploy step names Wrangler 4 (wranglerVersion), and the root AGENTS.md records the Worker field-news, its Cloudflare Access (scope All traffic, policy Cloudflare account / Allow, 24-hour session; no dashboard path), how to see it (302 without signing in), and that CI's CLOUDFLARE_API_TOKEN is jev-radar-deploy, which needs Workers Scripts Edit.",
+  "rejected": [
+    "A separate piece of work: the owner had it taken into news-brush.",
+    "Recording the dashboard path: the dashboard changes."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "The Worker, its Access or the deploy token changes.",
+  "confirmation": "`grep -n \"jev-radar-deploy\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「いやまあまとめてやってもらいましょう」; 「2はnewsbrushに対応させるか」; 「残してOK」; 「ok」; note=decision 22 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

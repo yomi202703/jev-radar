@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-164627",
+  "question": "Is Linsoul, seen at the fairs, a maker of the page?",
+  "choice": "Linsoul is left out: it is a Shopify shop of other makers' products (about 379 headphones and earphones, one of its own brand). A brand it sells is added, if at all, as a maker of its own from its own site.",
+  "rejected": [
+    "Reading Linsoul's shop: its products are other makers', and Shopify-only sellers were already left aside as serving core users only."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "Linsoul's own brand grows to a line of its own, or the owner asks for shops.",
+  "confirmation": "`grep -n \"Linsoul is left out\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「Linsoulの課題って何」; 「shopifyけいか」; 「はい、Linsoulは外して」; note=decision 2 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

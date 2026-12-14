@@ -1,0 +1,13 @@
+{
+  "id": "d-ah-20261214-164558",
+  "question": "Which makers does the field-news page take on, and how far is each pursued?",
+  "choice": "The makers come from the exhibitor database, first the 36 that ranking.json holds at 秋のヘッドフォン祭 and ポタフェス; every one of the 34 not yet configured is tried, and alternatives are explored to the end before a maker is given up (25 readable, 9 without an entry, each with the ways tried).",
+  "rejected": [
+    "Only the 3 configured makers: the owner found the page's count of companies too low against the database.",
+    "All 244 brands of the two fairs at once: the 36 with products in ranking.json come first; the rest wait until each is added."
+  ],
+  "unknown-then": "Whether the 25 makers' sites keep the structure measured on 2026-12-14.",
+  "retrigger": "A maker's site changes so that its way of reading no longer finds its products, or the owner widens the page to further fairs.",
+  "confirmation": "`grep -n \"first those at\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「かなりの企業を集めていたはずなのにかなりサイトに載っている数が少ないのはおかしいという指摘です」; 「はい。」; 「というか全部試して無理ならその代替方法を探り切る、までやりきりたい」; note=decision 1 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

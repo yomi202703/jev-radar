@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-165300",
+  "question": "Is robots.txt read on each run?",
+  "choice": "No: the makers' robots.txt were read when their reading was planned, none forbade the pages to be read, and they are not expected to change often.",
+  "rejected": [
+    "Reading robots.txt each run: the owner judged it unneeded."
+  ],
+  "unknown-then": "Whether a maker later forbids its pages.",
+  "retrigger": "A maker's robots.txt forbids pages the run reads.",
+  "confirmation": "`grep -n \"Reading robots.txt on each run\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「そんな頻繁にrobottxtが増えるとかはなさそうだから対応なしでいいや」; note=decision 21 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

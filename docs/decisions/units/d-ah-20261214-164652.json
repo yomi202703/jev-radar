@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-164652",
+  "question": "Where does the page show a maker none of whose products has been read?",
+  "choice": "Nowhere: a maker none of whose products has been read appears nowhere on the page.",
+  "rejected": [
+    "A list of the database's makers not yet read (option b): the owner chose a."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "The owner asks to see which makers are missing.",
+  "confirmation": "`grep -n \"A maker none of whose products has been read appears nowhere on the page\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「a」; note=decision 3 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

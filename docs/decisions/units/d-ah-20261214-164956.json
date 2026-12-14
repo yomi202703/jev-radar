@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-164956",
+  "question": "How is a product stored with no price before 価格表示なし existed shown?",
+  "choice": "It keeps showing オープン価格 until its page is read again; only a reading after the change can make it 価格表示なし.",
+  "rejected": [
+    "Showing 価格表示なし at once: stored rows cannot tell オープン価格 from no price, so オープン価格 products would show wrongly for a week or more."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "None: the state ends once every page is read again.",
+  "confirmation": "`grep -n \"keeps showing オープン価格\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「ok」 (to the first review's finding); note=decision 12 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

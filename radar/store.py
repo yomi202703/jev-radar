@@ -5,7 +5,7 @@ import hashlib
 import json
 import sqlite3
 from contextlib import contextmanager
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Iterable, Iterator
@@ -156,7 +156,8 @@ CREATE TABLE IF NOT EXISTS translations (
 -- whose listing a run has read, and the product pages found in those listings.
 CREATE TABLE IF NOT EXISTS field_news_makers (
   maker           TEXT PRIMARY KEY,  -- the entry's name
-  first_listed_at TEXT NOT NULL      -- the run that first read its listing
+  first_listed_at TEXT NOT NULL,     -- the run that first read its listing
+  entry           TEXT               -- its entry in config/field_news.json at its last whole listing
 );
 CREATE TABLE IF NOT EXISTS field_news_products (
   url       TEXT PRIMARY KEY,
@@ -168,10 +169,30 @@ CREATE TABLE IF NOT EXISTS field_news_products (
   name      TEXT,
   picture   TEXT,
   kind      TEXT,              -- wired, wireless, headphones; NULL for anything else
-  price     REAL,              -- NULL: no price, or オープン価格
+  price     REAL,              -- NULL: no price, or オープン価格 (see open_price)
   currency  TEXT,
-  ended     INTEGER,           -- 1: the page says 生産完了
-  released  TEXT               -- 発売日 as YYYY-MM-DD, where the page gives one
+  ended     INTEGER,           -- 1: the page says 生産完了, 生産終了 or 販売終了
+  released  TEXT,              -- 発売日 as YYYY-MM-DD, where the page gives one
+  open_price INTEGER,          -- with no price: 1 the page says オープン価格, 0 it gives none; NULL stored before the column
+  shop_price REAL,             -- the price on the shop page the product page links, where its entry names one
+  shop_open  INTEGER           -- 1: that shop page says オープン価格
+);
+-- A launch news post that links one product page of its maker: the price and
+-- 発売日 it gives that product, where the product page gives none.
+CREATE TABLE IF NOT EXISTS field_news_posts (
+  url       TEXT PRIMARY KEY,
+  maker     TEXT NOT NULL,
+  read_at   TEXT NOT NULL,
+  product   TEXT,              -- the product address the post links, when it links exactly one of the maker's
+  price     REAL,
+  open_price INTEGER,
+  released  TEXT
+);
+-- The yen rate of each currency as the last run that could read it saw it.
+CREATE TABLE IF NOT EXISTS field_news_rates (
+  currency TEXT PRIMARY KEY,
+  rate     REAL NOT NULL,
+  read_at  TEXT NOT NULL
 );
 
 """
@@ -279,6 +300,12 @@ def init() -> None:
             conn.execute("ALTER TABLE link_dates ADD COLUMN summary TEXT")
         if "title" not in have:
             conn.execute("ALTER TABLE link_dates ADD COLUMN title TEXT")
+        if "entry" not in {r["name"] for r in conn.execute("PRAGMA table_info(field_news_makers)")}:
+            conn.execute("ALTER TABLE field_news_makers ADD COLUMN entry TEXT")
+        have = {r["name"] for r in conn.execute("PRAGMA table_info(field_news_products)")}
+        for column, kind in (("open_price", "INTEGER"), ("shop_price", "REAL"), ("shop_open", "INTEGER")):
+            if column not in have:
+                conn.execute(f"ALTER TABLE field_news_products ADD COLUMN {column} {kind}")
 
 
 # Counts that grow after a post is first seen. Stored as they were at the first

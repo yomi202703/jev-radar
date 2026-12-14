@@ -1,0 +1,22 @@
+{
+  "id": "6aa92e1582732f9bfef4",
+  "type": "ESCALATION",
+  "recipient": "session",
+  "rows": [
+    "t-ah-6ce3555e7706bc0810d08bd6b4e042a7"
+  ],
+  "lane": "6ce3555e-1",
+  "decision": "Lane 6ce3555e-1 stopped before its PR opens, at commit 02dbbecbcf3b: the Spec names what the owner judges, and the owner has accepted no commit of the lane\nShow the owner the work from the lane worktree ~/Projects/investigate-news-brush, beside the references, and end what you started. When the owner accepts it, run `python3 ~/harness/agent-harness/scripts/investigate.py accept --name news-brush --words TEXT`, TEXT being the owner's words, then answer.\nThe lane is stopped until this item is answered.\n\nThis item belongs to the repository at ~/Projects/jev-radar. Answer it with `cd ~/Projects/jev-radar && python3 ~/harness/agent-harness/harness/supervisor/supervisor.py answer --id 6aa92e1582732f9bfef4 --text W`.",
+  "evidence": {
+    "kind": "lane-look",
+    "resume": "lane",
+    "record": "~/Projects/jev-radar/_dev/farm/rounds/6ce3555e-1/round-4.json",
+    "commit": "02dbbecbcf3bafcd4ce1f045bff60e66a3d5642a",
+    "starts_round": true
+  },
+  "created_at": "2026-12-15T00:48:09.036580+09:00",
+  "origin_writer": true,
+  "session": "f36c571b-0b69-401f-9a51-b73b1fab0db2",
+  "runtime": "claude",
+  "kept": "news-brush"
+}

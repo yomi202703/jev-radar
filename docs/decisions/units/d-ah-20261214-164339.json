@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-164339",
+  "question": "Which implementation specification was adopted?",
+  "choice": "Adopt docs/specs/news-brush.md as the implementation authority; SHA-256 6deb497e9e5094a1e654217dbd91e623edb0a4eba29a1415ce76c22c3b7cf71d.",
+  "rejected": [
+    "UNKNOWN: no rejected alternative was supplied."
+  ],
+  "unknown-then": "UNKNOWN: no further uncertainty was supplied with the adoption.",
+  "retrigger": "The owner changes the adopted purpose or requirements.",
+  "confirmation": "`python3 scripts/todo_v3.py validate`",
+  "provenance": "date=2026-12-14; actor=agent-harness; model=UNKNOWN; basis=investigation news-brush, adopted on the owner's /inv adopt; note=news-brush; kind=spec"
+}

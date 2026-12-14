@@ -1,0 +1,22 @@
+{
+  "id": "299ee334b411b65d9942",
+  "type": "ESCALATION",
+  "recipient": "session",
+  "rows": [
+    "t-ah-6ce3555e7706bc0810d08bd6b4e042a7"
+  ],
+  "lane": "6ce3555e-1",
+  "decision": "Lane 6ce3555e-1 stopped before its PR opens, at commit 2203c10b80bc: the round is ready; make the lane tests\nThe lane tests are in _dev/explore/news-brush/lane-tests/ of the main checkout; run them with `python3 ~/harness/agent-harness/scripts/investigate.py lane-tests --name news-brush` and sort each failure before you answer. Every `Test:` item of the Spec's `## Verification` is checked by at least one lane test, where the item says, and each lane test has such an item as its ground, quoted; a Spec with no `Test:` item gets an empty list with that as its reason. A lane test runs in an agent session's environment: the mark `AGENT_HARNESS_GIT_GUARD=1` is set and the git guard of the lane's worktree is the first `git` on PATH. A repository a lane test makes for a harness script to work in holds `.agent-harness.json` at the top of its main worktree, and the git that sets that repository up is run with the mark removed. A session that has this item in the agent's place asks the owner whether to make the tests there or to open the PR without them, and tells the owner which `Test:` items would then be checked by no lane test; when the owner chooses to go without, it leaves an empty list in tests.json with the owner's choice as its reason, and otherwise it leaves the tests made as asked.\nThe lane is stopped until this item is answered.\n\nThis item belongs to the repository at ~/Projects/jev-radar. Answer it with `cd ~/Projects/jev-radar && python3 ~/harness/agent-harness/harness/supervisor/supervisor.py answer --id 299ee334b411b65d9942 --text W`.",
+  "evidence": {
+    "kind": "lane-tests",
+    "resume": "lane",
+    "record": "~/Projects/jev-radar/_dev/farm/rounds/6ce3555e-1/round-2.json",
+    "commit": "2203c10b80bc8bdcc41301388e810cdf8df89ffc",
+    "starts_round": true
+  },
+  "created_at": "2026-12-14T23:28:04.918424+09:00",
+  "origin_writer": true,
+  "session": "f36c571b-0b69-401f-9a51-b73b1fab0db2",
+  "runtime": "claude",
+  "kept": "news-brush"
+}

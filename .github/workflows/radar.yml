@@ -159,8 +159,9 @@ jobs:
       # private by Cloudflare Access. On the two daily runs of all sources only.
       # After radar's own deploy, and never in its way: a failure here leaves the
       # collection, the site and the sealing below as they would be without it.
-      # At most 150 product pages, 3 s apart, fit in the step's limit, and the
-      # step's limit within the job's.
+      # All its reading has 20 minutes (RUN_S in radar/field_news.py), inside the
+      # step's limit, and the step's limit within the job's; what is not read in
+      # time waits for the next run.
       - name: field-news
         id: field_news
         if: steps.cadence.outputs.value == 'all'
@@ -170,7 +171,10 @@ jobs:
 
       # `deployments list` fails when the Worker does not exist, so that this run
       # never creates one: a new Worker would be public until Access is attached.
-      # The owner creates it once; the token needs the Editor role on Workers.
+      # The owner creates it once; the token needs Workers Scripts > Edit.
+      # `wranglerVersion` is named because the action uses a Wrangler already
+      # installed unless it is given, and the Pages step before this one installs
+      # Wrangler 3.90.0, which does not know `preview_urls`.
       - name: field-news deploy
         if: steps.field_news.outcome == 'success'
         continue-on-error: true
@@ -179,6 +183,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
           command: |
             deployments list --config config/field-news.wrangler.jsonc
             deploy --config config/field-news.wrangler.jsonc

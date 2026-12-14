@@ -1,0 +1,11 @@
+{
+  "lane": "6ce3555e-1",
+  "worktree": "~/Projects/investigate-news-brush",
+  "contract": "contracts/6ce3555e-1.toml",
+  "contract_sha256": "0755221d316f9fb159e7704c1ef4a5d8538db44d07c34d2e287657d5371d890c",
+  "base_commit": "9ff8c3eff5a90cba2ae27ed1abcdb1532e80427d",
+  "opened_at": "2026-12-14T07:43:45Z",
+  "row_id": "t-ah-6ce3555e7706bc0810d08bd6b4e042a7",
+  "spec": "docs/specs/news-brush.md",
+  "admitted": "75ed39e156035c3be5ff096bc0b0d97a7cc7bed4"
+}

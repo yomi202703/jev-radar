@@ -1,0 +1,5 @@
+{
+  "input": "299ee334b411b65d9942",
+  "answer": "Lane tests made: 13 tests in _dev/explore/news-brush/lane-tests/tests.json (t01-t13), one per Test: item of the Spec's Verification, each quoting its item as its ground; limits add up to 660 CPU seconds. All 13 passed in the official run. The live end-to-end Test: item was removed from the Spec on the owner's words 「削っていいや」 (amend commit a20187a, unit d-ah-20261214-235019), since it runs for hours against live sites and cannot be a deterministic lane test; the live run's per-maker table stays in the Execution notes. Note for the round: the Execution notes say no per-decision units exist for this Spec; 22 units were since recorded on main (d-ah-20261214-164558 to d-ah-20261214-165320).",
+  "closed_at": "2026-12-14T23:54:02.067457+09:00"
+}

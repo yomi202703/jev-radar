@@ -1,0 +1,5 @@
+{
+  "input": "758066d3de74c15fa479",
+  "answer": "Not accepted yet. Shown to the owner: python3 -m radar.cli field-news --out DIR run from the lane worktree (709 products of 28 makers), beside the deployed page of 2026-12-14 (70 products of 3 makers). The owner objected to the 2026.12 group: 45 products, 44 of them EDIFIER's, found after its entry was fixed mid-run and so shown as new. On the owner's choice 「1.」 the Spec was amended (de197dc, unit d-ah-20261215-002951): a maker whose entry in config/field_news.json changes counts its first whole listing after the change as a first listing, so addresses it finds for the first time are これまでの製品; later whole listings with the same entry mark new addresses as before. A Test: item was added, and lane test t14_entry_changed checks it. It fails on 17deef9: Fixed 1 to 3 show 2026.12 instead of これまでの製品, while the checks on the unchanged maker and the later month pass. To change: implement the rule so t14 passes. The owner's other point, too few makers for the exhibitors, is out of this Spec and was recorded as an idea row (PR #49).",
+  "closed_at": "2026-12-15T00:33:33.592270+09:00"
+}

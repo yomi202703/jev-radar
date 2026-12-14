@@ -6,7 +6,11 @@
       "sitemap": "https://final-inc.com/sitemap.xml",
       "sitemaps": "https://final-inc.com/sitemap_products_*",
       "pages": "https://final-inc.com/products/*",
-      "kinds": {"^有線イヤホン$": "wired", "^ワイヤレスイヤホン$": "wireless", "^ヘッドホン$": "headphones"},
+      "kinds": {
+        "^有線イヤホン$": "wired",
+        "^ワイヤレスイヤホン$": "wireless",
+        "^ヘッドホン$": "headphones"
+      },
       "skip": "アウトレット|サポート専用|福袋"
     },
     {
@@ -17,11 +21,18 @@
       "fields": {
         "name": "h2.product_model_number",
         "kind": "title",
-        "price": [".gry_box .product_price", "h2.product_model_number > span"],
+        "price": [
+          ".gry_box .product_price",
+          "h2.product_model_number > span"
+        ],
         "ended": ".free_box",
         "release": ".tablecell"
       },
-      "kinds": {"｜イヤホン：[^｜]*ワイヤレス": "wireless", "｜イヤホン：": "wired", "｜ヘッドホン：": "headphones"}
+      "kinds": {
+        "｜イヤホン：[^｜]*ワイヤレス": "wireless",
+        "｜イヤホン：": "wired",
+        "｜ヘッドホン：": "headphones"
+      }
     },
     {
       "name": "Yamaha",
@@ -31,10 +42,669 @@
       "fields": {
         "name": "h1.p-header-products__title",
         "kind": "h1.p-header-products__title",
-        "price": [".c-text-lead b"],
+        "price": [
+          ".c-text-lead b"
+        ],
         "ended": ".p-header-products__category-label"
       },
-      "kinds": {"^TW-": "wireless", "^EPH-": "wired", "^(YH|HPH)-": "headphones"}
+      "kinds": {
+        "^TW-": "wireless",
+        "^EPH-": "wired",
+        "^(YH|HPH)-": "headphones"
+      }
+    },
+    {
+      "name": "ASHIDAVOX",
+      "read": "html",
+      "sitemap": "https://ashidavox.shop/sitemap.xml",
+      "sitemaps": "https://ashidavox.shop/sitemap_products_*",
+      "pages": "https://ashidavox.shop/products/*",
+      "fields": {
+        "name": "h1.product__title",
+        "kind": "h1.product__title",
+        "price": [
+          ".price__regular .price-item--regular"
+        ],
+        "ended": "h1.product__title"
+      },
+      "kinds": {
+        "ヘッドホン|ヘッドセット": "headphones",
+        "イヤホン|イヤセット": "wired"
+      },
+      "skip": "イヤーパッド|イヤーピース|イヤーマフ|ケーブル|コード|アダプタ|ウインド|プラグ|マイクロ|スピーカー|イヤピース"
+    },
+    {
+      "name": "NICEHCK",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://nicehck.jp/earphones/",
+          "within": "div.entry-body"
+        }
+      ],
+      "pages": "https://nicehck.jp/*/",
+      "fields": {
+        "name": "h1.page-header-title",
+        "kind": "h1.page-header-title",
+        "price": [],
+        "picture": {
+          "select": "div.entry-body img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      }
+    },
+    {
+      "name": "Questyle",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://questyle.jp/questyle-earphone/",
+          "within": ".elementor-widget-image"
+        }
+      ],
+      "pages": "https://questyle.jp/*/",
+      "fields": {
+        "title": "^(.*?) - Questyle Japan",
+        "kind": "title",
+        "price": []
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)^qlink"
+    },
+    {
+      "name": "Fosi Audio",
+      "read": "html",
+      "sitemap": "https://fosiaudio.co.jp/sitemap.xml",
+      "sitemaps": "https://fosiaudio.co.jp/sitemap_products_*",
+      "pages": "https://fosiaudio.co.jp/products/*",
+      "fields": {
+        "name": ".product__title h1",
+        "kind": ".product__title h1",
+        "price": [
+          ".product__price .price__regular"
+        ]
+      },
+      "kinds": {
+        "イヤホン": "wired",
+        "ヘッドホン": "headphones"
+      },
+      "skip": "アンプ|DAC|ケーブル|イヤーパッド"
+    },
+    {
+      "name": "ddHiFi",
+      "read": "page",
+      "currency": "USD",
+      "lists": [
+        {
+          "url": "https://www.ddhifi.com/en/Product-Category-en/earphones-en/page/{page}/",
+          "within": "ul.products"
+        }
+      ],
+      "pages": "https://www.ddhifi.com/en/product/*/",
+      "fields": {
+        "kind": "h1.product_title"
+      },
+      "kinds": {
+        "(?i)IEM|Earphones|In-Ear": "wired"
+      },
+      "skip": "(?i)Cable|Pad|Bag|Adapter|Plug|Kit"
+    },
+    {
+      "name": "FOSTEX",
+      "read": "html",
+      "feeds": [
+        "https://www.fostex.jp/product_category/headphone/feed/?paged={page}",
+        "https://www.fostex.jp/product_category/earphones/feed/?paged={page}"
+      ],
+      "pages": "https://www.fostex.jp/products/*/",
+      "fields": {
+        "name": "h1.p-product-kv__heading-main",
+        "kind": ".p-product-kv__heading",
+        "price": [
+          ".p-product-kv__price"
+        ],
+        "ended": ".p-product-kv",
+        "picture": {
+          "select": ".p-product-kv__image img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "ワイヤレス.*(イヤホン|ヘッドセット)|BT .*イヤホン|\\b[A-Z0-9]+BT\\b": "wireless",
+        "イヤホン": "wired",
+        "ヘッドホン|ヘッドセット": "headphones"
+      },
+      "shop": {
+        "link": "^https://store\\.fostex\\.jp/(?:view/item|shopdetail)/",
+        "price": [
+          "p.itemPrice--detail"
+        ]
+      }
+    },
+    {
+      "name": "Audeze",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://kanjitsu.com/product-brand/audeze/",
+          "within": ".product-card h3.product__name"
+        }
+      ],
+      "pages": "https://kanjitsu.com/product/*/",
+      "fields": {
+        "name": "h1.product__name",
+        "kind": "html",
+        "price": [
+          ".product-spec__value"
+        ],
+        "ended": "span.uk-label",
+        "picture": {
+          "select": "ul.uk-slideshow-items img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "スタイル インイヤー": "wired",
+        "スタイル オーバーイヤー|ELECTROSTATIC HP": "headphones"
+      }
+    },
+    {
+      "name": "Focal Professional",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.minet.jp/brand/focal/top/",
+          "within": "section#headphones"
+        }
+      ],
+      "pages": "https://www.minet.jp/brand/focal/*/",
+      "fields": {
+        "name": "h1.singleToolPage__title",
+        "kind": "h1.singleToolPage__title",
+        "price": [
+          "p.productArea-price"
+        ],
+        "ended": "h1.singleToolPage__title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "/wp-content/uploads/"
+        }
+      },
+      "kinds": {
+        ".": "headphones"
+      }
+    },
+    {
+      "name": "Astell&Kern",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.iriver.jp/products/",
+          "between": [
+            "#b_2",
+            "#b_3"
+          ]
+        }
+      ],
+      "pages": "https://www.iriver.jp/products/product_*.php",
+      "fields": {
+        "name": "div#productsDetail div.txt div.pc h2",
+        "kind": "div#productsDetail",
+        "price": [],
+        "picture": {
+          "select": "div#productsDetail img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "IEM": "wired",
+        "ヘッドホン": "headphones"
+      },
+      "news": {
+        "lists": [
+          {
+            "url": "https://www.iriver.jp/information/?size=1000&category=&page=1"
+          }
+        ],
+        "pages": "https://www.iriver.jp/information/entry_*.php"
+      }
+    },
+    {
+      "name": "MADOO",
+      "read": "html",
+      "sitemap": "https://www.madoo.jp/sitemap.xml",
+      "sitemaps": "https://www.madoo.jp/pages-sitemap.xml",
+      "pages": "https://www.madoo.jp/product/*",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": []
+      },
+      "kinds": {
+        "イヤホン": "wired"
+      },
+      "skip": "^(ACT|MDX)",
+      "news": {
+        "sitemap": "https://www.madoo.jp/sitemap.xml",
+        "sitemaps": "https://www.madoo.jp/dynamic-news*-sitemap.xml",
+        "pages": "https://www.madoo.jp/news01/*",
+        "alias": [
+          "^https://www\\.madoo\\.jp/(typ\\d+)$",
+          "https://www.madoo.jp/product/\\1"
+        ]
+      }
+    },
+    {
+      "name": "ソニー",
+      "read": "html",
+      "sitemap": "https://www.sony.jp/sitemap.xml",
+      "pages": "https://www.sony.jp/headphone/products/*",
+      "fields": {
+        "name": "h1.CategoryNav__PdpHeaderTitleName",
+        "kind": "div.CategoryNav__PdpHeaderText",
+        "price": [
+          ".s5-sonystoreBlock__buyAtStorePrice",
+          ".s5-outline__price",
+          ".ProductSummaryModels__ModelPriceNumber"
+        ],
+        "ended": ".DisplayReleaseDate"
+      },
+      "kinds": {
+        "(IER|XBA)-|MDR-EX|MDR-XB\\d+AP|MDR-AS|インナーイヤー": "wired",
+        "^ワイヤレス.*(WF-|WI-|LinkBuds|FloatRun)|(WF|WI)-|LinkBuds|FloatRun|オープンイヤーステレオヘッドセット": "wireless",
+        "ヘッドホン|ヘッドセット": "headphones"
+      },
+      "skip": "^(MUC|HAC|EP)-"
+    },
+    {
+      "name": "AVIOT",
+      "read": "html",
+      "sitemap": "https://aviot.jp/wp-sitemap.xml",
+      "sitemaps": "https://aviot.jp/wp-sitemap-posts-product-*",
+      "pages": "https://aviot.jp/product/*/",
+      "fields": {
+        "name": "ul.others-product-links h1",
+        "kind": "ul.others-product-links h1",
+        "price": [
+          ".product-price",
+          ".bsf-aboutPrice"
+        ],
+        "picture": [
+          {
+            "select": "img",
+            "attr": "src",
+            "match": "/cmn/img/prd/[^/]+/(?:product[-_]img|img-hero|mainvisual01\\.|prd/(?:te|wa|ce)-[a-z0-9-]+(?:_pc)?\\.)"
+          },
+          {
+            "select": "source",
+            "attr": "srcset",
+            "match": "/cmn/img/prd/[^/]+/(?:prd/img_pc|mainvisual01\\.|product[-_]img)"
+          }
+        ]
+      },
+      "kinds": {
+        "^TE-": "wireless",
+        "^CE-": "wired",
+        "^WA-": "headphones"
+      }
+    },
+    {
+      "name": "radius",
+      "read": "html",
+      "sitemap": "https://www.radius.co.jp/sitemap.xml",
+      "sitemaps": "https://www.radius.co.jp/products-sitemap.xml",
+      "pages": "https://www.radius.co.jp/products/*/",
+      "fields": {
+        "name": ".products-item__info.pc .products-item__ttl",
+        "kind": ".products-item__info.pc .products-item__cat",
+        "price": [
+          ".flex-products-price ._price"
+        ],
+        "release": ".flex-products-launchdate",
+        "picture": {
+          "select": "img.pc",
+          "attr": "src",
+          "match": "/wp-content/uploads/"
+        }
+      },
+      "kinds": {
+        "^ワイヤード$": "wired",
+        "^(完全ワイヤレス|ワイヤレス|ながら聴き)$": "wireless",
+        "ヘッドホン": "headphones"
+      }
+    },
+    {
+      "name": "FiiO",
+      "read": "html",
+      "sitemap": "https://fiio.jp/sitemap.xml",
+      "sitemaps": "https://fiio.jp/sitemap-dynamic/sitemap-dynamic-cHJvZHVjdHMvOnNsdWc.xml",
+      "pages": "https://fiio.jp/products/*",
+      "fields": {
+        "name": "h1",
+        "kind": "tbody",
+        "price": [
+          "tbody"
+        ],
+        "ended": "tbody",
+        "release": "tbody"
+      },
+      "kinds": {
+        "ワイヤレスイヤホン|完全ワイヤレスイヤホン": "wireless",
+        "イヤホン(?!アンプ)": "wired",
+        "(ヘッドホン|ヘッドセット)(?!アンプ)": "headphones"
+      }
+    },
+    {
+      "name": "Skullcandy",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.skullcandy.jp/view/page/shop_earbuds",
+          "cards": "ul.color-va"
+        },
+        {
+          "url": "https://www.skullcandy.jp/view/page/wireless_headphone",
+          "cards": "ul.color-va"
+        }
+      ],
+      "pages": "https://www.skullcandy.jp/*",
+      "fields": {
+        "name": "h2.product-name",
+        "kind": "body",
+        "price": [
+          ".detail-product-sale-price",
+          ".product-price-block"
+        ],
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "itemimages"
+        }
+      },
+      "kinds": {
+        "タイプ[:：].{0,15}?(オーバーイヤー|オンイヤー)": "headphones",
+        "タイプ[:：].{0,15}?ワイヤレス|接続[:：]\\s*Bluetooth": "wireless",
+        "タイプ[:：].{0,15}?(有線|インナーイヤー|インイヤー)": "wired"
+      }
+    },
+    {
+      "name": "Denon",
+      "read": "html",
+      "sitemap": "https://www.denon.com/ja-jp/sitemap_0.xml",
+      "pages": "https://www.denon.com/ja-jp/product/*/*/AH*.html",
+      "fields": {
+        "name": "h1.product-name",
+        "kind": "title",
+        "price": [
+          ".sticky-pdp-price-wrapper-desktop"
+        ],
+        "ended": "ol.breadcrumb"
+      },
+      "kinds": {
+        "ワイヤレス[^|]*(イヤ(ホン|フォン)|インイヤー)": "wireless",
+        "イヤ(ホン|フォン)|インイヤー": "wired",
+        "ヘッド(ホン|フォン)": "headphones"
+      }
+    },
+    {
+      "name": "Bowers & Wilkins",
+      "read": "html",
+      "sitemap": "https://www.bowerswilkins.com/ja-jp/sitemap_0.xml",
+      "pages": [
+        "https://www.bowerswilkins.com/ja-jp/product/over-ear-headphones/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/wireless-earbuds/*/*.html"
+      ],
+      "fields": {
+        "name": "h1.product-name",
+        "kind": "title",
+        "price": [
+          ".sticky-pdp-price-wrapper-desktop"
+        ],
+        "ended": "ol.breadcrumb"
+      },
+      "kinds": {
+        "ワイヤレス[^|]*(イヤ(ホン|フォン)|インイヤー)": "wireless",
+        "イヤ(ホン|フォン)|インイヤー": "wired",
+        "ヘッド(ホン|フォン)": "headphones"
+      }
+    },
+    {
+      "name": "PHILIPS AUDIO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.philips.co.jp/c-m-so/headphones/latest?page={page}",
+          "first": 1
+        }
+      ],
+      "pages": "https://www.philips.co.jp/c-p/*/*",
+      "colours": {
+        "of": "/c-p/([^/]+)/",
+        "strip": "[A-Z]{2}_\\d+$"
+      },
+      "fields": {
+        "title": "^(?:.*? )?([A-Z0-9]+/\\d+) \\| Philips",
+        "kind": "title",
+        "price": []
+      },
+      "kinds": {
+        "完全ワイヤレス|オープンイヤー|スポーツ| TAUT": "wireless",
+        "インイヤー|イヤホン|イヤフォン| SHE": "wired",
+        "ヘッド(ホン|フォン)": "headphones"
+      }
+    },
+    {
+      "name": "SHURE",
+      "read": "html",
+      "sitemap": "https://www.shure.com/ja-JP/sitemap.xml",
+      "sitemaps": "https://www.shure.com/ja-JP/sitemap-*.xml",
+      "pages": [
+        "https://www.shure.com/ja-JP/products/headphones/*",
+        "https://www.shure.com/ja-JP/products/earphones/*"
+      ],
+      "fields": {
+        "name": "h1",
+        "kind": "title",
+        "price": [],
+        "ended": "div.static.inline-block"
+      },
+      "kinds": {
+        "完全ワイヤレス| Wireless - ": "wireless",
+        "イヤホン": "wired",
+        "ヘッドホン": "headphones"
+      }
+    },
+    {
+      "name": "EDIFIER",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.edifier.com/jp/product-category/true-wireless-earbuds",
+          "within": "div.product-list-block"
+        },
+        {
+          "url": "https://www.edifier.com/jp/product-category/open-ear-true-wireless-earbuds",
+          "within": "div.product-list-block"
+        },
+        {
+          "url": "https://www.edifier.com/jp/product-category/over-ear-on-ear-headphones",
+          "within": "div.product-list-block"
+        },
+        {
+          "url": "https://www.edifier.com/jp/product-category/wireless-headphones",
+          "within": "div.product-list-block"
+        },
+        {
+          "url": "https://www.edifier.com/jp/product-category/wired-headphones",
+          "within": "div.product-list-block"
+        }
+      ],
+      "pages": [
+        "https://www.edifier.com/jp/p/*/*",
+        "https://www.edifier.com/int/jp/p/*/*"
+      ],
+      "fields": {
+        "name": "div.product-detail h2.title",
+        "kind": "title",
+        "price": [
+          "div.product-price div.sale-price span.value"
+        ]
+      },
+      "kinds": {
+        "完全ワイヤレス|トゥルーワイヤレス|真のワイヤレス|ワイヤレスイヤホン|オープンイヤー|True Wireless|Neckband|ネックバンド": "wireless",
+        "イヤホン|イヤフォン": "wired",
+        "ヘッド(ホン|フォン)": "headphones"
+      }
+    },
+    {
+      "name": "beyerdynamic",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://beyerdynamic.co.jp/product_category/h-operating-open/",
+          "within": "article.archive-content_card"
+        },
+        {
+          "url": "https://beyerdynamic.co.jp/product_category/h-operating-semi-open/",
+          "within": "article.archive-content_card"
+        },
+        {
+          "url": "https://beyerdynamic.co.jp/product_category/h-operating-close/",
+          "within": "article.archive-content_card"
+        },
+        {
+          "url": "https://beyerdynamic.co.jp/product_category/h-operating-in-ear/",
+          "within": "article.archive-content_card"
+        }
+      ],
+      "pages": "https://beyerdynamic.co.jp/product/*/",
+      "fields": {
+        "name": "h1.single-media_ttl",
+        "kind": "p.single-media_txt",
+        "price": [],
+        "picture": {
+          "select": "ul.single-gallery img",
+          "attr": "data-src"
+        }
+      },
+      "kinds": {
+        "TWS|完全ワイヤレス|トゥルーワイヤレス|イヤホン Bluetooth": "wireless",
+        "インイヤーモニター|イヤホン|イヤフォン": "wired",
+        "ヘッドホン|ヘッドフォン|ヘッドセット": "headphones"
+      }
+    },
+    {
+      "name": "Acoustune",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.acoustune.jp/product"
+        }
+      ],
+      "pages": "https://www.acoustune.jp/*",
+      "exclude": "acoustune\\.jp/(product|about|news|support|endofproduction|eartips)$",
+      "fields": {
+        "title": "^(.*?)\\s*[|｜]\\s*Acoustune",
+        "kind": "title",
+        "price": []
+      },
+      "kinds": {
+        "ワイヤレスイヤホン": "wireless",
+        "^(HS|RS|XHS)": "wired"
+      },
+      "news": {
+        "sitemap": "https://www.acoustune.jp/sitemap.xml",
+        "sitemaps": "https://www.acoustune.jp/dynamic-news*-sitemap.xml",
+        "pages": "https://www.acoustune.jp/news/*",
+        "body": "div.wixui-rich-content-viewer"
+      }
+    },
+    {
+      "name": "Panasonic",
+      "read": "browser",
+      "hosts": [
+        "1006091-adobeiopisc.adobeioruntime.net"
+      ],
+      "lists": [
+        {
+          "url": "https://panasonic.jp/headphone/products.html",
+          "browser": true,
+          "wait": "a[href*='/headphone/products/'][href$='.html']:not([href*='/shopping.html'])"
+        }
+      ],
+      "pages": "https://panasonic.jp/headphone/products/*.html",
+      "exclude": "(?i)/products/eah-",
+      "fields": {
+        "name": ".c-prd101__body__product__info__code",
+        "kind": ".c-prd101__body__product__info",
+        "price": [
+          ".c-prd101__body__product__price__value"
+        ],
+        "ended": ".c-prd101__body__product__info__status"
+      },
+      "kinds": {
+        "^デジタルワイヤレス|ワイヤレスステレオインサイドホン": "wireless",
+        "インサイドホン": "wired",
+        "ヘッドホン": "headphones"
+      }
+    },
+    {
+      "name": "NOBUNAGA Labs",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.wisetechdirect.jp/categories/5185008"
+        }
+      ],
+      "pages": "https://www.wisetechdirect.jp/items/*",
+      "fields": {
+        "name": "h3.item__title",
+        "kind": "h3.item__title",
+        "price": [
+          "span.item__price"
+        ]
+      },
+      "kinds": {
+        "インナーイヤホン$": "wired"
+      },
+      "skip": "アウトレット|付属|ケーブル|TR-UGS"
+    },
+    {
+      "name": "RØDE",
+      "read": "browser",
+      "hosts": [
+        "storage.googleapis.com"
+      ],
+      "lists": [
+        {
+          "url": "https://ginichi.site/rode/headphones",
+          "browser": true,
+          "wait": "a[href*='brand.ginichi.site/brand/7073/']"
+        }
+      ],
+      "pages": "https://brand.ginichi.site/brand/7073/*",
+      "fields": {
+        "name": "h1",
+        "kind": "h1",
+        "price": [
+          "span.title-font.font-medium.text-2xl"
+        ],
+        "picture": {
+          "select": "div.embla__slide img",
+          "attr": "src",
+          "match": "/img/goods/"
+        }
+      },
+      "kinds": {
+        "ワイヤレス": "wireless",
+        "ヘッドフォン|ヘッドホン|ヘッドセット": "headphones"
+      }
     }
   ]
 }

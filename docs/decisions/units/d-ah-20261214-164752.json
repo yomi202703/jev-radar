@@ -1,0 +1,13 @@
+{
+  "id": "d-ah-20261214-164752",
+  "question": "How is a product whose maker's page gives no price shown?",
+  "choice": "It shows 価格表示なし and is left out of every price range, as an オープン価格 product is; a page that says オープン価格 still shows オープン価格.",
+  "rejected": [
+    "Showing it as オープン価格: the page would claim a price policy the maker did not state.",
+    "Leaving the product off the page: the owner wants the makers' products shown."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "The owner changes the page's price display.",
+  "confirmation": "`grep -n \"shows 価格表示なし\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「はい」; note=decision 6 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

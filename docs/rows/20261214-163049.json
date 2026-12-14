@@ -1,0 +1,9 @@
+{
+  "id": "t-ah-57f5bd79cdb289b79d4fea980b695848",
+  "spec": null,
+  "status": "idea",
+  "depends_on": [],
+  "reason": "",
+  "summary": "Make the field a setting of the field-news page, so the same readers serve other fields of the exhibitor database (HIGH END for high-end audio, then CEATEC and IFA for consumer electronics; FOODEX is a different kind of product). Today the product kinds (wired, wireless, headphones), the page's filters, the maker selection (秋のヘッドフォン祭 and ポタフェス) and config/field_news.json are fixed to headphones. Reusable as they stand: the ways of finding product addresses (sitemap, feed, listing pages, browser listing), the product-page readers, failure handling by cause, the time budget, and the decision-tree guide and decision units of the news-brush Spec. Done when a second field's page is built from its own setting by the same code, its kinds and its makers chosen from its fairs, while the headphone page is unchanged. Raised by the owner on 2026-12-14 during news-brush (「これ、横展開も対応できると思う？領域の」; to recording it: 「ok」).",
+  "summary_date": "2026-12-14"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-165152",
+  "question": "Which price does a ProductGroup give?",
+  "choice": "Its first variant's own offer; the group's range is used only where that gives no amount.",
+  "rejected": [
+    "The group's lowPrice: it need not be the first colour's price, which the page shows."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "None known.",
+  "confirmation": "`grep -n \"first variant's own\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「はい」 (to ChatGPT's review); note=decision 18 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

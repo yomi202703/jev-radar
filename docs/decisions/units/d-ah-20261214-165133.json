@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-165133",
+  "question": "Is a JSON-LD Product without offers read?",
+  "choice": "Yes: where no Product has offers, the Product not inside a review is the product, with no price.",
+  "rejected": [
+    "Requiring offers: products without a price would never show, against 価格表示なし."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "None known.",
+  "confirmation": "`grep -n \"the Product that is not inside a review is the product\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「はい」 (to ChatGPT's review); note=decision 17 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

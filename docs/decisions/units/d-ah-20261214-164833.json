@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-164833",
+  "question": "How are a product's colour variants shown?",
+  "choice": "As one product, at the first colour's price and picture: grouped by listing card (Skullcandy) or by the model without its colour code (PHILIPS); only the first colour's page is read.",
+  "rejected": [
+    "One product per colour page: the page would repeat each model (Skullcandy has 184 colour addresses)."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "A maker prices its colours differently enough to matter.",
+  "confirmation": "`grep -n \"Colour variants are shown as one product\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「はい」; note=decision 8 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "d-ah-20261214-165213",
+  "question": "When is a gone page that its listing keeps asked again?",
+  "choice": "After 7 days, as a page read is, not on the next run.",
+  "rejected": [
+    "Every run: SHURE's se215_gen1 would take a reading from every run."
+  ],
+  "unknown-then": "None.",
+  "retrigger": "None known.",
+  "confirmation": "`grep -n \"asked again 7\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「はい」 (to ChatGPT's review); note=decision 19 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

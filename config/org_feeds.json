@@ -177,7 +177,10 @@
     "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/",
     "org": "Google DeepMind",
     "group_name": "Google Blog",
-    "enabled": 1
+    "enabled": 1,
+    "extra_urls": [
+      "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/rss/"
+    ]
   },
   {
     "source_id": "s_deepmind_safety",
@@ -210,7 +213,10 @@
     "url": "https://blog.google/innovation-and-ai/technology/ai/",
     "org": "Google",
     "group_name": "AI",
-    "enabled": 1
+    "enabled": 1,
+    "extra_urls": [
+      "https://blog.google/innovation-and-ai/technology/ai/rss/"
+    ]
   },
   {
     "source_id": "s_google_labs",
@@ -897,10 +903,13 @@
     "source_id": "s_stanford_hai_blog",
     "kind": "org_blog",
     "name": "Stanford HAI Blog",
-    "url": "https://hai.stanford.edu/news/blog",
+    "url": "https://hai.stanford.edu/news",
     "org": "Stanford HAI",
     "group_name": "Blog",
-    "enabled": 1
+    "enabled": 1,
+    "post_dir": "/news/",
+    "article_date_only": true,
+    "sparse_index": true
   },
   {
     "source_id": "s_stanford_sail",
@@ -1055,19 +1064,27 @@
     "enabled": 1,
     "extra_urls": [],
     "lang": "ja",
-    "post_prefix": "/news/"
+    "post_prefix": [
+      "/news/info/",
+      "/news/press/"
+    ],
+    "render": true,
+    "sparse_index": true,
+    "article_date_only": true
   },
   {
     "source_id": "s_pfn_tech",
     "kind": "org_blog",
     "name": "Preferred Networks Tech Blog",
-    "url": "https://tech.preferred.jp/ja/",
+    "url": "https://www.preferred.jp/ja/blog/tech",
     "org": "Preferred Networks",
     "group_name": null,
     "enabled": 1,
     "extra_urls": [],
     "lang": "ja",
-    "post_prefix": "/ja/blog/"
+    "post_prefix": "/ja/blog/tech/",
+    "post_dir": "/ja/blog/tech/",
+    "article_date_only": true
   },
   {
     "source_id": "s_pfn_news",
@@ -1302,7 +1319,10 @@
     "kind": "org_blog",
     "name": "H Company",
     "url": "https://hcompany.ai/newsroom",
-    "post_dir": "/newsroom/",
+    "post_dir": [
+      "/blog/",
+      "/newsroom/"
+    ],
     "org": "H Company",
     "group_name": null,
     "enabled": 1,
@@ -1311,7 +1331,8 @@
       "via": "gpt:news",
       "found": "index with dated posts",
       "evidence": "https://hcompany.ai/newsroom/holo4"
-    }
+    },
+    "article_date_only": true
   },
   {
     "source_id": "s_auto_fastinolabs",

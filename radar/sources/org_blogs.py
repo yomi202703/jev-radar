@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 
 from .. import coverage, store
 from ..paths import CONFIG
-from ..source_policy import is_github_release_url
+from ..source_policy import is_github_release_url, is_known_non_article
 from ..store import Item
 from .base import Source, get_text
 
@@ -436,7 +436,7 @@ def _candidates(home: str, html: str) -> list[tuple[str, str, int]]:
         if u.scheme not in ("http", "https") or not _same_domain(u.netloc, home_p.netloc):
             continue
         clean = urllib.parse.urlunparse((u.scheme, u.netloc, u.path, "", u.query, ""))
-        if clean.rstrip("/") == home.rstrip("/") or clean in seen:
+        if clean.rstrip("/") == home.rstrip("/") or clean in seen or is_known_non_article(clean):
             continue
         seen.add(clean)
         out.append((clean, text, at))
@@ -1124,7 +1124,9 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     # eight items were those listings. `radar discover` writes this key for the
     # indexes it adds (see discover._post_dir).
     if src.get("post_dir"):
-        candidates = [c for c in candidates if post_dir_of(c[0]) == src["post_dir"]]
+        dirs = src["post_dir"]
+        dirs = (dirs,) if isinstance(dirs, str) else tuple(dirs)
+        candidates = [c for c in candidates if post_dir_of(c[0]) in dirs]
     # Sparse homepages can show event dates beside announcement links.
     # Require the linked article's own date instead of borrowing from the index.
     dates = [] if sparse_index or src.get("article_date_only") else _page_dates(html_text)

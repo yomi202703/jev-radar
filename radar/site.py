@@ -23,6 +23,7 @@ from urllib.parse import urlsplit
 from . import coverage, digest, engineering, orgs, topics
 from .discover import mention_pattern
 from .paths import CONFIG, DB, STATE
+from .source_policy import is_known_non_article
 
 JST = timezone(timedelta(hours=9))
 SOURCE_LABELS = {
@@ -215,6 +216,7 @@ def _article(story: dict, route: str) -> Article:
 
 
 def _groups(rows: list[dict]) -> dict[Company, list[Article]]:
+    rows = [row for row in rows if not is_known_non_article(row["url"])]
     by_name, names, taken = _roster()
     patterns = [p for p in _patterns(names) if p[0].name not in PRESS]
     # Keep explicit company routes even when a different source wins the cluster.

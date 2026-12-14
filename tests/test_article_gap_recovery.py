@@ -52,3 +52,21 @@ class ArticleGapRecoveryTests(TestCase):
             got = blogs._one(self.src, self.cutoff, "<a href='/blog/2026-12-13/post'>Post</a>")
         self.assertEqual(len(got), 1)
         self.assertEqual(self.src["_scan"], {})
+
+    def test_changed_article_directories_do_not_include_navigation(self):
+        self.src = {"url": "https://hcompany.ai/newsroom", "post_dir": ["/blog/", "/newsroom/"],
+                    "sparse_index": True, "article_date_only": True}
+        page = """<a href='/pricing'>Pricing</a><a href='/blog/release'>Release</a>
+                  <a href='/newsroom/announcement'>Announcement</a>"""
+        with (patch.object(blogs, "_known", return_value={}),
+              patch.object(blogs, "_remember"),
+              patch.object(blogs, "_article_meta", return_value=("2026-12-13T02:30:00+00:00", None, None))):
+            urls = [i.url for i in blogs._one(self.src, self.cutoff, page)]
+        self.assertEqual(urls, ["https://hcompany.ai/blog/release", "https://hcompany.ai/newsroom/announcement"])
+
+    def test_exact_navigation_path_is_not_a_candidate(self):
+        from radar.source_policy import is_known_non_article
+        self.assertTrue(is_known_non_article("https://cap.csail.mit.edu/events/?from=home"))
+        self.assertFalse(is_known_non_article("https://cap.csail.mit.edu/events/a-real-event"))
+        self.assertEqual(blogs._candidates("https://cap.csail.mit.edu/",
+                         "<a href='/events'>Events</a>"), [])

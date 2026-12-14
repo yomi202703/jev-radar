@@ -1,0 +1,13 @@
+{
+  "id": "d-ah-20261214-164852",
+  "question": "Where are price and 発売日 read when the product page lacks them, and which amount is shown when sources differ?",
+  "choice": "Also from launch news posts (Astell&Kern, Acoustune, MADOO) and shop pages (FOSTEX's store.fostex.jp). An amount is taken over オープン価格 and over no price wherever each was found, and of several amounts the lowest is shown.",
+  "rejected": [
+    "The product page alone: these makers give price and 発売日 nowhere else.",
+    "A fixed order of sources: the owner chose the lower amount."
+  ],
+  "unknown-then": "Whether a news post's launch price still holds later.",
+  "retrigger": "A maker's news or shop pages stop giving prices, or the owner wants a source order.",
+  "confirmation": "`grep -n \"the lowest is shown\" docs/specs/news-brush.md` (the Spec, on main once lane 6ce3555e-1 lands; the lane's tests check the behaviour)",
+  "provenance": "date=2026-12-14; actor=owner; model=claude-opus-5-5; basis=「はい」; 「安い方とかでいいかな？」; note=decision 9 of 22 of investigation news-brush, adopted as lane 6ce3555e-1 (docs/specs/news-brush.md, Decision records); kind=decision"
+}

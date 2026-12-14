@@ -19,6 +19,8 @@ from __future__ import annotations
 import html
 import json
 import re
+import sqlite3
+from threading import Lock
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -39,6 +41,8 @@ PER_SOURCE_CAP = 8
 # the index had already dated, and the run yielded 44 items instead of 67.
 MAX_PROBES = 60
 MIN_LINKS = 5
+_CACHE_LOCK = Lock()
+_DIAGNOSTIC_LIMIT = 150
 
 MONTHS = ("january february march april may june july august september "
           "october november december").split()
@@ -265,7 +269,7 @@ def _sane(iso: str | None) -> str | None:
     if d.tzinfo is None:
         d = d.replace(tzinfo=timezone.utc)
     now = datetime.now(timezone.utc)
-    return iso if datetime(2000, 1, 1, tzinfo=timezone.utc) <= d <= now + timedelta(days=1) else None
+    return d.isoformat() if datetime(2000, 1, 1, tzinfo=timezone.utc) <= d <= now + timedelta(days=1) else None
 
 
 def _visible(page: str) -> str:
@@ -299,6 +303,33 @@ def _byline_date(page: str, head: int = VISIBLE_HEAD) -> str | None:
         if iso:
             best = (m.start(), iso)
     return best[1] if best else None
+
+
+class _PublicationMeta(HTMLParser):
+    """Read explicitly labelled HTML publication metadata in any attribute order."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.values = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        keys = {str(attrs.get(k) or "").casefold()
+                for k in ("name", "property", "itemprop")}
+        if tag == "meta" and keys & {
+            "article:published_time", "datepublished", "og:published_time",
+            "pubdate", "parsely-pub-date", "dc.date.issued",
+        } and attrs.get("content"):
+            self.values.append(attrs["content"])
+        elif tag == "time" and "datepublished" in keys and attrs.get("datetime"):
+            self.values.append(attrs["datetime"])
+
+
+def _publication_date(value: str) -> str | None:
+    # Retain the publisher's offset and time before falling back to a date-only
+    # parse. Truncating to midnight UTC can move it to the wrong JST day.
+    value = html.unescape(value).strip()
+    return _sane(value) or _sane(_date_in(value))
 
 
 def _article_meta(url: str, site_title: str | None = None,
@@ -342,11 +373,13 @@ def _article_meta(url: str, site_title: str | None = None,
     # Some frameworks ship that JSON inside a JS string, where every quote is
     # escaped. Reading both forms costs one replace and saves a second pattern.
     plain = page.replace('\\"', '"')
-    posted = None
-    for rx, hay in ((LD_ARTICLE_DATE, plain), (META_DATE, page), (TIME_TAG, page),
-                    (JSON_DATE, page), (JSON_DATE, plain)):
+    metadata = _PublicationMeta()
+    metadata.feed(page)
+    posted = next((d for value in metadata.values if (d := _publication_date(value))), None)
+    for rx, hay in (() if posted else ((LD_ARTICLE_DATE, plain), (META_DATE, page), (TIME_TAG, page),
+                    (JSON_DATE, page), (JSON_DATE, plain))):
         for m in rx.finditer(hay):
-            iso = _sane(_date_in(m.group(1)))
+            iso = _publication_date(m.group(1))
             if iso:
                 posted = iso
                 break
@@ -356,7 +389,7 @@ def _article_meta(url: str, site_title: str | None = None,
 
 
 def _known() -> dict[str, tuple[str | None, str | None, str | None]]:
-    with store.connect() as conn:
+    with _CACHE_LOCK, store.connect() as conn:
         return {r["url"]: (r["posted_at"], r["summary"], r["title"])
                 for r in conn.execute(
                     # A row with nothing in it is a page that was never read
@@ -370,7 +403,7 @@ def _known() -> dict[str, tuple[str | None, str | None, str | None]]:
 def _remember(url: str, posted: str | None, summary: str | None,
               title: str | None) -> None:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    with store.connect() as conn:
+    with _CACHE_LOCK, store.connect() as conn:
         conn.execute("INSERT OR REPLACE INTO link_dates "
                      "(url, posted_at, summary, title, checked_at) VALUES (?, ?, ?, ?, ?)",
                      (url, posted, summary, title, now))
@@ -422,10 +455,23 @@ def post_dir_of(url: str) -> str:
     return urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[0] + "/"
 
 
-def _partial(src: dict, reason: str) -> None:
-    status = src.get("_scan")
-    if status is not None:
-        status.setdefault("reason", reason)
+def _partial(src: dict, reason: str, url: str | None = None) -> None:
+    scan = src.get("_scan")
+    if scan is None:
+        return
+    scan.setdefault("reason", reason)
+    reasons = scan.setdefault("reasons", {})
+    reasons[reason] = reasons.get(reason, 0) + 1
+    if url is not None:
+        # Only emit public origin/path, never a query/fragment or userinfo.
+        u = urllib.parse.urlsplit(url)
+        if u.scheme not in ("http", "https") or not u.hostname:
+            return
+        details = scan.setdefault("details", [])
+        if len(details) < _DIAGNOSTIC_LIMIT:
+            details.append({"reason": reason, "url": f"{u.scheme}://{u.hostname}{u.path}"})
+        else:
+            scan["omitted_details"] = scan.get("omitted_details", 0) + 1
 
 
 class Unreadable(Exception):
@@ -1083,7 +1129,13 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     # Require the linked article's own date instead of borrowing from the index.
     dates = [] if sparse_index or src.get("article_date_only") else _page_dates(html_text)
     site_title = _own_title(html_text)
-    known = _known()
+    try:
+        known = _known()
+    except sqlite3.OperationalError as exc:
+        if "locked" not in str(exc).lower():
+            raise
+        known = {}
+        _partial(src, "cache_locked")
 
     if not candidates:
         raise Unreadable("no matching article links")
@@ -1091,39 +1143,41 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     probes = 0
     dated = 0
     for clean, text, at in candidates:
-        posted = _date_in(urllib.parse.urlparse(clean).path) or _date_near(dates, at)
-        summary = own_title = None
-        if clean in known:                          # asked before, still true
-            cached_posted, summary, own_title = known[clean]
-            posted = posted or cached_posted
-        elif probes < src.get("_probe_cap", MAX_PROBES):
-            # Asked whether or not the index stated a date: the same page also
-            # carries the post's own summary, and without it the judge sees a
-            # headline and nothing else.
+        hint = _sane(_date_in(urllib.parse.urlparse(clean).path) or _date_near(dates, at))
+        cached_posted, summary, own_title = known.get(clean, (None, None, None))
+        posted = _sane(cached_posted) or hint
+        if not _sane(cached_posted) and probes < src.get("_probe_cap", MAX_PROBES):
             probes += 1
-            # `byline_chars`: how far into a post's visible text its date may
-            # sit. OpenAI's developer blog puts it about 11k characters in,
-            # past the default window (2026-10-06); a wider window everywhere
-            # would let more pages take a date from the related-posts rail.
-            meta = _article_meta(clean, site_title, headers,
-                                 src.get("byline_chars", VISIBLE_HEAD))
+            meta = _article_meta(clean, site_title, headers, src.get("byline_chars", VISIBLE_HEAD))
             if meta is not None:
-                probed, summary, own_title = meta
-                posted = posted or probed
-                _remember(clean, posted, summary, own_title)
-            elif posted is None:
-                _partial(src, "article_fetch")
+                probed, desc, name = meta
+                posted = probed or hint
+                summary = desc or summary
+                own_title = name or own_title
+                # Cache only a dated, successfully read article. An undated row
+                # should be eligible for a future probe, even with a title.
+                if posted:
+                    try:
+                        _remember(clean, posted, summary, own_title)
+                    except sqlite3.OperationalError as exc:
+                        if "locked" not in str(exc).lower():
+                            raise
+                        _partial(src, "cache_locked", clean)
+            elif not posted:
+                _partial(src, "article_fetch", clean)
         elif posted is None:
-            # Out of probes for this index. Stop rather than guess: an index is
-            # listed newest first, so what is left is older.
-            _partial(src, "probe_limit")
-            break
+            _partial(src, "probe_limit", clean)
+            # Keep scanning: later links may carry explicit index dates.
+            continue
         if posted:
             dated += 1
         elif src.get("article_date_only") or src.get("post_dir") or src.get("post_prefix"):
-            _partial(src, "undated_article")
+            _partial(src, "undated_article", clean)
         if not posted or datetime.fromisoformat(posted) < cutoff:
             continue
+        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
+            _partial(src, "item_limit", clean)
+            break
         out.append(Item(
             source="org_blogs",
             source_id=clean,
@@ -1135,9 +1189,6 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
             posted_at=posted,
             metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
         ))
-        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
-            _partial(src, "item_limit")
-            break
     if not dated:
         raise Unreadable("no reliable article dates")
     return out
@@ -1177,6 +1228,7 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
     updates = source_coverage if source_coverage is not None else {}
     items: list[Item] = []
     failed: list[str] = []
+    article_gaps: dict[str, dict] = {}
 
     def tracked(raw: dict):
         key = raw["source_id"]
@@ -1200,10 +1252,14 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
             try:
                 got = f.result()
             except Exception as exc:
+                if src["_scan"]:
+                    article_gaps[key] = src["_scan"]
                 reason = str(getattr(exc, "code", type(exc).__name__))
                 updates[key] = coverage.result(now, start, identity, old, "error", reason=reason)
                 failed.append(f"{src['name']}: {str(exc)[:70]}")
                 continue
+            if src["_scan"]:
+                article_gaps[key] = src["_scan"]
             reason = src["_scan"].get("reason", "")
             status = "partial" if reason else ("items" if got else "empty")
             updates[key] = coverage.result(now, start, identity, old, status, len(got), reason)
@@ -1238,6 +1294,8 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
     logs = {key: {"status": row["status"], "count": row["count"], "reason": row["reason"]}
             for key, row in updates.items()}
     print(f"  org_blogs/coverage: {json.dumps(logs, sort_keys=True)}")
+    for key, gap in sorted(article_gaps.items()):
+        print(f"  org_blogs/gap {key}: {json.dumps(gap, sort_keys=True)}")
     print(f"  org_blogs/backfill: {len(recovered)} verified links not in this automatic batch")
     print(f"  org_blogs: {sum(r['status'] in ('items', 'empty') for r in updates.values())}"
           f"/{len(updates)} sources completed, {len(items)} items")

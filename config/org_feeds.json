@@ -149,7 +149,7 @@
     "name": "Anthropic Engineering",
     "url": "https://www.anthropic.com/engineering",
     "honest_ua": 1,
-    "post_prefix": "/engineering/",
+    "post_prefix": ["/engineering/", "/research/"],
     "fixed": "2026-10-06"
   },
   {
@@ -3003,11 +3003,12 @@
     "source_id": "s_auto_qoder",
     "kind": "org_blog",
     "name": "Qoder",
-    "url": "https://qoder.com/blog",
+    "url": "https://blog.qoder.com/",
     "org": "Qoder",
     "group_name": null,
     "enabled": 1,
-    "post_dir": "/blog/",
+    "post_dir": "/",
+    "article_date_only": true,
     "auto": {
       "added": "2026-10-20",
       "via": "data:mentions",

@@ -78,7 +78,14 @@ class SiteCompanyTests(unittest.TestCase):
         self.assertIn("news", collect.ITEM_SOURCES)  # Past articles still render.
         self.assertNotIn("nodeseek", collect.BY_NAME)
         self.assertNotIn("nodeseek", collect.ITEM_SOURCES)
+        from radar import bodies
+        self.assertNotIn("linuxdo", collect.BY_NAME)
+        self.assertNotIn("linuxdo", collect.ITEM_SOURCES)
+        with patch.object(bodies, "linuxdo", side_effect=AssertionError("retired fetch called")):
+            self.assertEqual(bodies.fill(), {})
         entries = [
+            ("old-linux", "linuxdo", "Old Linux.do post", "", "model_release", {}, None, 1),
+            ("linux-link", "news", "Syndicated Linux.do post", "", "model_release", {}, None, 1),
             ("old-release", "org_blogs", "Old GitHub release", "", "model_release", {}, None, 1),
             ("old-node", "nodeseek", "NodeSeek existing post", "", "model_release", {}, None, 1),
             ("node-link", "news", "NodeSeek syndicated post", "", "model_release", {}, None, 1),
@@ -120,6 +127,7 @@ class SiteCompanyTests(unittest.TestCase):
                         (id,source,source_id,url,title,body,posted_at,fetched_at,metrics,cluster_id)
                         VALUES (?,?,?,?,?,?,?,?,?,?)""",
                         (uid, source, uid, "https://www.nodeseek.com/post-1" if uid == "node-link"
+                         else "https://www.linux.do/t/topic/1234" if uid == "linux-link"
                          else "https://github.com/openai/codex/releases/tag/1" if uid == "old-release"
                          else f"https://example.com/{uid}", title, body,
                          now, now, json.dumps(metrics), cluster))
@@ -138,6 +146,10 @@ class SiteCompanyTests(unittest.TestCase):
                     ("previously-flagged", "news", "fixture", now, 1))
             with patch.object(site, "DB", db):
                 self.assertEqual(cli.main(["site", "--out", str(out)]), 0)
+            self.assertIn("https://linux.do/latest", (out / "index.html").read_text())
+            timeline = (out / "timeline.html").read_text()
+            self.assertNotIn("Old Linux.do post", timeline)
+            self.assertNotIn("Syndicated Linux.do post", timeline)
             index = json.loads((out / "index.json").read_text())
             titles = {row["name"]: {item["title"] for item in row["items"]}
                       for row in index["companies"]}

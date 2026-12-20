@@ -436,7 +436,7 @@ def login(site: str) -> None:
 
 
 BROWSER_SOURCES = [
-    Source("linuxdo", make_fetch("linuxdo"), cadence="fast", note="browser: 最新一覧"),
+    # linux.do is intentionally link-only; it is not a collection source.
     # `youtube` (subscriptions and home feed) withdrawn on 2026-11-30 at the
     # owner's word ("YouTubeは外してください").
     Source("theinformation", make_fetch("theinformation"), requires_auth=True,

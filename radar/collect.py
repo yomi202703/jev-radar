@@ -4,7 +4,7 @@ from __future__ import annotations
 from urllib.parse import urlsplit
 
 from . import store
-from .source_policy import is_github_release_url
+from .source_policy import is_github_release_url, is_linuxdo_url
 from .sources.base import AuthRequired, Source
 from .sources.browser import BROWSER_SOURCES
 from .sources.feeds import FEED_SOURCES
@@ -63,7 +63,9 @@ def collect(only: list[str] | None = None, cadence: str = "all",
             print(f"{src.name:14s} ERROR - {detail[:160]}")
             continue
 
-        items = [item for item in items if not (is_nodeseek_url(item.url) or is_github_release_url(item.url))]
+        items = [item for item in items if not (
+            item.source == 'linuxdo' or is_linuxdo_url(item.url)
+            or is_nodeseek_url(item.url) or is_github_release_url(item.url))]
         new = store.upsert_items(items, source_coverage=source_coverage)
         status = "ok" if items else "empty"
         store.record_run(src.name, status, fetched=len(items), new_items=new)

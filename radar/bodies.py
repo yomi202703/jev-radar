@@ -192,52 +192,10 @@ def _topic_text(raw: str) -> tuple[str, dict]:
 
 
 def linuxdo(limit: int = MAX_PER_RUN) -> dict:
-    rows = _pending("linuxdo", limit)
-    if not rows:
-        return {"checked": 0, "filled": 0}
-    from playwright.sync_api import sync_playwright
-
-    from .sources.browser import NAV_TIMEOUT, _challenged, _context
-
-    got: list[tuple[str, str, str]] = []
-    counts: dict[str, dict] = {}
-    with sync_playwright() as pw:
-        ctx = _context(pw)
-        try:
-            page = ctx.pages[0] if ctx.pages else ctx.new_page()
-            page.set_default_timeout(NAV_TIMEOUT)
-            for r in rows:
-                url = re.sub(r"/+$", "", r["url"]) + ".json"
-                try:
-                    page.goto(url, wait_until="domcontentloaded", timeout=NAV_TIMEOUT)
-                    page.wait_for_timeout(600)
-                except Exception:
-                    got.append((r["id"], "", "topic"))
-                    continue
-                if _challenged(page):
-                    print("bodies/linuxdo: 確認画面が出たので中断した")
-                    break
-                try:
-                    text, got_counts = _topic_text(page.inner_text("body"))
-                except Exception:
-                    # Not JSON: a deleted topic, or a login wall answering with
-                    # a page. Recorded as an attempt so it is not repeated.
-                    got.append((r["id"], "", "topic"))
-                    continue
-                counts[r["id"]] = got_counts
-                got.append((r["id"], text, "topic"))
-        finally:
-            ctx.close()
-    kept = _store(rows, got, extra=counts)
-    print(f"bodies/linuxdo: {kept}/{len(got)} 件に本文が入った"
-          f"（返信込み、1件あたり最大 {POSTS_KEPT} 投稿）")
-    return {"checked": len(got), "filled": kept}
+    """Retained for compatibility; do not fetch historical linux.do threads."""
+    return {"checked": 0, "filled": 0}
 
 
 def fill(limit: int = MAX_PER_RUN, browser: bool = True) -> dict:
-    # linux.do bodies are read through the shared profile; beside a delivery
-    # holding it they wait for the next pass.
-    out = {"linuxdo": linuxdo(limit) if browser else {"checked": 0, "filled": 0}}
-    if not any(v["filled"] for v in out.values()):
-        print("bodies: 取りに行くものがない")
-    return out
+    print("bodies: 対象ソースなし（linux.do は外部リンクのみ）")
+    return {}

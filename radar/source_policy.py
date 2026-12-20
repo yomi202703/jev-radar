@@ -2,6 +2,15 @@
 from urllib.parse import urlsplit
 
 
+def is_linuxdo_url(url: str) -> bool:
+    """linux.do is link-only, including links stored under another source."""
+    try:
+        host = (urlsplit(url).hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False
+    return host == "linux.do" or host.endswith(".linux.do")
+
+
 def is_github_release_url(url: str) -> bool:
     try:
         parsed = urlsplit(url)

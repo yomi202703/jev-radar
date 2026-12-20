@@ -17,6 +17,30 @@ def when(day):
 
 
 class CoverageTests(TestCase):
+    def test_meta_research_collects_dated_articles_from_current_official_index(self):
+        home = "https://research.meta.ai/"
+        src = next(x for x in org_blogs.feeds() if x["source_id"] == "s_meta_research_blog")
+        self.assertEqual(src["url"], home)
+        articles = [
+            ("muse-glimmer-1-5", "Muse Glimmer 1.5", 18),
+            ("muse-realtime-voice", "Introducing Muse Realtime Voice", 17),
+            ("muse-video2-and-image2", "Introducing Muse Video 2 and Muse Image 2", 16),
+            ("code-proof-for-everybody", "Code Proof For Everybody", 14),
+        ]
+        page = '<a href="/models/"><time datetime="2026-12-19">Dec 19</time><h3>Models</h3></a>'
+        page += '<a href="https://elsewhere.example/blog/other/"><time datetime="2026-12-19">Dec 19</time><h3>Other</h3></a>'
+        page += '<a href="/blog/muse-glimmer-1-5">Image</a>'
+        for slug, title, day in articles:
+            card = f'<a href="/blog/{slug}"><time datetime="2026-12-{day}">Dec {day}</time><h3>{title}</h3></a>'
+            page += card + card
+        with patch.object(org_blogs, "get_text", return_value=page) as get:
+            got = org_blogs._one(src, when(15))
+        get.assert_called_once()
+        self.assertEqual(
+            [(item.url, item.title, item.author, item.posted_at[:10]) for item in got],
+            [(home + "blog/" + slug, title, "Meta", f"2026-12-{day}") for slug, title, day in articles[:3]],
+        )
+
     def test_recovery_and_expiry(self):
         start, retry = coverage.window(when(1), 4, {}, "feed")
         self.assertFalse(retry)

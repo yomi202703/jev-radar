@@ -460,6 +460,15 @@
       ]
     },
     {
+      "key": "vals_ai",
+      "label": "Vals AI",
+      "criteria": "Vals AIが発行した独立評価・ベンチマーク。評価対象の企業による公式発表とは区別する。",
+      "aliases": [
+        "Vals AI"
+      ],
+      "models": []
+    },
+    {
       "key": "cais",
       "label": "CAIS",
       "criteria": "Center for AI Safety (CAIS)。Humanity's Last Exam などの評価と安全性の主張",

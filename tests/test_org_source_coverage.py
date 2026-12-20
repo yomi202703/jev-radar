@@ -41,6 +41,38 @@ class CoverageTests(TestCase):
             [(home + "blog/" + slug, title, "Meta", f"2026-12-{day}") for slug, title, day in articles[:3]],
         )
 
+    def test_ibm_bob_rendered_blog_uses_the_articles_own_date(self):
+        src = next(x for x in org_blogs.feeds() if x["source_id"] == "s_ibm_bob_blog")
+        self.assertTrue(src["render"])
+        article = "https://bob.ibm.com/blog/september-2026-release/"
+        listing = f'<a href="{article}">Run Bob on your own infrastructure</a><a href="/docs/ide/changelog">Docs</a>'
+        post = ('<meta property="og:title" content="Run Bob on your own infrastructure">'
+                '<meta property="article:published_time" content="2026-10-01">')
+        with (patch.object(org_blogs, "get_text", return_value=post) as get,
+              patch.object(org_blogs, "_known", return_value={}),
+              patch.object(org_blogs, "_remember")):
+            got = org_blogs._one(src, datetime(2026, 9, 30, tzinfo=UTC), rendered=listing)
+        get.assert_called_once()
+        self.assertEqual(get.call_args.args[0], article)
+        self.assertEqual([(x.url, x.author, x.posted_at[:10]) for x in got],
+                         [(article, "IBM", "2026-10-01")])
+
+    def test_vals_bob_evaluation_is_a_dated_independent_report(self):
+        src = next(x for x in org_blogs.feeds() if x["source_id"] == "s_vals_evaluation_reports")
+        slug = "/research/ibm-bob-swebench-multimodal"
+        def card(href, date):
+            return (f'<a href="{href}"><div><span>{date}</span><h3>What About Bob?</h3>'
+                    '<p>Independent evaluation.</p></div></a>')
+        page = (card(slug, "12/17/2026") * 2 + card("/research/old", "11/17/2026")
+                + card("https://elsewhere.example/research/bob", "12/17/2026")
+                + '<a href="/research/incidents">Navigation</a>')
+        with patch.object(org_blogs, "get_text", return_value=page) as get:
+            got = org_blogs._one(src, when(10))
+        get.assert_called_once()
+        self.assertEqual([(x.url, x.author, x.posted_at[:10], x.body) for x in got],
+                         [("https://www.vals.ai" + slug, "Vals AI", "2026-12-17",
+                           "Independent evaluation.")])
+
     def test_recovery_and_expiry(self):
         start, retry = coverage.window(when(1), 4, {}, "feed")
         self.assertFalse(retry)

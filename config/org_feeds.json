@@ -470,6 +470,18 @@
     "post_prefix": "/blog/"
   },
   {
+    "source_id": "s_meta_research_blog",
+    "kind": "org_blog",
+    "name": "Meta Research Blog",
+    "url": "https://research.meta.ai/",
+    "org": "Meta",
+    "group_name": "Research",
+    "enabled": 1,
+    "honest_ua": 1,
+    "lookback_days": 30,
+    "blocks": "(?is)<a\\b[^>]*\\shref=\"(?P<href>/blog/[a-z0-9-]+/?)\"[^>]*>(?:(?!</a>).)*?<time\\b[^>]*\\sdatetime=\"(?P<date>\\d{4}-\\d{2}-\\d{2})\"[^>]*>[^<]*</time>(?:(?!</a>).)*?<h(?P<level>[23])\\b[^>]*>(?P<title>(?:(?!</a>).)*?)</h(?P=level)>(?P<body>(?:(?!</a>).)*)</a>"
+  },
+  {
     "source_id": "s_apple_ml_pubs",
     "kind": "org_blog",
     "name": "Apple ML Publications",

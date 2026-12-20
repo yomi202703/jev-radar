@@ -41,3 +41,6 @@ __pycache__/
 !/docs/
 !/_dev/
 !/tests/EVIDENCE.jsonl
+/_dev/farm/controller/
+/_dev/farm/rounds/
+/_dev/farm/records/

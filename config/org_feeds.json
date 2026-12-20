@@ -528,6 +528,33 @@
     "enabled": 1
   },
   {
+    "source_id": "s_ibm_bob_blog",
+    "kind": "org_blog",
+    "name": "IBM Bob Official Blog",
+    "url": "https://bob.ibm.com/blog/",
+    "org": "IBM",
+    "group_name": "Bob",
+    "enabled": 1,
+    "render": 1,
+    "honest_ua": 1,
+    "post_dir": "/blog/",
+    "sparse_index": true,
+    "article_date_only": true,
+    "lookback_days": 30
+  },
+  {
+    "source_id": "s_vals_evaluation_reports",
+    "kind": "tech_report",
+    "name": "Vals AI Evaluation Reports",
+    "url": "https://www.vals.ai/research/evaluations",
+    "org": "Vals AI",
+    "group_name": "Independent evaluations",
+    "enabled": 1,
+    "honest_ua": 1,
+    "lookback_days": 14,
+    "blocks": "(?is)<a\\b[^>]*\\shref=\"(?P<href>/research/[a-z0-9-]+/?)\"[^>]*>(?:(?!</a>).)*?<span\\b[^>]*>\\s*(?P<date>\\d{1,2}/\\d{1,2}/\\d{4})\\s*</span>(?:(?!</a>).)*?<h3\\b[^>]*>(?P<title>(?:(?!</a>).)*?)</h3>\\s*<p\\b[^>]*>(?P<body>(?:(?!</a>).)*?)</p>"
+  },
+  {
     "source_id": "s_salesforce_ai",
     "kind": "org_blog",
     "name": "Salesforce AI Research",

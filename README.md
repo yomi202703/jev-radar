@@ -21,7 +21,7 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 | `run [--cadence fast\|slow]` | 収集・判定・本文取得・分野判定・クラスタを順に実行 |
 | `collect [source...]` | 収集のみ |
 | `classify [--limit N]` | 未判定の項目に Jev をかける |
-| `bodies [--limit N]` | 題名しか無い投稿の本文を取りに行く（linux.do のスレッド） |
+| `bodies [--limit N]` | 互換コマンド（取得対象なし） |
 | `digest [--hours N] [--send --cdp]` | まとめを作る。`--send --cdp` で ChatGPT に送る |
 | `cost` | Jev の料金の内訳（Jev は呼ばない） |
 | `cost --waste` | 払った分が読者に届いたか、届かなかったならなぜかを分ける |
@@ -49,13 +49,13 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 1. secrets に `TYPESAFE_API_KEY`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` を入れる。四つ揃うまで実行は何もせず終わる。
 2. Git Bash で `./seed.sh` を一度走らせる。この PC の DB を暗号化して `seed` リリースに置き、鍵を `STATE_KEY` に入れる。鍵は表示も保存もしない。
 
-ログインの要るソース（`linuxdo`、`theinformation` のトップページ）は Actions では読めない。
+ログインの要るソース（`theinformation` のトップページ）は Actions では読めない。
 
 ## ソース
 
 | ソース | 方式 | 収集 |
 |---|---|---|
-| `linuxdo` | `/latest` の一覧を Jev が読み、スレッドは Discourse の JSON で返信ごと読む。判定は朝の回だけ、いいね10未満は判定しない | 毎時 |
+| ~~`linuxdo`~~ | 新規収集・本文補完・記事掲載は停止。外部リンクのみ | 停止 |
 | `theinformation` | トップページと出版社の Atom フィード | 毎時・日次 |
 | `hf_trending` | HF のトレンド上位30モデルのうち作成30日以内（量子化版・アダプタは除く） | 日次 |
 | `org_blogs` | 公式ブログ（`config/org_feeds.json`）。RSS、一覧ページ、JS 描画、HF のモデル公開、1ページに見出しごとに並ぶ変更履歴（`sections`）、見出しで区切れない変更履歴をパターンで区切る `blocks`（年の省略された日付は上の「October, 2026」見出しか並び順から年を補う）のいずれかで読む。加えて `config/github_orgs.json` の GitHub アカウントで期間内に作られた新規リポジトリ（`gh` のログインで GraphQL、既読は `state/github_seen.json`）。名簿で `ai_only` の付いた会社（AI が本業でない大手のエンタープライズ・半導体企業）は、他のソースと同じ AI 関連度の判定を通った記事だけ届く | 日次 |
@@ -126,11 +126,7 @@ agent・harness・tryout、投稿者の自動転載を Jev に質問しません
 
 ### 本文
 
-題名しか無い投稿は本文を取りに行き、本文が入ってから判定する（`radar/bodies.py`）。
-
-- linux.do：投稿から24時間以内の全スレッドを開く。一覧はいいね数を持たないので、
-  いいね数はスレッドを開いたときに入る。その後でいいね10未満を判定から外す（`store.LINUXDO_MIN_LIKES`）。
-  24時間より古いスレッドは配信の窓の外なので開かない（`bodies.NO_GATE_HOURS`）
+linux.do は外部リンクのみ。スレッド一覧と本文の取得は実行しない。
 
 ### 重複
 
@@ -213,8 +209,8 @@ Jev は入力 $0.042/MTok（出力は無料）。ふだんの1日は $0.11〜0.1
 
 | タスク | 時刻 | 内容 |
 |---|---|---|
-| `jev-radar-hourly` | 毎時 :00 | `-Cadence fast`（収集・判定。linux.do は収集だけ） |
-| `jev-radar-daily` | 07:30 | `-Cadence slow -Digest`（日次ソース・linux.do の判定・配信・discover） |
+| `jev-radar-hourly` | 毎時 :00 | `-Cadence fast`（収集・判定） |
+| `jev-radar-daily` | 07:30 | `-Cadence slow -Digest`（日次ソースの判定・配信・discover） |
 | `jev-radar-evening` | 停止中 | |
 
 - 実行は1本ずつ（`Global\jev-radar-run`）。後から来た回は何もせずに終わる

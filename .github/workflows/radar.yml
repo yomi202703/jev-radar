@@ -15,8 +15,8 @@ run-name: "radar | ${{ github.event_name }} | ${{ github.event.schedule || input
 on:
   schedule:
     - cron: "53 * * * *"    # hourly: fast sources. Off the top of the hour, where GitHub drops scheduled runs under load (:05 never fired on 2026-12-05), and before it: people shift their crons later, not earlier.
-    - cron: "20 2 * * *"     # 11:20 JST: all sources
-    - cron: "20 14 * * *"    # 23:20 JST: all sources
+    - cron: "7 20 * * *"     # 05:07 JST: all sources, trial target ~11:20 publication
+    - cron: "43 9 * * *"     # 18:43 JST: all sources, trial target ~23:20 publication
   workflow_dispatch:
     inputs:
       cadence:
@@ -118,7 +118,7 @@ jobs:
         run: |
           case "$EVENT_NAME:$EVENT_SCHEDULE" in
             "workflow_dispatch:") cadence="$INPUT_CADENCE" ;;
-            "schedule:20 2 * * *"|"schedule:20 14 * * *") cadence=all ;;
+            "schedule:7 20 * * *"|"schedule:43 9 * * *") cadence=all ;;
             "schedule:53 * * * *") cadence=fast ;;
             *) echo "::error title=RADAR_UNKNOWN_TRIGGER::Unrecognized collection trigger"; exit 1 ;;
           esac

@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-b50baeef18bebeff634c5bf1f07dca45",
+  "spec": "docs/specs/field-news-makers.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation 1972aaeca05158c8ca130076d33b3993020d52ca t-ah-b50baeef18bebeff634c5bf1f07dca45 DONE: Landed lane b50baeef-1 at judged head 1972aaeca05158c8ca130076d33b3993020d52ca (lane b50baeef-1)",
+  "summary": "Extend field-news to the other brands of 秋のヘッドフォン祭 and ポタフェス in the exhibitor database, with the reading capacity they need; each of the 180 with a website is on the page or listed with why not.",
+  "summary_date": "2026-12-24",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation 1972aaeca05158c8ca130076d33b3993020d52ca t-ah-b50baeef18bebeff634c5bf1f07dca45 DONE: Landed lane b50baeef-1 at judged head 1972aaeca05158c8ca130076d33b3993020d52ca (lane b50baeef-1)"
+}

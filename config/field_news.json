@@ -2,6 +2,7 @@
   "makers": [
     {
       "name": "final",
+      "shopify": true,
       "read": "page",
       "sitemap": "https://final-inc.com/sitemap.xml",
       "sitemaps": "https://final-inc.com/sitemap_products_*",
@@ -55,6 +56,7 @@
     },
     {
       "name": "ASHIDAVOX",
+      "shopify": true,
       "read": "html",
       "sitemap": "https://ashidavox.shop/sitemap.xml",
       "sitemaps": "https://ashidavox.shop/sitemap_products_*",
@@ -118,6 +120,7 @@
     },
     {
       "name": "Fosi Audio",
+      "shopify": true,
       "read": "html",
       "sitemap": "https://fosiaudio.co.jp/sitemap.xml",
       "sitemaps": "https://fosiaudio.co.jp/sitemap_products_*",
@@ -352,7 +355,8 @@
         "^TE-": "wireless",
         "^CE-": "wired",
         "^WA-": "headphones"
-      }
+      },
+      "exclude": "/product/ac-"
     },
     {
       "name": "radius",
@@ -705,6 +709,2989 @@
         "ワイヤレス": "wireless",
         "ヘッドフォン|ヘッドホン|ヘッドセット": "headphones"
       }
+    },
+    {
+      "name": "64 AUDIO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.mixwave.co.jp/c_audio/item/64-audio.html?paged={page}"
+        }
+      ],
+      "pages": "https://www.mixwave.co.jp/c_audio/item/64-audio/*.html",
+      "fields": {
+        "name": "h1 span.mainTtl",
+        "kind": "h1 span.subTtl",
+        "price": [
+          ".productTab"
+        ],
+        "release": ".productTab",
+        "ended": "h1"
+      },
+      "kinds": {
+        "アンプ(?!内蔵)|リケーブル|用ケーブル|(イヤホン|ヘッドホン|アダプター?)ケーブル|ケーブル$|プレ[ーイ]ヤー|イヤー?(ピース|チップ|パッド)|変換アダプタ|イヤホンケース": null,
+        "ヘッド(ホン|フォン|セット)|(?i:head ?phone)": "headphones",
+        "ワイヤレス|Bluetooth|TWS|(?i:true ?wireless)": "wireless",
+        "イヤ(ホン|フォン|モニ)|インイヤー|インナーイヤー|IEM|イヤーモニター|カナル|(?i:ear ?phone|in-ear|earbud)": "wired"
+      }
+    },
+    {
+      "name": "Beat Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.mixwave.co.jp/c_audio/item/beat-audio.html?paged={page}"
+        }
+      ],
+      "pages": "https://www.mixwave.co.jp/c_audio/item/beat-audio/*.html",
+      "fields": {
+        "name": "h1 span.mainTtl",
+        "kind": "h1 span.subTtl",
+        "price": [
+          ".productTab"
+        ],
+        "release": ".productTab",
+        "ended": "h1"
+      },
+      "kinds": {
+        "アンプ(?!内蔵)|リケーブル|用ケーブル|(イヤホン|ヘッドホン|アダプター?)ケーブル|ケーブル$|プレ[ーイ]ヤー|イヤー?(ピース|チップ|パッド)|変換アダプタ|イヤホンケース": null,
+        "ヘッド(ホン|フォン|セット)|(?i:head ?phone)": "headphones",
+        "ワイヤレス|Bluetooth|TWS|(?i:true ?wireless)": "wireless",
+        "イヤ(ホン|フォン|モニ)|インイヤー|インナーイヤー|IEM|イヤーモニター|カナル|(?i:ear ?phone|in-ear|earbud)": "wired"
+      }
+    },
+    {
+      "name": "Campfire Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.mixwave.co.jp/c_audio/item/campfire-audio.html?paged={page}"
+        }
+      ],
+      "pages": "https://www.mixwave.co.jp/c_audio/item/campfire-audio/*.html",
+      "fields": {
+        "name": "h1 span.mainTtl",
+        "kind": "h1 span.subTtl",
+        "price": [
+          ".productTab"
+        ],
+        "release": ".productTab",
+        "ended": "h1"
+      },
+      "kinds": {
+        "アンプ(?!内蔵)|リケーブル|用ケーブル|(イヤホン|ヘッドホン|アダプター?)ケーブル|ケーブル$|プレ[ーイ]ヤー|イヤー?(ピース|チップ|パッド)|変換アダプタ|イヤホンケース": null,
+        "ヘッド(ホン|フォン|セット)|(?i:head ?phone)": "headphones",
+        "ワイヤレス|Bluetooth|TWS|(?i:true ?wireless)": "wireless",
+        "イヤ(ホン|フォン|モニ)|インイヤー|インナーイヤー|IEM|イヤーモニター|カナル|(?i:ear ?phone|in-ear|earbud)": "wired"
+      },
+      "skip": "(?i)\\bbag\\b|case|ケース|ポーチ"
+    },
+    {
+      "name": "Faudio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.mixwave.co.jp/c_audio/item/faudio.html?paged={page}"
+        }
+      ],
+      "pages": "https://www.mixwave.co.jp/c_audio/item/faudio/*.html",
+      "fields": {
+        "name": "h1 span.mainTtl",
+        "kind": "h1 span.subTtl",
+        "price": [
+          ".productTab"
+        ],
+        "release": ".productTab",
+        "ended": "h1"
+      },
+      "kinds": {
+        "アンプ(?!内蔵)|リケーブル|用ケーブル|(イヤホン|ヘッドホン|アダプター?)ケーブル|ケーブル$|プレ[ーイ]ヤー|イヤー?(ピース|チップ|パッド)|変換アダプタ|イヤホンケース": null,
+        "ヘッド(ホン|フォン|セット)|(?i:head ?phone)": "headphones",
+        "ワイヤレス|Bluetooth|TWS|(?i:true ?wireless)": "wireless",
+        "イヤ(ホン|フォン|モニ)|インイヤー|インナーイヤー|IEM|イヤーモニター|カナル|(?i:ear ?phone|in-ear|earbud)": "wired"
+      }
+    },
+    {
+      "name": "HiBy",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.mixwave.co.jp/c_audio/item/hiby.html?paged={page}"
+        }
+      ],
+      "pages": "https://www.mixwave.co.jp/c_audio/item/hiby/*.html",
+      "fields": {
+        "name": "h1 span.mainTtl",
+        "kind": "h1 span.subTtl",
+        "price": [
+          ".productTab"
+        ],
+        "release": ".productTab",
+        "ended": "h1"
+      },
+      "kinds": {
+        "DAC(?!内蔵)|アンプ(?!内蔵)|リケーブル|用ケーブル|(イヤホン|ヘッドホン|アダプター?)ケーブル|ケーブル$|プレ[ーイ]ヤー|イヤー?(ピース|チップ|パッド)|変換アダプタ|イヤホンケース": null,
+        "ヘッド(ホン|フォン|セット)|(?i:head ?phone)": "headphones",
+        "ワイヤレス|Bluetooth|TWS|(?i:true ?wireless)": "wireless",
+        "イヤ(ホン|フォン|モニ)|インイヤー|インナーイヤー|IEM|イヤーモニター|カナル|(?i:ear ?phone|in-ear|earbud)": "wired"
+      }
+    },
+    {
+      "name": "KOTORI Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.mixwave.co.jp/c_audio/item/kotori-audio.html?paged={page}"
+        }
+      ],
+      "pages": "https://www.mixwave.co.jp/c_audio/item/kotori-audio/*.html",
+      "fields": {
+        "name": "h1 span.mainTtl",
+        "kind": "h1 span.subTtl",
+        "price": [
+          ".productTab"
+        ],
+        "release": ".productTab",
+        "ended": "h1"
+      },
+      "kinds": {
+        "アンプ(?!内蔵)|リケーブル|用ケーブル|(イヤホン|ヘッドホン|アダプター?)ケーブル|ケーブル$|プレ[ーイ]ヤー|イヤー?(ピース|チップ|パッド)|変換アダプタ|イヤホンケース": null,
+        "ヘッド(ホン|フォン|セット)|(?i:head ?phone)": "headphones",
+        "ワイヤレス|Bluetooth|TWS|(?i:true ?wireless)": "wireless",
+        "イヤ(ホン|フォン|モニ)|インイヤー|インナーイヤー|IEM|イヤーモニター|カナル|(?i:ear ?phone|in-ear|earbud)": "wired"
+      }
+    },
+    {
+      "name": "Unique Melody",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.mixwave.co.jp/c_audio/item/unique-melody.html?paged={page}"
+        }
+      ],
+      "pages": "https://www.mixwave.co.jp/c_audio/item/unique-melody/*.html",
+      "fields": {
+        "name": "h1 span.mainTtl",
+        "kind": "h1 span.subTtl",
+        "price": [
+          ".productTab"
+        ],
+        "release": ".productTab",
+        "ended": "h1"
+      },
+      "kinds": {
+        "アンプ(?!内蔵)|リケーブル|用ケーブル|(イヤホン|ヘッドホン|アダプター?)ケーブル|ケーブル$|プレ[ーイ]ヤー|イヤー?(ピース|チップ|パッド)|変換アダプタ|イヤホンケース": null,
+        "ヘッド(ホン|フォン|セット)|(?i:head ?phone)": "headphones",
+        "ワイヤレス|Bluetooth|TWS|(?i:true ?wireless)": "wireless",
+        "イヤ(ホン|フォン|モニ)|インイヤー|インナーイヤー|IEM|イヤーモニター|カナル|(?i:ear ?phone|in-ear|earbud)": "wired"
+      }
+    },
+    {
+      "name": "Kiwi Ears",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://knicom.co.jp/brands/kiwi-ears/"
+        }
+      ],
+      "pages": "https://knicom.co.jp/product/*/",
+      "fields": {
+        "name": "div.product_name",
+        "kind": "section.introduction section.text_area",
+        "price": [
+          "p.price"
+        ],
+        "ended": "div.product_name",
+        "picture": {
+          "select": "ul#slider img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "完全ワイヤレス|TWS": "wireless",
+        "インイヤーモニター": "wired",
+        "ヘッドホン(?!アンプ)|ヘッドフォン(?!アンプ)": "headphones",
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|PELLEPOD|Sonicap|Flex Ear|Midinix|Twin Revive"
+    },
+    {
+      "name": "LETSHUOER",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://knicom.co.jp/brands/letshuoer/"
+        }
+      ],
+      "pages": "https://knicom.co.jp/product/*/",
+      "fields": {
+        "name": "div.product_name",
+        "kind": "section.introduction section.text_area",
+        "price": [
+          "p.price"
+        ],
+        "ended": "div.product_name",
+        "picture": {
+          "select": "ul#slider img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "完全ワイヤレス|TWS": "wireless",
+        "インイヤーモニター": "wired",
+        "ヘッドホン(?!アンプ)|ヘッドフォン(?!アンプ)": "headphones",
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|PELLEPOD|Sonicap|Flex Ear|Midinix|Twin Revive|^DT0\\d"
+    },
+    {
+      "name": "ORIVETI",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://knicom.co.jp/brands/oriveti/"
+        }
+      ],
+      "pages": "https://knicom.co.jp/product/*/",
+      "fields": {
+        "name": "div.product_name",
+        "kind": "section.introduction section.text_area",
+        "price": [
+          "p.price"
+        ],
+        "ended": "div.product_name",
+        "picture": {
+          "select": "ul#slider img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "完全ワイヤレス|TWS": "wireless",
+        "インイヤーモニター": "wired",
+        "ヘッドホン(?!アンプ)|ヘッドフォン(?!アンプ)": "headphones",
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|PELLEPOD|Sonicap|Flex Ear|Midinix|Twin Revive"
+    },
+    {
+      "name": "THIEAUDIO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://knicom.co.jp/brands/thieaudio/"
+        }
+      ],
+      "pages": "https://knicom.co.jp/product/*/",
+      "fields": {
+        "name": "div.product_name",
+        "kind": "section.introduction section.text_area",
+        "price": [
+          "p.price"
+        ],
+        "ended": "div.product_name",
+        "picture": {
+          "select": "ul#slider img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "完全ワイヤレス|TWS": "wireless",
+        "インイヤーモニター": "wired",
+        "ヘッドホン(?!アンプ)|ヘッドフォン(?!アンプ)": "headphones",
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|PELLEPOD|Sonicap|Flex Ear|Midinix|Twin Revive"
+    },
+    {
+      "name": "ZiiGaat",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://knicom.co.jp/brands/ziigaat/"
+        }
+      ],
+      "pages": "https://knicom.co.jp/product/*/",
+      "fields": {
+        "name": "div.product_name",
+        "kind": "section.introduction section.text_area",
+        "price": [
+          "p.price"
+        ],
+        "ended": "div.product_name",
+        "picture": {
+          "select": "ul#slider img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "完全ワイヤレス|TWS": "wireless",
+        "インイヤーモニター": "wired",
+        "ヘッドホン(?!アンプ)|ヘッドフォン(?!アンプ)": "headphones",
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|PELLEPOD|Sonicap|Flex Ear|Midinix|Twin Revive"
+    },
+    {
+      "name": "GRADO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://knicom.co.jp/brands/grado/",
+          "within": "div.panel.is-show"
+        },
+        {
+          "url": "https://knicom.co.jp/brands/grado/",
+          "pages": [
+            "https://knicom.co.jp/product/gt*/",
+            "https://knicom.co.jp/product/ige/",
+            "https://knicom.co.jp/product/ige*/",
+            "https://knicom.co.jp/product/gr*e/",
+            "https://knicom.co.jp/product/gr*x/"
+          ]
+        }
+      ],
+      "pages": "https://knicom.co.jp/product/*/",
+      "fields": {
+        "name": "div.product_name",
+        "kind": "div.product_name",
+        "price": [
+          "p.price"
+        ],
+        "ended": "div.product_name",
+        "picture": {
+          "select": "ul#slider img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "GT\\d": "wireless",
+        "(?i)\\bGR\\d|\\biGe": "wired",
+        ".": "headphones"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|PELLEPOD|Sonicap|Flex Ear|Midinix|Twin Revive",
+      "exclude": "/product/(?:(?:gs|rs|sr|ps)\\d+[ex](?:-balanced)?|gw100x?|gh4|the-?(?:white|hemp)-?headphone[^/]*)/$"
+    },
+    {
+      "name": "BINARY ACOUSTICS",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://mimisola.com/brand/binary-acoustics/"
+        }
+      ],
+      "pages": "https://mimisola.com/product/*/",
+      "fields": {
+        "title": "^(.*?) - ミミソラ",
+        "kind": "title",
+        "price": [
+          "h3.text-right"
+        ],
+        "picture": {
+          "select": "div.swiper-slide img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)ケーブル(?!対応)|cable|イヤー?(ピース|チップ|パッド)|ear ?tips?|アンプ|\\bAMP\\b|DAC|クロック|ケース": null,
+        "ヘッド(ホン|フォン)": "headphones",
+        "TWS|ワイヤレス": "wireless",
+        ".": "wired"
+      }
+    },
+    {
+      "name": "ICE LAB",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://mimisola.com/brand/ice-labs/"
+        }
+      ],
+      "pages": "https://mimisola.com/product/*/",
+      "fields": {
+        "title": "^(.*?) - ミミソラ",
+        "kind": "title",
+        "price": [
+          "h3.text-right"
+        ],
+        "picture": {
+          "select": "div.swiper-slide img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)ケーブル(?!対応)|cable|イヤー?(ピース|チップ|パッド)|ear ?tips?|アンプ|\\bAMP\\b|DAC|クロック|ケース": null,
+        "ヘッド(ホン|フォン)": "headphones",
+        "TWS|ワイヤレス": "wireless",
+        ".": "wired"
+      }
+    },
+    {
+      "name": "SeeAudio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://mimisola.com/brand/see-audio/"
+        }
+      ],
+      "pages": "https://mimisola.com/product/*/",
+      "fields": {
+        "title": "^(.*?) - ミミソラ",
+        "kind": "title",
+        "price": [
+          "h3.text-right"
+        ],
+        "picture": {
+          "select": "div.swiper-slide img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)ケーブル(?!対応)|cable|イヤー?(ピース|チップ|パッド)|ear ?tips?|アンプ|\\bAMP\\b|DAC|クロック|ケース": null,
+        "ヘッド(ホン|フォン)": "headphones",
+        "TWS|ワイヤレス": "wireless",
+        ".": "wired"
+      }
+    },
+    {
+      "name": "aune audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://mimisola.com/brand/aune/"
+        }
+      ],
+      "pages": "https://mimisola.com/product/*/",
+      "fields": {
+        "title": "^(.*?) - ミミソラ",
+        "kind": "title",
+        "price": [
+          "h3.text-right"
+        ],
+        "picture": {
+          "select": "div.swiper-slide img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)アンプ|\\bAMP\\b|DAC|クロック": null,
+        "ヘッド(ホン|フォン)": "headphones",
+        "イヤホン|IEM|インイヤー|(?i:jasper)": "wired"
+      }
+    },
+    {
+      "name": "AZLA",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=53"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|(?i:sedna|fitsense|pom1000)|イヤープラグ"
+    },
+    {
+      "name": "FSF",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=106"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "FitEar",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=101"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "Grell Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=105"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)^TWS": "wireless",
+        ".": "headphones"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "Maestraudio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=88"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|^MAW"
+    },
+    {
+      "name": "Noble Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=100"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)fokus apollo": "headphones",
+        "(?i)fokus": "wireless",
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "SENDY AUDIO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=98"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "headphones"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "qdc",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=85"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|Dragon Ribbon"
+    },
+    {
+      "name": "SHANLING",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.musinltd.com/portal/list/index.html?id=76&page={page}"
+        }
+      ],
+      "pages": "https://www.musinltd.com/portal/article/index.html?id=*&cid=76",
+      "fields": {
+        "name": "div.article-box h2",
+        "kind": "title",
+        "picture": {
+          "select": "div.article-box img",
+          "attr": "src",
+          "match": "/upload/(?!default/20230829/e328250523279)"
+        }
+      },
+      "kinds": {
+        "^HW": "headphones",
+        "^MTW": "wireless",
+        ".": "wired"
+      }
+    },
+    {
+      "name": "iBasso",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.musinltd.com/portal/list/index.html?id=53&page={page}"
+        }
+      ],
+      "pages": "https://www.musinltd.com/portal/article/index.html?id=*&cid=53",
+      "fields": {
+        "name": "div.article-box h2",
+        "kind": "title",
+        "picture": {
+          "select": "div.article-box img",
+          "attr": "src",
+          "match": "/upload/(?!default/20230829/e328250523279)"
+        }
+      },
+      "kinds": {
+        "^SR": "headphones",
+        ".": "wired"
+      }
+    },
+    {
+      "name": "OASEAR",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.musinltd.com/portal/list/index.html?id=451&page={page}"
+        }
+      ],
+      "pages": "https://www.musinltd.com/portal/article/index.html?id=*&cid=451",
+      "fields": {
+        "name": "div.article-box h2",
+        "kind": "title",
+        "picture": {
+          "select": "div.article-box img",
+          "attr": "src",
+          "match": "/upload/(?!default/20230829/e328250523279)"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      }
+    },
+    {
+      "name": "TWISTURA",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.musinltd.com/twistura.html?page={page}"
+        }
+      ],
+      "pages": "https://www.musinltd.com/twistura/*.html",
+      "fields": {
+        "name": "div.article-box h2",
+        "kind": "title",
+        "picture": {
+          "select": "div.article-box img",
+          "attr": "src",
+          "match": "/upload/(?!default/20230829/e328250523279)"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|^String$"
+    },
+    {
+      "name": "Custom Art",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.iidapiano.store/brand/custom-art"
+        }
+      ],
+      "pages": "https://www.iidapiano.store/brand/custom-art/*",
+      "fields": {
+        "title": "^(.*?) 正規取扱",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "NTS Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.iidapiano.store/brand/nts-audio"
+        }
+      ],
+      "pages": "https://www.iidapiano.store/brand/nts-audio/*",
+      "fields": {
+        "title": "^(.*?) 正規取扱",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "Soranik",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.iidapiano.store/brand/soranik"
+        }
+      ],
+      "pages": "https://www.iidapiano.store/brand/soranik/*",
+      "fields": {
+        "title": "^(.*?) 正規取扱",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "Valphonics",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.iidapiano.store/brand/valphonics"
+        }
+      ],
+      "pages": "https://www.iidapiano.store/brand/valphonics/*",
+      "fields": {
+        "title": "^(.*?) 正規取扱",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "TANCHJIM",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://4leaf.jp/tanchjim/",
+          "within": "div.entry-body"
+        }
+      ],
+      "pages": "https://4leaf.jp/*/",
+      "exclude": "4leaf\\.jp/(brands|dealers|contact|corporate|privacy-policy|tanchjim)/$",
+      "fields": {
+        "title": "^(.*?) – 4Leaf",
+        "kind": "title",
+        "picture": {
+          "select": "div.entry-body img",
+          "attr": "src",
+          "match": "/uploads/"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|(?i:^space)"
+    },
+    {
+      "name": "Softears",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://4leaf.jp/softears/",
+          "within": "div.entry-body"
+        }
+      ],
+      "pages": "https://4leaf.jp/*/",
+      "exclude": "4leaf\\.jp/(brands|dealers|contact|corporate|privacy-policy|softears)/$",
+      "fields": {
+        "title": "^(.*?) – 4Leaf",
+        "kind": "title",
+        "picture": {
+          "select": "div.entry-body img",
+          "attr": "src",
+          "match": "/uploads/"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "SIMGOT",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://4leaf.jp/simgot/",
+          "within": "div.entry-body"
+        }
+      ],
+      "pages": "https://4leaf.jp/*/",
+      "exclude": "4leaf\\.jp/(brands|dealers|contact|corporate|privacy-policy|simgot)/$",
+      "fields": {
+        "title": "^(.*?) – 4Leaf",
+        "kind": "title",
+        "picture": {
+          "select": "div.entry-body img",
+          "attr": "src",
+          "match": "/uploads/"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "Hongshu Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://4leaf.jp/hongshu-audio/",
+          "within": "div.entry-body"
+        }
+      ],
+      "pages": "https://4leaf.jp/*/",
+      "exclude": "4leaf\\.jp/(brands|dealers|contact|corporate|privacy-policy|hongshu-audio)/$",
+      "fields": {
+        "title": "^(.*?) – 4Leaf",
+        "kind": "title",
+        "picture": {
+          "select": "div.entry-body img",
+          "attr": "src",
+          "match": "/uploads/"
+        }
+      },
+      "kinds": {
+        ".": "headphones"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "LOOB AUDIO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://loob.jp/products/",
+          "within": "div.entry-body"
+        }
+      ],
+      "pages": "https://loob.jp/*/",
+      "fields": {
+        "title": "^(.*?) - LOOB AUDIO",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|^Spiral$"
+    },
+    {
+      "name": "Cayin",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://en.cayin.cn/class/7/14.html"
+        }
+      ],
+      "pages": "https://en.cayin.cn/features/7/14/*.html",
+      "fields": {
+        "title": "^In-ear Monitors_([^_]+)_",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "/ueditor"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      }
+    },
+    {
+      "name": "UNCOMMON",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://kopek.jp/brands/uncommon/"
+        }
+      ],
+      "pages": "https://kopek.jp/brands/uncommon/",
+      "fields": {
+        "name": "h4#pdh-1",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "headphones"
+      }
+    },
+    {
+      "name": "Dekoni Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.miyaji.co.jp/DekoniAudio/category.php?category=headphone"
+        }
+      ],
+      "pages": "https://www.miyaji.co.jp/DekoniAudio/product.php?item=DEKONI*",
+      "fields": {
+        "title": "\\| (.*?) \\|",
+        "kind": "title",
+        "picture": {
+          "select": "div#center img",
+          "attr": "src",
+          "match": "img/item/"
+        }
+      },
+      "kinds": {
+        ".": "headphones"
+      }
+    },
+    {
+      "name": "MEE audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.miyaji.co.jp/MID/C-audio/brand.php?brand=MEE%20audio"
+        }
+      ],
+      "pages": "https://www.miyaji.co.jp/MID/C-audio/item.php?item=*",
+      "fields": {
+        "title": "^(.*?) - MEE audio",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "i/item/"
+        }
+      },
+      "skip": "(?i)cable|^Connect",
+      "kinds": {
+        "(?i)^KIDJAMZ KJ(55|65)|SHARE": "headphones",
+        "^BT|MATRIX CINEMA": "wireless",
+        "(?i)\\bair\\b|wireless": "wireless",
+        ".": "wired"
+      }
+    },
+    {
+      "name": "Nakamichi",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://k-garage.kikutani.co.jp/brand/nakamichi/"
+        }
+      ],
+      "pages": "https://k-garage.kikutani.co.jp/products/*/",
+      "fields": {
+        "title": "^(.*?)｜",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "PRODUCTS[-_]"
+        }
+      },
+      "kinds": {
+        "ヘッドホン(?!アンプ)": "headphones"
+      }
+    },
+    {
+      "name": "ULTRASONE",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://k-garage.kikutani.co.jp/brand/ultrasone/"
+        }
+      ],
+      "pages": "https://k-garage.kikutani.co.jp/products/*/",
+      "fields": {
+        "title": "^(.*?)｜",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "PRODUCTS[-_]"
+        }
+      },
+      "kinds": {
+        "アンプ": null,
+        "ヘッドホン|SIGNATURE": "headphones"
+      }
+    },
+    {
+      "name": "sloflo",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.ndics.com/brands/sloflo/"
+        }
+      ],
+      "pages": "https://www.ndics.com/brands/sloflo/",
+      "fields": {
+        "title": "^(.*?) \\| ",
+        "kind": "title",
+        "picture": {
+          "select": "div.img img",
+          "attr": "src",
+          "match": "/sloflo/(?!Logo)"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      }
+    },
+    {
+      "name": "AFUL",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://aful.jp/index.html"
+        }
+      ],
+      "pages": "https://aful.jp/*.html",
+      "fields": {
+        "name": "title",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "exclude": "(index|about_us)\\.html$",
+      "skip": "(?i)snowy"
+    },
+    {
+      "name": "DUNU",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://dunu.jp/earphones.html"
+        },
+        {
+          "url": "https://dunu.jp/headphones.html"
+        }
+      ],
+      "pages": "https://dunu.jp/*.html",
+      "fields": {
+        "name": "h1",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "assets/(?!.*logo)"
+        }
+      },
+      "kinds": {
+        "DAC|ケーブル|CD": null,
+        "ヘッドフォン|ヘッドホン": "headphones",
+        "ワイヤレス": "wireless",
+        "イヤホン": "wired"
+      },
+      "exclude": "(products|index|earphones|headphones|audio-accessories)\\.html$"
+    },
+    {
+      "name": "AKG",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://marketing.hibino.co.jp/akg/82/"
+        },
+        {
+          "url": "https://marketing.hibino.co.jp/akg/83/"
+        }
+      ],
+      "pages": "https://marketing.hibino.co.jp/akg/*.html",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "item_page/thumbnail"
+        }
+      },
+      "kinds": {
+        ".": "headphones"
+      }
+    },
+    {
+      "name": "Cleer",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.cleeraudio.jp/products/"
+        }
+      ],
+      "pages": "https://www.cleeraudio.jp/products/*/",
+      "fields": {
+        "name": "h1",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "wp-content/uploads/[^\"]*\\.(jpg|png|webp)"
+        }
+      },
+      "kinds": {
+        ".": "wireless"
+      }
+    },
+    {
+      "name": "HIFIMAN",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://hifiman.jp/products/"
+        }
+      ],
+      "pages": "https://hifiman.jp/products/detail/*",
+      "fields": {
+        "name": "div.goodname_w h1",
+        "kind": "div.goodname_w",
+        "price": [
+          "div.goodname_w h2"
+        ],
+        "picture": {
+          "select": "li img",
+          "attr": "src",
+          "match": "attachments|product_images"
+        }
+      },
+      "kinds": {
+        "^(アンプ|ケーブル)": null,
+        "ヘッドフォン|ヘッドホン": "headphones",
+        "(?i)wireless|TWS|ワイヤレス": "wireless",
+        "イヤホン": "wired"
+      }
+    },
+    {
+      "name": "Melody Wings",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://melodywings.jp/"
+        }
+      ],
+      "pages": "https://melodywings.jp/*.html",
+      "fields": {
+        "name": "h1",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "exclude": "(about_us|form|privacy|news\\d*)\\.html$"
+    },
+    {
+      "name": "NUARL",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://nuarl.com/truewireless/"
+        },
+        {
+          "url": "https://nuarl.com/wired/"
+        }
+      ],
+      "pages": "https://nuarl.com/*/",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "topbg"
+        },
+        "price": [
+          "div.spec_info p.price"
+        ]
+      },
+      "kinds": {
+        "完全ワイヤレス": "wireless",
+        "有線": "wired",
+        ".": "wireless"
+      },
+      "exclude": "nuarl\\.com/(truewireless|wired|accessory|accessories|app|about|dealer|contact|backtomusic|discontinued|information|privacy|zh|en)/$"
+    },
+    {
+      "name": "QoA",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://qoa.jp/products.html"
+        }
+      ],
+      "pages": "https://qoa.jp/*.html",
+      "fields": {
+        "name": "h1",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "exclude": "(index|products|form|qoa|earplug)\\.html$",
+      "skip": "ケーブル"
+    },
+    {
+      "name": "STAX",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://stax.co.jp/product/"
+        }
+      ],
+      "pages": "https://stax.co.jp/product/*/",
+      "fields": {
+        "title": "^(.*?) \\| STAX",
+        "kind": "title",
+        "price": [
+          "p.top_sub_title"
+        ],
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "wp-content/uploads/[^\"]*\\.jpg"
+        }
+      },
+      "kinds": {
+        "^SRM|^PIM|^UIM|^CES|アクセサリ|スタンド|ケーブル|パッド|カバー": null,
+        "^SRS|^SR-": "headphones"
+      },
+      "exclude": "/accessory/$"
+    },
+    {
+      "name": "Technics",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://jp.technics.com/products/headphone/"
+        }
+      ],
+      "pages": [
+        "https://jp.technics.com/products/headphone/*/",
+        "https://jp.technics.com/products/tws/*/",
+        "https://jp.technics.com/products/tz700/"
+      ],
+      "fields": {
+        "title": "(EAH-[A-Z0-9]+)",
+        "kind": "title",
+        "picture": [
+          {
+            "select": "meta",
+            "attr": "content",
+            "match": "^https://jp\\.technics\\.com/products/.*\\.(?:jpg|png)$"
+          },
+          {
+            "select": "figure img",
+            "attr": "src"
+          }
+        ]
+      },
+      "kinds": {
+        "ヘッドホン": "headphones",
+        "ワイヤレス": "wireless",
+        "インサイドホン": "wired",
+        ".": "wireless"
+      }
+    },
+    {
+      "name": "Victor",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://online-store.jvckenwood.com/c/headphone/jvc-victor-headphone?page={page}&sort=priority"
+        }
+      ],
+      "pages": "https://online-store.jvckenwood.com/c/headphone/jvc-victor-headphone/ha-*",
+      "fields": {
+        "title": "^(.*?)(?:\\s*\\||\\s+JVCケンウッドストア)",
+        "kind": "title",
+        "price": [
+          "div.fs-c-productPrices--productDetail span.fs-c-productPrice__main__price"
+        ]
+      },
+      "kinds": {
+        "インナーイヤー": "wired",
+        "ヘッドセット": "wireless",
+        "ヘッドホン": "headphones",
+        "ワイヤレス": "wireless",
+        "イヤホン": "wired"
+      }
+    },
+    {
+      "name": "UCOTECH",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://ucotech.jp/index.html"
+        }
+      ],
+      "pages": "https://ucotech.jp/*.html",
+      "fields": {
+        "name": "title",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "exclude": "(index|about_us|ucofit)\\.html$"
+    },
+    {
+      "name": "MotherAudio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.motheraudio.com/earphones.php"
+        }
+      ],
+      "pages": "https://www.motheraudio.com/item.php?name=*",
+      "fields": {
+        "title": "^(.*?) \\| MotherAudio",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "img/product/"
+        }
+      },
+      "kinds": {
+        "ワイヤレス|(?i:wireless)|MET": "wireless",
+        "イヤホン": "wired"
+      }
+    },
+    {
+      "name": "Rossi & Wing",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.rossiandwing.jp/"
+        }
+      ],
+      "pages": "https://www.rossiandwing.jp/products/*.html",
+      "fields": {
+        "title": "^(.*?) [|｜] ",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "wired"
+      }
+    },
+    {
+      "name": "戈聲 / GothamProAudio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.gothamproaudio.com/lukluk/"
+        }
+      ],
+      "pages": "https://www.gothamproaudio.com/lukluk/*/",
+      "fields": {
+        "title": "^(.*?) &?[–-] ",
+        "kind": "title",
+        "picture": {
+          "select": "a > img.attachment-medium_large",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wireless"
+      }
+    },
+    {
+      "name": "Weston Audio",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://kanjitsu.com/product-brand/westone-audio/",
+          "browser": true,
+          "wait": "a[href*='/product/']"
+        }
+      ],
+      "pages": "https://kanjitsu.com/product/*/",
+      "fields": {
+        "title": "^(.*?) - Westone",
+        "kind": "title",
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "wp-content/uploads/(?!.*logo)"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|tip|チップ|true-?fit|EPIC"
+    },
+    {
+      "name": "ピヤホン",
+      "read": "browser",
+      "lists": [
+        {
+          "url": "https://pgoods.jp/",
+          "browser": true,
+          "wait": "a[href*='/product/']"
+        }
+      ],
+      "pages": "https://pgoods.jp/product/*",
+      "fields": {
+        "name": "h1",
+        "kind": "h1",
+        "price": [
+          "h2"
+        ],
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "images.microcms-assets.io"
+        }
+      },
+      "kinds": {
+        "ケーブル|イヤーピース|ケース": null,
+        "ピッドホン": "headphones",
+        "有線": "wired",
+        ".": "wireless"
+      },
+      "hosts": [
+        "pi-items.microcms.io"
+      ]
+    },
+    {
+      "name": "ACTIVO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/activo/"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "release": "#textArea",
+        "price": [
+          "#textArea"
+        ],
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src",
+          "match": "."
+        }
+      },
+      "kinds": {
+        "BR01": null,
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "intime",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://intime-acoustic.jp/?mode=cate&cbid=2230321&csid=1&sort=n"
+        },
+        {
+          "url": "https://intime-acoustic.jp/?mode=cate&cbid=2230321&csid=2&sort=n"
+        }
+      ],
+      "pages": "https://intime-acoustic.jp/?pid=*",
+      "fields": {
+        "name": "h2.product-name",
+        "kind": "h2.product-name",
+        "price": [
+          "ul.product-order-price li"
+        ]
+      },
+      "kinds": {
+        "DAC|ケーブル|イヤー?ピース|ステッカー|Tシャツ|ポーチ|フィルター|ドライバー": null,
+        ".": "wired"
+      }
+    },
+    {
+      "name": "TAGO STUDIO",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://tagostudio.com/headphones/index.php"
+        }
+      ],
+      "pages": "https://tagostudio.com/headphones/*.php",
+      "fields": {
+        "name": "div.name",
+        "kind": "div.name",
+        "price": [
+          "div.price"
+        ]
+      },
+      "kinds": {
+        ".": "headphones"
+      },
+      "exclude": "(index|works|accessory|stores|contact|law|terms|privacy|oze)\\.php$"
+    },
+    {
+      "name": "Juzear",
+      "read": "html",
+      "pages": "https://mimisola.com/product/juzear*/",
+      "fields": {
+        "title": "^(.*?) - ミミソラ",
+        "kind": "title",
+        "price": [
+          "h3.text-right"
+        ],
+        "picture": {
+          "select": "div.swiper-slide img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)ケーブル(?!対応)|cable|イヤー?(ピース|チップ|パッド)|ear ?tips?|アンプ|\\bAMP\\b|DAC|クロック|ケース": null,
+        "ヘッド(ホン|フォン)": "headphones",
+        "TWS|ワイヤレス": "wireless",
+        ".": "wired"
+      },
+      "sitemap": "https://mimisola.com/product-sitemap.xml",
+      "skip": "(?i)イヤーチップ|ケーブル単品"
+    },
+    {
+      "name": "TANGZU",
+      "read": "html",
+      "pages": "https://mimisola.com/product/tangzu*/",
+      "fields": {
+        "title": "^(.*?) - ミミソラ",
+        "kind": "title",
+        "price": [
+          "h3.text-right"
+        ],
+        "picture": {
+          "select": "div.swiper-slide img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)ケーブル(?!対応)|cable|イヤー?(ピース|チップ|パッド)|ear ?tips?|アンプ|\\bAMP\\b|DAC|クロック|ケース": null,
+        "ヘッド(ホン|フォン)": "headphones",
+        "TWS|ワイヤレス": "wireless",
+        ".": "wired"
+      },
+      "sitemap": "https://mimisola.com/product-sitemap.xml",
+      "skip": "(?i)イヤーチップ|ケーブル単品"
+    },
+    {
+      "name": "MUSE HIFI",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://mimisola.com/brand/muse-hifi/"
+        }
+      ],
+      "pages": "https://mimisola.com/product/*/",
+      "fields": {
+        "title": "^(.*?) - ミミソラ",
+        "kind": "title",
+        "price": [
+          "h3.text-right"
+        ],
+        "picture": {
+          "select": "div.swiper-slide img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        "(?i)\\bME1\\b|イヤホン": "wired"
+      }
+    },
+    {
+      "name": "AIAIAI",
+      "read": "html",
+      "sitemap": "https://aiaiai.audio/sitemap.xml",
+      "pages": "https://aiaiai.audio/headphones/*",
+      "exclude": "/(dj-headphones|studio-headphones|tma-2-parts|a04-hardcase[^/]*|collaborate-with-us|unit-4[^/]*|tma-2-kntxt-edition)$",
+      "fields": {
+        "title": "^([^|]+?)(?: Modular Headphones)?\\s*\\|",
+        "kind": "title"
+      },
+      "kinds": {
+        ".": "headphones"
+      },
+      "currency": "USD",
+      "skip": "^Page not found$"
+    },
+    {
+      "name": "水月雨 / MOONDROP",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://moondroplab.com/en/iems",
+          "within": "div.page-products-content-items-list-wrqp"
+        },
+        {
+          "url": "https://moondroplab.com/en/headphones",
+          "within": "div.page-products-content-items-list-wrqp"
+        },
+        {
+          "url": "https://moondroplab.com/en/tws",
+          "within": "div.page-products-content-items-list-wrqp"
+        }
+      ],
+      "pages": "https://moondroplab.com/en/products/*",
+      "fields": {
+        "title": "^(?:MOONDROP )?(.*?) \\| MOONDROP",
+        "kind": "title"
+      },
+      "currency": "USD",
+      "kinds": {
+        "(?i)true wireless|\\bTWS\\b|\\bOWS\\b|bluetooth": "wireless",
+        "(?i)in-?ear|\\bIEMs?\\b|earphones?|earbuds?": "wired",
+        "(?i)headphones?": "headphones"
+      }
+    },
+    {
+      "name": "SENNHEISER",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.sennheiser.com/ja-jp/catalog/products/headphones",
+          "browser": true,
+          "wait": "a[class*='product-card'][href*='/catalog/products/headphones/']"
+        }
+      ],
+      "pages": "https://www.sennheiser.com/ja-jp/catalog/products/headphones/*/*",
+      "fields": {
+        "name": "h1",
+        "kind": "title",
+        "picture": {
+          "select": "main img",
+          "attr": "src",
+          "match": "Product_shot"
+        }
+      },
+      "kinds": {
+        "(?i)in-?ear|\\bIE ?\\d": "wired",
+        ".": "headphones"
+      }
+    },
+    {
+      "name": "SIVGA",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.sivgaaudio.com/products?cate=1"
+        },
+        {
+          "url": "https://www.sivgaaudio.com/products?cate=2"
+        },
+        {
+          "url": "https://www.sivgaaudio.com/products?cate=3"
+        }
+      ],
+      "pages": "https://www.sivgaaudio.com/product_d?id=*",
+      "fields": {
+        "name": "div.model_content",
+        "kind": "p.product_title"
+      },
+      "kinds": {
+        "(?i)\\bTWS\\b|wireless|\\bOWS\\b": "wireless",
+        "(?i)\\bIEMs?\\b|in-ear|earbuds?|earphones?": "wired",
+        "(?i)headphones?": "headphones"
+      }
+    },
+    {
+      "name": "ZMF headphones",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.bright-tone.com/pages/176.html",
+          "within": "table.auto-style5"
+        }
+      ],
+      "pages": "https://www.bright-tone.com/pages/*.html",
+      "fields": {
+        "name": "h1.title",
+        "kind": "h1.title",
+        "picture": {
+          "select": "div.img img",
+          "attr": "src",
+          "match": "/data/pages/"
+        }
+      },
+      "kinds": {
+        ".": "headphones"
+      },
+      "skip": "(?i)aegis|salire|cable|pad|パッド|stabilized|スタビライズ|特殊加工"
+    },
+    {
+      "name": "FlipEars",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://flipears.com/universal/"
+        },
+        {
+          "url": "https://flipears.com/custom/"
+        }
+      ],
+      "pages": "https://flipears.com/product/*/",
+      "fields": {
+        "title": "^([^|]+?) \\|",
+        "kind": "title",
+        "price": [
+          "p.price span.woocommerce-Price-amount"
+        ],
+        "picture": {
+          "select": "img",
+          "attr": "src",
+          "match": "Product_thumb|-FP\\."
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "currency": "USD"
+    },
+    {
+      "name": "VISION EARS",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://vision-ears.de/en/products"
+        }
+      ],
+      "pages": [
+        "https://vision-ears.de/en/products/custom-line/*",
+        "https://vision-ears.de/en/products/premium-line/*",
+        "https://vision-ears.de/en/products/go-live"
+      ],
+      "fields": {
+        "title": "^([^:]+?)(?: Custom In-Ears| by VISION EARS)?:",
+        "kind": "title",
+        "picture": {
+          "select": "img.object-cover",
+          "attr": "src",
+          "match": "/uploads/"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      }
+    },
+    {
+      "name": "Saint XIII",
+      "read": "html",
+      "lists": [
+        {
+          "url": "https://www.aiuto-jp.co.jp/products/maker.php?id=102"
+        }
+      ],
+      "pages": "https://www.aiuto-jp.co.jp/products/product_*.php",
+      "fields": {
+        "title": "^([^｜]+)｜",
+        "kind": "title",
+        "price": [
+          "#textArea"
+        ],
+        "release": "#textArea",
+        "picture": {
+          "select": "div.photo img",
+          "attr": "src"
+        }
+      },
+      "kinds": {
+        ".": "wired"
+      },
+      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)"
+    },
+    {
+      "name": "ROSESELSA",
+      "read": "browser",
+      "lists": [
+        {
+          "url": "https://roseselsa.com/",
+          "browser": true,
+          "wait": "a[href*='/products/']"
+        }
+      ],
+      "pages": "https://roseselsa.com/products/*",
+      "fields": {
+        "name": "h1",
+        "kind": "p.detail-description"
+      },
+      "kinds": {
+        "头戴": "headphones",
+        "有线|圈铁|动圈|平板": "wired",
+        "耳夹|开放|无线|降噪|蓝牙|耳挂": "wireless"
+      },
+      "hosts": [
+        "api-internal.rosetechnic.com",
+        "gd2-cdn.rosetechnic.com"
+      ]
+    }
+  ],
+  "left_out": [
+    {
+      "brand": "ONIX",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, musinltd.com/onix.html, both pages",
+          "met": "players, converter amplifiers, cases, cables and adapters; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "TOPPING",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's pages of the brand, musinltd.com/topping.html and /topping-pro.html",
+          "met": "converters, amplifiers, audio interfaces and a cable; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "MUSIN ORIGINAL",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, musinltd.com/musin-original.html",
+          "met": "pouches, cases, a stand, a cloth and a shoulder strap; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "AUDMA",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, iidapiano.store/brand/audma",
+          "met": "two headphone amplifiers, Maestro HPA1 and Brioso PHPA1; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Heritage Audio",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, hookup.co.jp/products/heritage-audio",
+          "met": "28 products of studio equipment, a headphone matching amplifier among them; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "IK Multimedia",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, hookup.co.jp/products/ik-multimedia",
+          "met": "49 products of interfaces, speakers, pedals and software; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Lynx Studio Technology",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, hookup.co.jp/products/lynx-studio-technology",
+          "met": "6 products of converters and audio interfaces; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Rupert Neve Designs",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, hookup.co.jp/products/rupert-neve-designs",
+          "met": "30 products of studio equipment, a headphone amplifier among them; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "sE Electronics",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, hookup.co.jp/products/se-electronics",
+          "met": "56 products of microphones and their accessories; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Universal Audio",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, hookup.co.jp/products/universal-audio",
+          "met": "68 products of microphones, interfaces and effects; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "SANGEAN",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, kopek.jp/brands/sangean/",
+          "met": "a radio maker; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "TRIODE",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the maker's own page of its brand, triode.co.jp/brand/triode/index.html",
+          "met": "amplifiers, a CD player and tubes; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "YBA",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, bright-tone.com/pages/241.html",
+          "met": "amplifiers, converters and players; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Crosszone",
+      "reason": "one page describes all its headphones, so there is no product page to read",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, triode.co.jp/brand/crosszone/crosszone.html",
+          "met": "CZ-1, CZ-10 and CZ-8A as sections of one page, linking to no page per model"
+        },
+        {
+          "way": "the maker's own site, crosszone-audio.com",
+          "met": "HTTP 503 to robots.txt; refused, not asked again"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "em",
+      "reason": "its product pages give no price, picture or name a reader can find on more than one page",
+      "tried": [
+        {
+          "way": "electrify-music.jp: robots.txt, sitemaps, a product page in its own HTML",
+          "met": "robots.txt allows all; 13 pages in one sitemap, 6 under /products/; a product page is an empty script shell with no JSON-LD"
+        },
+        {
+          "way": "the page's data, window.__pinia",
+          "met": "ids only"
+        },
+        {
+          "way": "the browser with the maker's host only",
+          "met": "0 characters: the page's data comes from storage.googleapis.com"
+        },
+        {
+          "way": "the browser with that host allowed",
+          "met": "a name and a kind under a per-page data-s-<id> attribute; no price, 発売日 or product picture, no selector that finds the name on more than one page"
+        },
+        {
+          "way": "the importer's site emilai.co.jp and its Shopify store store.emilai.co.jp",
+          "met": "a corporate page; a store listing one product of em, a mobile battery, and neither earphone"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "愛達声 / Adastracoustic",
+      "reason": "no site of the brand was found",
+      "tried": [
+        {
+          "way": "the exhibitor database's link, earhug.jp: robots.txt, sitemaps, home page",
+          "met": "ミミハグ's site; it does not mention the brand"
+        },
+        {
+          "way": "the fair's page on potafes.com",
+          "met": "describes the brand; names no product or site"
+        },
+        {
+          "way": "web searches for the names in Japanese, English and Chinese",
+          "met": "no page of the brand"
+        },
+        {
+          "way": "e☆イヤホン's searches for both names",
+          "met": "other brands only"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "COMPLY",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "comply.jp: robots.txt, the sitemap of 6 pages, the home page and /type/",
+          "met": "foam ear tips and ear pads only"
+        },
+        {
+          "way": "the global store complyfoam.com, 68 products in its product sitemap",
+          "met": "tips, cases, kits, pads and hearing protection"
+        },
+        {
+          "way": "complyaudio.com",
+          "met": "does not resolve"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "CHORD",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "chordelectronics-mobile.jp: robots.txt, the sitemap of 43 pages, /products/, news",
+          "met": "converters and streamers only"
+        },
+        {
+          "way": "chordelectronics.co.uk, both hosts",
+          "met": "closed the connection"
+        },
+        {
+          "way": "a web search",
+          "met": "no headphones of this maker"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "ミミハグ",
+      "reason": "a shop's ear-health project and media, which sells and makes no product",
+      "tried": [
+        {
+          "way": "earhug.jp: robots.txt, the sitemap of one page, the home page; the fair's page",
+          "met": "no product"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "iFi audio",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "ifi-audio.com: robots.txt, 11 sitemaps, the product sitemap of 73 products, 29 collections, five product JSON files, a product page",
+          "met": "converters, amplifiers, streamers, adapters, ear plugs and accessories"
+        },
+        {
+          "way": "the importer's ifiaudio.jp: robots.txt, sitemaps, 56 products, its headphones category",
+          "met": "headphone amplifiers; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "Audioengine",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "audioengine.com: robots.txt and the sitemap",
+          "met": "HTTP 403; refused, not asked again"
+        },
+        {
+          "way": "the importer's brand pages on kopek.jp and its shop superkopek.jp, 22 products",
+          "met": "speakers, subwoofers, converters, amplifiers and stands"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "LINSOUL",
+      "reason": "a shop of other makers' products; left out by the owner",
+      "tried": [
+        {
+          "way": "linsoul.com: robots.txt, sitemap index, the product sitemap of 799 products, collections, product pages and Shopify product files",
+          "met": "15 of 799 products carry its own name, one of them an earphone; the rest are other makers' at shop prices in USD, so reading it would show some 380 products under the wrong maker, those of makers with their own entry among them"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "brand": "BLUESOUND",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the importer's page of the brand, pdn.co.jp/bluesound/bluesound.html",
+          "met": "network players, amplifiers and speakers; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "GOURD",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the maker's site gourdproduct.com",
+          "met": "audio and USB cables and connectors; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Luxsin audio",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the maker's Japanese site luxsinaudio.jp",
+          "met": "two converter headphone amplifiers, X8 and X9; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "onso",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the brand's site onsoproject.com",
+          "met": "cables only; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "mimimamo",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the maker's site mimimamo.com",
+          "met": "headphone covers; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "musashino LABEL",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the maker's page cmpg.co.jp/musashino",
+          "met": "cases, pouches, bags, cables and covers for players and earphones; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "TEAC",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the maker's site teac.jp/jp: its categories",
+          "met": "series of players, amplifiers, turntables, console and software; no category of headphones or earphones"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Moeetech",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the maker's site moee.tech",
+          "met": "keyboards, switches, bags and the Glitter Opera converter; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Eloit",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, mimisola.com/brand/divinus/",
+          "met": "five ear tips; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "YONGSE CABLES",
+      "reason": "no headphones or earphones",
+      "tried": [
+        {
+          "way": "the distributor's page of the brand, mimisola.com/brand/yongse/",
+          "met": "four cables; no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "GREEN FUNDING",
+      "reason": "not a maker: a crowdfunding service",
+      "tried": [
+        {
+          "way": "the service's site greenfunding.jp",
+          "met": "a crowdfunding service; it makes no product of its own"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "NeSTREAM LIVE",
+      "reason": "not a maker: a streaming service",
+      "tried": [
+        {
+          "way": "the site nestreamlive.radius.co.jp",
+          "met": "a live streaming service; it makes no headphone or earphone"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Qobuz",
+      "reason": "not a maker: a music streaming service",
+      "tried": [
+        {
+          "way": "qobuz.com/jp-ja/discover",
+          "met": "robots.txt forbids the reader and Claude; a music streaming service"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Nothing",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's Japanese site jp.nothing.tech",
+          "met": "robots.txt allows it; a Shopify store (its product pages serve cdn.shopify.com and its collections)"
+        },
+        {
+          "way": "a distributor's page of the brand, searched for",
+          "met": "none found: the maker sells in Japan itself and through marketplaces"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "SHOKZ",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's Japanese site jp.shokz.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "the Japanese distributor Focal Point's own shop, focalstore.jp/shokz/",
+          "met": "HTTP 429 on 2026-12-24; not asked again"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "GRAPHT",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's store store.grapht.tokyo",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "the maker's company site grapht.tokyo and its /product/ page",
+          "met": "robots.txt allows it; no headphone or earphone page: two news entries on a panel and a phone case, and links to the store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Brise Audio",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site briseaudio.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "a distributor's page, searched for",
+          "met": "none: the maker sells itself"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Brise Works",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site briseaudio.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "a distributor's page, searched for",
+          "met": "none: the maker sells itself"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "カナルワークス",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site canalworks.jp",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "a distributor's page, searched for",
+          "met": "none: the maker sells itself"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Hi-Unit",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site hi-unit.jp",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "www.hi-unit.jp",
+          "met": "TLS handshake failure"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "null audio",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site null-audio.com/ja-jp",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "a distributor's page, searched for",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Meze Audio",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's sites mezeaudio.com and mezeaudio.jp",
+          "met": "both Shopify stores"
+        },
+        {
+          "way": "the Japanese distributor's brand page kanjitsu.com/brands/",
+          "met": "robots.txt allows it; it only links to mezeaudio.jp"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "DITA",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "ditaaudio-japan.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "the maker's site ditaaudio.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "the former distributor aiuto-jp.co.jp",
+          "met": "no brand page for DITA in its list of brands"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Astrotec",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site astrotecglobal.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "astrotec.cn and astrotecaudio.com",
+          "met": "no such host"
+        },
+        {
+          "way": "a Japanese distributor's page, searched for",
+          "met": "retailers and a 2014 news article only"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Panther Audio",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site panther-audio.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Nostalgia Audio",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site nostalgiaaudio.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "EFFECT AUDIO",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site effectaudio.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Ultimate Ears",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker's site pro.ultimateears.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "e☆イヤホン・ラボ",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "e☆イヤホン's own page of the label, e-earphone.jp/blogs/feature/e-earphone-lab",
+          "met": "a Shopify store; the label has no other site"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "SGENE",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker and distributor's page itohya.jp/pages/sgene",
+          "met": "a Shopify store; the brand is its own label and has no other site"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "SoundsGood",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the maker and distributor's page itohya.jp/pages/soundsgood",
+          "met": "a Shopify store; the brand is its own label and has no other site"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Whizzer",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the distributor's page itohya.jp/pages/whizzer",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "the maker's site whizzer-tec.com",
+          "met": "an application for tuning its devices, drawn by script; no product pages; a browser load timed out"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "SOSO.LABO",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the distributor's page 01diverse.jp/collections/soso-labo",
+          "met": "a Shopify store; it answered HTTP 429 on 2026-12-24"
+        },
+        {
+          "way": "the maker's own site, searched for",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Sam&Johnny",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the distributor's page 01diverse.jp/collections/sam-johnny",
+          "met": "a Shopify store; it answered HTTP 429 on 2026-12-24"
+        },
+        {
+          "way": "the maker's own site, searched for",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Melodic Artification",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the distributor's page 01diverse.jp/collections/melodic-artification",
+          "met": "a Shopify store; it answered HTTP 429 on 2026-12-24"
+        },
+        {
+          "way": "the maker's own site, searched for",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "FORTÉ EARS",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the distributor's page audiopassion.jp/blogs/brandblog/whats-forte-ears",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "the maker's site forteears.com",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "oriolus.jp",
+          "met": "a parked domain offered for sale"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "AAW",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "advancedacousticwerkes.com, advancedacousticwerkes.com.sg, aaw.sg, aaw-audio.com",
+          "met": "no such host"
+        },
+        {
+          "way": "null-audio.com's page of cables for the brand's earphones",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Jomo Audio",
+      "reason": "the maker's site forbids Claude in robots.txt; its Japanese distributor is a Shopify store",
+      "tried": [
+        {
+          "way": "the maker's site jomoaudio.com",
+          "met": "robots.txt forbids ClaudeBot, Claude-Web and anthropic-ai"
+        },
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Lark Studio",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "lark-studios.com and lark-studio.com",
+          "met": "certificates for another host"
+        },
+        {
+          "way": "larkstudio.hk, larkstudiohk.com",
+          "met": "an architect's studio and a printer, not the brand"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "HUM",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "humsoundlab.com, humstudio.hk",
+          "met": "no such host"
+        },
+        {
+          "way": "hum-audio.com",
+          "met": "a maker of mastering gear, not the brand"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "ELETECH",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "e☆イヤホン's page of the brand, the fairs' own link",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "eletech-audio.com, eletech.com.hk, eletechcables.com",
+          "met": "no such host"
+        },
+        {
+          "way": "eletech.com",
+          "met": "a maker of industrial audio equipment, not the brand"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Beep Audio",
+      "reason": "no site of the maker or a distributor found",
+      "tried": [
+        {
+          "way": "a web search for the brand's site",
+          "met": "shops and news only"
+        },
+        {
+          "way": "beepaudio.com",
+          "met": "a placeholder page reading Beep"
+        },
+        {
+          "way": "beepaudio.jp",
+          "met": "no such host"
+        },
+        {
+          "way": "the shop soundhouse.co.jp's product page, for a maker's link",
+          "met": "the read timed out"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Daruma Audio",
+      "reason": "no site of the maker or a distributor found",
+      "tried": [
+        {
+          "way": "a web search for the brand's site",
+          "met": "shops and news only"
+        },
+        {
+          "way": "darumaaudio.com",
+          "met": "no such host"
+        },
+        {
+          "way": "daruma-audio.com",
+          "met": "connection refused"
+        },
+        {
+          "way": "the shop soundhouse.co.jp's product page, for a maker's link",
+          "met": "the read timed out"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "HARMONIC EMPIRE",
+      "reason": "left out for Shopify's limits and terms, not for a fault of the brand: no Shopify store is added in this round",
+      "tried": [
+        {
+          "way": "the store a review names as official, he-online.us",
+          "met": "a Shopify store"
+        },
+        {
+          "way": "harmonicempire.com",
+          "met": "a book series, not the brand"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Hemborr",
+      "reason": "no site of the maker or a distributor found",
+      "tried": [
+        {
+          "way": "two web searches, in Japanese and in English",
+          "met": "nothing about the brand"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "千耳",
+      "reason": "no site of the maker or a distributor found",
+      "tried": [
+        {
+          "way": "a web search for the brand's site",
+          "met": "shop category pages only"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "JCALLY",
+      "reason": "the maker's site answered 429",
+      "tried": [
+        {
+          "way": "the maker's site jcally.com",
+          "met": "a script-only page to a plain request; HTTP 429 to the browser; not asked again"
+        },
+        {
+          "way": "a Japanese distributor's page, searched for",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "KEFINE",
+      "reason": "no site of the maker or a distributor found",
+      "tried": [
+        {
+          "way": "a web search for the brand's site",
+          "met": "reviews and shops only"
+        },
+        {
+          "way": "kefine.com, kefineaudio.com",
+          "met": "no such host"
+        },
+        {
+          "way": "kefine.net",
+          "met": "an archive run by the brand's community, not by the brand"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "TimeSpace Audio",
+      "reason": "the maker's site forbids the reader and Claude in robots.txt",
+      "tried": [
+        {
+          "way": "the maker's site timespaceaudio.com",
+          "met": "robots.txt forbids field-news and Claude"
+        },
+        {
+          "way": "a distributor's page, searched for",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "パイオニア",
+      "reason": "the maker's site forbids Claude in robots.txt",
+      "tried": [
+        {
+          "way": "the maker's site jpn.pioneer",
+          "met": "robots.txt forbids ClaudeBot and anthropic-ai"
+        },
+        {
+          "way": "the shop onkyodirect.jp, the first page of its headphone and earphone categories",
+          "met": "goods of Onkyo's own shop; no Pioneer headphone listed"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "JBL",
+      "reason": "the maker's sites answered 403",
+      "tried": [
+        {
+          "way": "the maker's Japanese site jp.jbl.com",
+          "met": "HTTP 403; not asked again"
+        },
+        {
+          "way": "jbl.com",
+          "met": "HTTP 403; not asked again"
+        },
+        {
+          "way": "a Japanese distributor's page, searched for",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Pentaconn",
+      "reason": "its earphones are sold on a shop that answered 403; the maker's brand pages list connectors and no earphone",
+      "tried": [
+        {
+          "way": "the maker's pages ndics.com/brands/pentaconn/ and /series.html",
+          "met": "plugs, jacks, ear tips and cables; the earphone section only links to the shop"
+        },
+        {
+          "way": "the maker's shop pentaconn.shop",
+          "met": "HTTP 403; not asked again"
+        },
+        {
+          "way": "e☆イヤホン's page of the brand",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "Canpur",
+      "reason": "no site of the maker or a distributor that can be read",
+      "tried": [
+        {
+          "way": "the maker's site canpur.eu: robots.txt, sitemap, /producten/ and /stage-series/",
+          "met": "two pages describe all its models; no page per product and no price"
+        },
+        {
+          "way": "the Japanese shop's page of the brand, shop.miyaji.co.jp/SHOP/140394/237086/list.html",
+          "met": "a product page answered HTTP 503; the listing gave no whole answer in 40 s when asked later"
+        },
+        {
+          "way": "the Asian distributor lanstar.asia",
+          "met": "robots.txt forbids Claude"
+        }
+      ],
+      "date": "2026-12-24"
     }
   ]
 }

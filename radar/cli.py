@@ -534,7 +534,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "field-news":
         from . import field_news
         if args.guide:
-            print(field_news.GUIDE)
+            print(field_news.guide())
             return 0
         return field_news.run(args.out, args.now)
 

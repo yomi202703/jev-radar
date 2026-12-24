@@ -1,0 +1,11 @@
+{
+  "lane": "b50baeef-1",
+  "worktree": "~/Projects/investigate-field-news-makers",
+  "contract": "contracts/b50baeef-1.toml",
+  "contract_sha256": "d4e7b7b174b0f2ae58b9b0787b0d78747648ec9ebfea3efa2a10f67ca5570ef3",
+  "base_commit": "73e41173b061c7ac03055c30f2bbf3aa20fe8093",
+  "opened_at": "2026-12-24T06:42:36Z",
+  "row_id": "t-ah-b50baeef18bebeff634c5bf1f07dca45",
+  "spec": "docs/specs/field-news-makers.md",
+  "admitted": "3766f626eb7ae08f9ddef941c5de171ec3f5a18e"
+}

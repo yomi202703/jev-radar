@@ -1,0 +1,11 @@
+{
+  "id": "t-ah-f70bb6e9ea496f47ceaadccf43958899",
+  "spec": "docs/specs/field-news-fields.md",
+  "status": "open",
+  "depends_on": [],
+  "reason": "",
+  "summary": "The product page's field is a setting: a second field's page is built by the same code, the headphone page unchanged, under a name that is not taken for news.",
+  "summary_date": "2026-12-24",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude"
+}

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ヘッドホン・イヤホンの流れ</title>
+<title>ショッピング｜<!--TITLE--></title>
 <style>
 :root { --bg: #f7f3ee; --ink: #2b2622; --muted: #7a716a; --soft: #a79e96; --line: rgba(43, 38, 34, .14); --accent: #b98a5e; --dark: #2f2924;
   --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; --sans: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { min-height: 100%; }
 body { background: radial-gradient(1400px 700px at 30% 10%, #fbf8f4 0%, transparent 70%), var(--bg); color: var(--ink);
   font-family: var(--sans); line-height: 1.6; word-break: auto-phrase; line-break: strict; }
 main { max-width: 88rem; margin: 0 auto; padding-bottom: 5rem; }
@@ -18,7 +19,10 @@ main { max-width: 88rem; margin: 0 auto; padding-bottom: 5rem; }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 34rem); gap: 1.5rem 3rem; padding: 2.2rem 3.5rem 0; align-items: start; }
 .eyebrow { display: flex; align-items: center; gap: 1.2rem; font-size: .78rem; letter-spacing: .32em; color: var(--muted); }
 .eyebrow::after { content: ""; width: 5rem; height: 1px; background: var(--muted); opacity: .6; }
-h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 3.6vw, 3.4rem); letter-spacing: .02em; margin: 1rem 0 .6rem; line-height: 1.25; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 3.6vw, 3.4rem); letter-spacing: .02em; margin: 1rem 0 .2rem; line-height: 1.25; }
+.fields { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.6rem; margin: 0 0 .8rem; font-family: var(--serif); }
+.fields h2 { margin: 0; font-size: 1.45rem; font-weight: 600; line-height: 1.4; }
+.fields a { font-size: .95rem; color: var(--muted); text-underline-offset: .25em; }
 .lead { font-family: var(--serif); color: #4a423c; font-size: 1.02rem; margin: 0; max-width: 34rem; }
 .figures { display: flex; margin-top: 1.6rem; }
 .figures div { padding: 0 2.2rem; border-left: 1px solid var(--line); }
@@ -76,9 +80,10 @@ h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 3.6vw, 
 <main>
   <section class="top">
     <div>
-      <div class="eyebrow">HEADPHONES &amp; EARPHONES</div>
-      <h1>ヘッドホン・イヤホンの流れ</h1>
-      <p class="lead">展示会に出るメーカーの公式サイトから、発売の順に製品をたどります。</p>
+      <div class="eyebrow"><!--EYEBROW--></div>
+      <h1>ショッピング</h1>
+      <nav class="fields" aria-label="分野"><!--FIELDS--></nav>
+      <p class="lead"><!--LEAD--></p>
       <div class="figures" id="figures"></div>
     </div>
     <div class="side">
@@ -100,7 +105,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const yen = v => "¥" + Math.round(v).toLocaleString("ja-JP");
 const short = v => v >= 10000 ? `${+(v / 10000).toFixed(v < 100000 ? 1 : 0)}万` : `${Math.round(v).toLocaleString("ja-JP")}`;
-const KIND_LABEL = { wired: "有線イヤホン", wireless: "ワイヤレスイヤホン", headphones: "ヘッドホン" };
+const KIND_LABEL = /*KINDS*/{};  // the field's kinds, in the order of the chips
 
 // kinds: one at a time, or all
 const KINDS = Object.keys(KIND_LABEL).filter(k => DATA.some(r => r.kind === k));
@@ -128,6 +133,9 @@ for (const id of ["lo", "hi"]) $(id).addEventListener("input", e => {
   e.target.value = v; price[id] = v; render();
 });
 
+// a field with no product yet has nothing to choose from
+if (!DATA.length) for (const id of ["kinds", "figures"]) $(id).style.display = "none";
+
 const list = $("list");
 function render() {
   // the ends of the slider mean no bound
@@ -151,7 +159,7 @@ function render() {
 <a class="pic" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.name)}：クリックで公式サイト">${r.src ? `<img src="${esc(r.src)}" alt="${esc(r.name)}" loading="lazy">` : ""}</a>
 <p class="name" title="${esc(r.name)}">${esc(r.name)}</p>
 <p class="sub"><span>${esc(r.brand)}</span><b>${esc(r.price)}${r.currency !== "JPY" && r.jpy !== null ? `<small>約${yen(r.jpy)}</small>` : ""}</b></p></div>`).join("") +
-    `</div></section>`).join("") || `<p class="empty">この条件の製品はありません</p>`;
+    `</div></section>`).join("") || `<p class="empty">${DATA.length ? "この条件の製品はありません" : "この分野の製品はまだありません"}</p>`;
 }
 render();
 </script>

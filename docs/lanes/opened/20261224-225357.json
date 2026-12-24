@@ -1,0 +1,11 @@
+{
+  "lane": "f70bb6e9-1",
+  "worktree": "~/Projects/investigate-field-news-fields",
+  "contract": "contracts/f70bb6e9-1.toml",
+  "contract_sha256": "ffd59243514bc3ee26f309f3231e29532033332e35eaa535ad64ea9742a86e77",
+  "base_commit": "3f65af48b5ec9a170e70d96f3ad001db47603392",
+  "opened_at": "2026-12-24T13:53:56Z",
+  "row_id": "t-ah-f70bb6e9ea496f47ceaadccf43958899",
+  "spec": "docs/specs/field-news-fields.md",
+  "admitted": "5e5a307e7ff1ee9c2998871426b4a94b05ce7db1"
+}

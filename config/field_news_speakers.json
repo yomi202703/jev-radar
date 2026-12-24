@@ -1,0 +1,459 @@
+{
+  "makers": [
+    {
+      "name": "Yamaha",
+      "read": "html",
+      "sitemap": "https://jp.yamaha.com/sitemap.xml",
+      "pages": [
+        "https://jp.yamaha.com/audio/home-audio/products/speakers/*/",
+        "https://jp.yamaha.com/audio/home-audio/products/sound-bar/*/",
+        "https://jp.yamaha.com/audio/home-audio/products/wireless-speakers/*/"
+      ],
+      "fields": {
+        "name": "h1.p-header-products__title",
+        "kind": "h1.p-header-products__title",
+        "price": [".c-text-lead b"],
+        "ended": ".p-header-products__category-label"
+      },
+      "kinds": {
+        "サブウーファー": "subwoofer",
+        "サウンドバー|^(SR|YAS|ATS)-": "soundbar",
+        "ポータブル": "portable",
+        "スピーカー|^(NS|NX)-": "speaker"
+      },
+      "skip": "(?i)stand|bracket|スタンド|ブラケット|金具|^SPS-"
+    },
+    {
+      "name": "Denon",
+      "read": "html",
+      "sitemap": "https://www.denon.com/ja-jp/sitemap_0.xml",
+      "pages": [
+        "https://www.denon.com/ja-jp/product/sound-bars/*/*.html",
+        "https://www.denon.com/ja-jp/product/wireless-speakers/*/*.html",
+        "https://www.denon.com/ja-jp/product/bookshelf-speakers/*/*.html",
+        "https://www.denon.com/ja-jp/product/floor-standing-speakers/*/*.html",
+        "https://www.denon.com/ja-jp/product/subwoofers/*/*.html",
+        "https://www.denon.com/ja-jp/product/shop-all-speakers/*/*.html",
+        "https://www.denon.com/ja-jp/product/center-channel-speakers/*/*.html",
+        "https://www.denon.com/ja-jp/product/height-speakers/*/*.html"
+      ],
+      "fields": {
+        "name": "h1.product-name",
+        "kind": "title",
+        "price": [".sticky-pdp-price-wrapper-desktop"],
+        "ended": "ol.breadcrumb"
+      },
+      "kinds": {
+        "サウンドバー": "soundbar",
+        "DSW-|Home Subwoofer|サブウーファー(?!内蔵|付)": "subwoofer",
+        "スピーカー": "speaker"
+      },
+      "skip": "(?i)stand|bracket|mount|スタンド|ブラケット|SDXDH"
+    },
+    {
+      "name": "Marantz",
+      "read": "page",
+      "currency": "USD",
+      "sitemap": "https://www.marantz.com/en-us/sitemap_0.xml",
+      "pages": "https://www.marantz.com/en-us/product/wireless-speakers/*/*.html",
+      "fields": {"kind": "ol.breadcrumb"},
+      "kinds": {"(?i)speaker": "speaker"}
+    },
+    {
+      "name": "Bowers & Wilkins",
+      "read": "html",
+      "lists": [
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/800-series-diamond-d5/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/signature/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/800-series-diamond/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/800-series-signature/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/700-series-signature/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/700-series/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/loudspeakers/600-series/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/subwoofers/db-series/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/subwoofers/asw-series/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/wireless-speakers/"},
+        {"url": "https://www.bowerswilkins.com/ja-jp/category/sound-bars/"}
+      ],
+      "pages": [
+        "https://www.bowerswilkins.com/ja-jp/product/loudspeakers/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/loudspeakers/*/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/subwoofers/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/subwoofers/*/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/wireless-speakers/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/wireless-speakers/*/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/sound-bars/*/*.html",
+        "https://www.bowerswilkins.com/ja-jp/product/sound-bars/*/*/*.html"
+      ],
+      "fields": {
+        "name": "h1.product-name",
+        "kind": "ol.breadcrumb",
+        "price": [".sticky-pdp-price-wrapper-desktop"],
+        "ended": "div.primary-images div.badges-wrapper"
+      },
+      "kinds": {
+        "サブウーファー": "subwoofer",
+        "サウンドバー": "soundbar",
+        "スピーカー": "speaker"
+      },
+      "skip": "(?i)stand|bracket|mount|スタンド|ブラケット"
+    },
+    {
+      "name": "Technics",
+      "read": "html",
+      "sitemap": "https://jp.technics.com/sitemap.xml",
+      "pages": [
+        "https://jp.technics.com/products/*/speaker/",
+        "https://jp.technics.com/products/*/speakersystem/"
+      ],
+      "lists": [
+        {
+          "url": "https://jp.technics.com/products/",
+          "pages": ["https://jp.technics.com/products/*/", "https://jp.technics.com/products/*/speaker/"]
+        }
+      ],
+      "fields": {
+        "title": "([^\\s｜]+)\\s*(?:｜|$)",
+        "kind": "title",
+        "price": ["p.price", "div.price", "dl.price dd", "div.kv-cap p"],
+        "picture": [
+          {"select": "img", "match": "images/mv_pc\\.jpg$"},
+          {"select": "img", "match": "images/g1\\.jpg$"},
+          {"select": "img", "match": "images/CX700-ind"},
+          {"select": "img", "match": "main-title_pc\\.jpg$"},
+          {"select": "img", "match": "images/g2\\.jpg$"}
+        ]
+      },
+      "kinds": {"スピーカー": "speaker"}
+    },
+    {
+      "name": "Bose",
+      "read": "html",
+      "sitemap": "https://www.bose.co.jp/sitemap_0-product.xml",
+      "pages": [
+        "https://www.bose.co.jp/p/speakers/*/*.html",
+        "https://www.bose.co.jp/p/home-theater/*/*.html"
+      ],
+      "exclude": "(?i)/portable-pa|-set[/.-]|/sets?/",
+      "fields": {
+        "name": "h1.product-name",
+        "kind": "h1.product-name",
+        "price": ["div.buy-panel__cta-price span.value"]
+      },
+      "kinds": {
+        "(?i)bass module|subwoofer|サブウーファー": "subwoofer",
+        "(?i)soundbar|TV Speaker|サウンドバー": "soundbar",
+        "(?i)surround speakers|サラウンド": "speaker",
+        "(?i)portable|SoundLink|ポータブル": "portable",
+        "(?i)speaker|スピーカー": "speaker"
+      },
+      "skip": "(?i)stand|bracket|mount|cover|case|スタンド|ブラケット|カバー|ケース|セット| set\\b"
+    },
+    {
+      "name": "Marshall",
+      "read": "page",
+      "lists": [{"url": "https://www.marshall.com/jp/ja/speakers"}],
+      "pages": "https://www.marshall.com/jp/ja/product/*",
+      "fields": {"name": "h1:not(:empty)", "kind": "title"},
+      "kinds": {
+        "サブウーファー|Heston Sub": "subwoofer",
+        "サウンドバー|Heston (120|60)": "soundbar",
+        "ポータブル|Portable|Willen|Emberton|Middleton|Stockwell|Kilburn|Tufton|Bromley": "portable",
+        ".": "speaker"
+      },
+      "skip": "(?i)heddon|strap|stand|bracket|mount"
+    },
+    {
+      "name": "ELAC",
+      "read": "html",
+      "lists": [
+        {"url": "https://elac.com/debut-3-0", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/debut-2-0", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/debut-reference-3-0", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/debut-reference", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/unifi2", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/unifi-reference", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/carina", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/solano-2-0", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/elegant", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/vela-2-0", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/concentro-2-0", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/debut-connex", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/designer-series", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/debut-3-subs", "cards": "div.products div.product-thumb-info"},
+        {"url": "https://elac.com/varro", "cards": "div.products div.product-thumb-info"}
+      ],
+      "pages": "https://elac.com/*",
+      "currency": "USD",
+      "fields": {
+        "title": "([^|]+?)\\s*\\|\\s*Best Audiophile",
+        "kind": "title",
+        "picture": {"select": "img.img-fluid", "match": "/img/product/"}
+      },
+      "kinds": {
+        "Accessories|In-Ceiling|In-Wall": null,
+        "Subwoofer": "subwoofer",
+        ".": "speaker"
+      }
+    },
+    {
+      "name": "Klipsch",
+      "read": "html",
+      "lists": [
+        {"url": "https://www.klipsch.com/jp/bookshelf-speakers"},
+        {"url": "https://www.klipsch.com/jp/floor-standing-speakers"},
+        {"url": "https://www.klipsch.com/jp/center-channel-speakers"},
+        {"url": "https://www.klipsch.com/jp/surround-sound-speakers"},
+        {"url": "https://www.klipsch.com/jp/subwoofers"},
+        {"url": "https://www.klipsch.com/jp/powered-speakers"},
+        {"url": "https://www.klipsch.com/jp/portable-speakers"},
+        {"url": "https://www.klipsch.com/jp/computer-speaker-systems"},
+        {"url": "https://www.klipsch.com/jp/sound-bars"},
+        {"url": "https://www.klipsch.com/jp/music-city-series"},
+        {"url": "https://www.klipsch.com/jp/flexus-sound-system"},
+        {"url": "https://www.klipsch.com/jp/heritage-premium-audio"}
+      ],
+      "pages": "https://www.klipsch.com/jp/products/*/",
+      "fields": {"name": "h1.product-name-main", "kind": "title"},
+      "kinds": {
+        "(?i)Sound ?Bar|Sound System|Flexus CORE": "soundbar",
+        "(?i)subwoofer|\\bSub[ -]\\d": "subwoofer",
+        "(?i)Portable|Party|Music City|Detroit|Nashville|Austin": "portable",
+        "(?i)speaker|loudspeaker|Klipschorn|The (One|Three)": "speaker"
+      },
+      "skip": "(?i)\\bstands?\\b|crossover|wall ?-?mount"
+    },
+    {
+      "name": "EDIFIER",
+      "read": "html",
+      "lists": [
+        {"url": "https://www.edifier.com/jp/product-category/bookshelf-speakers", "within": "div.product-list-block"},
+        {"url": "https://www.edifier.com/jp/product-category/wireless-speakers", "within": "div.product-list-block"},
+        {"url": "https://www.edifier.com/jp/product-category/computer-speakers", "within": "div.product-list-block"},
+        {"url": "https://www.edifier.com/jp/product-category/studio-monitors", "within": "div.product-list-block"},
+        {"url": "https://www.edifier.com/jp/product-category/subwoofers", "within": "div.product-list-block"},
+        {"url": "https://www.edifier.com/jp/product-category/gaming-speakers", "within": "div.product-list-block"}
+      ],
+      "pages": ["https://www.edifier.com/jp/p/*/*", "https://www.edifier.com/int/jp/p/*/*"],
+      "fields": {
+        "name": "div.product-detail h2.title",
+        "kind": "title",
+        "price": ["div.product-price div.sale-price span.value"]
+      },
+      "kinds": {
+        "サブウーファー(?!出力|端子|内蔵|付|対応)": "subwoofer",
+        "サウンドバー": "soundbar",
+        "ポータブル|\\b(MP\\d+|QD25|QS20|D32)\\b": "portable",
+        "(?i)スピーカー|speaker|モニター": "speaker"
+      }
+    },
+    {
+      "name": "FOSTEX",
+      "read": "html",
+      "feeds": [
+        "https://www.fostex.jp/product_category/personal_speakers/feed/?paged={page}",
+        "https://www.fostex.jp/product_category/hifi_speakers/feed/?paged={page}",
+        "https://www.fostex.jp/product_category/studio-monitor/feed/?paged={page}",
+        "https://www.fostex.jp/product_category/equipment-speakers/feed/?paged={page}"
+      ],
+      "pages": "https://www.fostex.jp/products/*/",
+      "fields": {
+        "name": "h1.p-product-kv__heading-main",
+        "kind": ".p-product-kv__heading",
+        "price": [".p-product-kv__price"],
+        "ended": ".p-product-kv",
+        "picture": {"select": ".p-product-kv__image img", "attr": "src"}
+      },
+      "kinds": {
+        "(?i)sub ?woofer|サブ ?ウー": "subwoofer",
+        "(?i)portable|ポータブル": "portable",
+        "(?i)speaker|monitor|スピーカー|モニター": "speaker"
+      },
+      "shop": {"link": "^https://store\\.fostex\\.jp/(?:view/item|shopdetail)/(?!000000000148)", "price": ["p.itemPrice--detail"]}
+    },
+    {
+      "name": "JBL",
+      "read": "html",
+      "lists": [
+        {"url": "https://jblpro.com/ja/product_families/3-series-mkiii"},
+        {"url": "https://jblpro.com/ja/product_families/3-series-mkii"},
+        {"url": "https://jblpro.com/ja/product_families/7-series-products"},
+        {"url": "https://jblpro.com/ja/product_families/one-series-products"},
+        {"url": "https://jblpro.com/ja/product_families/m2"},
+        {"url": "https://jblpro.com/ja/product_families/control-2p"}
+      ],
+      "pages": "https://jblpro.com/ja/products/*",
+      "fields": {"name": "h1", "kind": "h1"},
+      "kinds": {
+        "(?i)310S|SUB": "subwoofer",
+        ".": "speaker"
+      },
+      "skip": "(?i)intonato|mounting kit|bracket|stand"
+    },
+    {
+      "name": "Genelec",
+      "read": "html",
+      "lists": [{"url": "https://www.genelec.jp/home-speakers/"}],
+      "pages": [
+        "https://www.genelec.jp/active-2-way-studio-monitors/*/",
+        "https://www.genelec.jp/active-subwoofers/*/",
+        "https://www.genelec.jp/theones/*/",
+        "https://www.genelec.jp/smart-active-2-way-studio-monitors/*/",
+        "https://www.genelec.jp/smart-active-studio-subwoofers/*/",
+        "https://www.genelec.jp/main-studio-monitors/*/",
+        "https://www.genelec.jp/4000-series/*/",
+        "https://www.genelec.jp/smart-ip/*/",
+        "https://www.genelec.jp/smart-ip/3440a",
+        "https://www.genelec.jp/g-series/*/",
+        "https://www.genelec.jp/f-series/*/",
+        "https://www.genelec.jp/signature-series/*/"
+      ],
+      "exclude": "(?i)studio/$|home-set",
+      "fields": {
+        "title": "(.+?)\\s*-\\s*ジェネレックジャパン",
+        "kind": ".product-page-heading"
+      },
+      "kinds": {
+        "天井埋め込み|デバイス": null,
+        "サブウーファー|ウーファー・システム": "subwoofer",
+        ".": "speaker"
+      }
+    },
+    {
+      "name": "Dynaudio",
+      "read": "html",
+      "sitemap": "https://dynaudio.com/sitemap.xml",
+      "pages": [
+        "https://dynaudio.com/home-audio/emit/*",
+        "https://dynaudio.com/home-audio/evoke/*",
+        "https://dynaudio.com/home-audio/contour-i/*",
+        "https://dynaudio.com/home-audio/confidence/*",
+        "https://dynaudio.com/home-audio/confidence-i/*",
+        "https://dynaudio.com/home-audio/focus/*",
+        "https://dynaudio.com/home-audio/focus-xd/*",
+        "https://dynaudio.com/home-audio/heritage-collection/*",
+        "https://dynaudio.com/home-audio/black-edition/*",
+        "https://dynaudio.com/home-audio/consequence/*",
+        "https://dynaudio.com/home-audio/evidence/*",
+        "https://dynaudio.com/home-audio/special-forty",
+        "https://dynaudio.com/home-audio/sub/*",
+        "https://dynaudio.com/professional-audio/core/*",
+        "https://dynaudio.com/professional-audio/lyd/*",
+        "https://dynaudio.com/professional-audio/subwoofers/*",
+        "https://dynaudio.com/professional-audio/classic-bm-range/*",
+        "https://dynaudio.com/professional-audio/dynaudio-acoustics-m-series/*"
+      ],
+      "fields": {
+        "name": "h1.product-title",
+        "kind": "title",
+        "picture": {"select": "li.swiper-slide--image > a.watermark", "attr": "href"}
+      },
+      "kinds": {
+        "Subwoofer|^MS1[58]\\b": "subwoofer",
+        ".": "speaker"
+      }
+    },
+    {
+      "name": "ソニー",
+      "read": "html",
+      "sitemap": "https://www.sony.jp/sitemap.xml",
+      "pages": [
+        "https://www.sony.jp/active-speaker/products/*",
+        "https://www.sony.jp/home-theater/products/*",
+        "https://www.sony.jp/audio/products/*"
+      ],
+      "exclude": "/products/(CKS|WLA)-|/ht-s400$|/audio/products/(?!SS-|SA-)",
+      "fields": {
+        "name": "h1.CategoryNav__PdpHeaderTitleName",
+        "kind": "div.CategoryNav__PdpHeaderText",
+        "price": [
+          ".s5-sonystoreBlock__buyAtStorePriceGroupInner",
+          ".s5-outline__price",
+          ".ProductSummaryModels__ModelPriceNumber"
+        ],
+        "ended": ".DisplayReleaseDate"
+      },
+      "kinds": {
+        "サブウーファー": "subwoofer",
+        "サウンドバー": "soundbar",
+        "ポータブル|ネックバンド|グラスサウンド|お手元": "portable",
+        "スピーカー|ホームシアターシステム": "speaker"
+      }
+    },
+    {
+      "name": "Panasonic",
+      "read": "browser",
+      "hosts": ["1006091-adobeiopisc.adobeioruntime.net"],
+      "lists": [
+        {"url": "https://panasonic.jp/theater/"},
+        {"url": "https://panasonic.jp/compo/"},
+        {"url": "https://panasonic.jp/theater/products.html", "browser": true, "wait": "a[href*='/theater/products/SC-']"},
+        {"url": "https://panasonic.jp/compo/products.html", "browser": true, "wait": "a[href*='/compo/products/SC-']"}
+      ],
+      "pages": ["https://panasonic.jp/theater/products/SC-*.html", "https://panasonic.jp/compo/products/SC-*.html"],
+      "fields": {
+        "name": ".c-prd101__body__product__info__code",
+        "kind": ".c-prd101__body__product__info",
+        "price": [".c-prd101__body__product__price__value"],
+        "ended": ".c-prd101__body__product__info__status"
+      },
+      "kinds": {
+        "ステレオシステム|コンポ": null,
+        "ポータブル|ネックスピーカー": "portable",
+        "サブウーファー内蔵|シアターバー|サウンドバー|ホームシアター": "soundbar",
+        "サブウーファー": "subwoofer",
+        "スピーカー": "speaker"
+      }
+    },
+    {
+      "name": "TANNOY",
+      "read": "html",
+      "lists": [
+        {"url": "https://www.esoteric.jp/jp/brand/tannoy"},
+        {"url": "https://www.esoteric.jp/jp/brand/tannoy/prestige"},
+        {"url": "https://www.esoteric.jp/jp/brand/tannoy/legacy"},
+        {"url": "https://www.esoteric.jp/jp/brand/tannoy/sgm"}
+      ],
+      "pages": "https://www.esoteric.jp/jp/product/*/top",
+      "fields": {"name": "h1.product-title", "kind": "h1.product-title", "ended": "#alertSection"},
+      "kinds": {".": "speaker"},
+      "skip": "(?i)super ?tweeter|スーパー ?トゥイーター"
+    }
+  ],
+  "left_out": [
+    {
+      "brand": "TEAC",
+      "reason": "every speaker its site lists is discontinued",
+      "tried": [
+        {
+          "way": "the speaker category pages of teac.jp and its sitemap teac.jp/sitemap.xml",
+          "met": "the category pages list turntables, players and amplifiers; each speaker product page (LS-101, LS-301, LS-H265, LS-WH01, S-300HR, S-300NEO, SW-P300, SL-D930 among them) says 「この製品は生産完了になりました。」"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "ESOTERIC",
+      "reason": "no speakers of its own",
+      "tried": [
+        {
+          "way": "the categories of esoteric.jp",
+          "met": "players, amplifiers, clock generators and cables; the speakers on the site are TANNOY's, which has its own entry"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "brand": "LUXMAN",
+      "reason": "no current speaker of its own",
+      "tried": [
+        {
+          "way": "the speaker category of luxman.co.jp and its sitemap",
+          "met": "its one speaker of its own is S-N100 of 2007, whose price is marked 発売当時; the category lists products of every kind; the FOCAL speakers there are another maker's"
+        }
+      ],
+      "date": "2026-12-24"
+    }
+  ]
+}

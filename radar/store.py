@@ -152,12 +152,14 @@ CREATE TABLE IF NOT EXISTS translations (
   created_at TEXT NOT NULL
 );
 
--- The field-news page (radar/field_news.py): the makers of config/field_news.json
--- whose listing a run has read, and the product pages found in those listings.
+-- The field-news pages (radar/field_news.py): the makers of every field of
+-- config/field_news_fields.json whose listing a run has read, and the product pages
+-- found in those listings. Names and addresses are bare for the headphones and
+-- begin with "<field id>|" for any other field.
 CREATE TABLE IF NOT EXISTS field_news_makers (
-  maker           TEXT PRIMARY KEY,  -- the entry's name
+  maker           TEXT PRIMARY KEY,  -- the entry's name, as above
   first_listed_at TEXT NOT NULL,     -- the run that first read its listing
-  entry           TEXT               -- its entry in config/field_news.json at its last whole listing
+  entry           TEXT               -- its entry in its field's file at its last whole listing
 );
 CREATE TABLE IF NOT EXISTS field_news_products (
   url       TEXT PRIMARY KEY,
@@ -168,7 +170,7 @@ CREATE TABLE IF NOT EXISTS field_news_products (
   read_at   TEXT,              -- the run that last read the page
   name      TEXT,
   picture   TEXT,
-  kind      TEXT,              -- wired, wireless, headphones; NULL for anything else
+  kind      TEXT,              -- one of its field's kinds; NULL for anything else
   price     REAL,              -- NULL: no price, or オープン価格 (see open_price)
   currency  TEXT,
   ended     INTEGER,           -- 1: the page says 生産完了, 生産終了 or 販売終了

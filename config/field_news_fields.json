@@ -1,0 +1,24 @@
+{
+  "fields": [
+    {
+      "id": "headphones",
+      "title": "ヘッドホン・イヤホンの流れ",
+      "eyebrow": "HEADPHONES & EARPHONES",
+      "lead": "展示会に出るメーカーの公式サイトから、発売の順に製品をたどります。",
+      "kinds": {"wired": "有線イヤホン", "wireless": "ワイヤレスイヤホン", "headphones": "ヘッドホン"},
+      "fairs": ["秋のヘッドフォン祭", "ポタフェス"],
+      "makers": "field_news.json",
+      "page": "index.html"
+    },
+    {
+      "id": "speakers",
+      "title": "スピーカーの流れ",
+      "eyebrow": "SPEAKERS",
+      "lead": "展示会に出るメーカーの公式サイトから、発売の順に製品をたどります。",
+      "kinds": {"portable": "ポータブル", "soundbar": "サウンドバー", "speaker": "置き型", "subwoofer": "サブウーファー"},
+      "fairs": ["HIGH END 2026", "IFA Berlin 2026"],
+      "makers": "field_news_speakers.json",
+      "page": "speakers.html"
+    }
+  ]
+}

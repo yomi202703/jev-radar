@@ -1,0 +1,11 @@
+{
+  "lane": "a0ad1aaa-1",
+  "worktree": "~/Projects/investigate-readme",
+  "contract": "contracts/a0ad1aaa-1.toml",
+  "contract_sha256": "e345f83d401f382fb743dd96bece6b2b45207f9d2cb5a757aa18e11779ff4bc2",
+  "base_commit": "3f65af48b5ec9a170e70d96f3ad001db47603392",
+  "opened_at": "2026-12-24T13:36:58Z",
+  "row_id": "t-ah-a0ad1aaa9d434777e2b4755960457f55",
+  "spec": "docs/specs/readme.md",
+  "admitted": "dc8fdb479e861718ce68f91e02b1289db2aba22e"
+}

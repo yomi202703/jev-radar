@@ -1,0 +1,9 @@
+{
+  "id": "t-ah-ceee1f3130d7b89c8c644672479b7340",
+  "spec": null,
+  "status": "idea",
+  "depends_on": [],
+  "reason": "",
+  "summary": "Have the scheduled runs find and follow rising companies: run the weekly search on GitHub, propose roster names that have no source, then add the companies told missing.",
+  "summary_date": "2026-12-24"
+}

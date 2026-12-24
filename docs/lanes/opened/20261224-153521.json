@@ -1,0 +1,11 @@
+{
+  "lane": "386ec7f4-1",
+  "worktree": "~/Projects/investigate-run-schedule",
+  "contract": "contracts/386ec7f4-1.toml",
+  "contract_sha256": "95894d216c24f8b65a92a4a8b6e65e74857211d90c9a4686127bfe44976a4365",
+  "base_commit": "73e41173b061c7ac03055c30f2bbf3aa20fe8093",
+  "opened_at": "2026-12-24T06:35:21Z",
+  "row_id": "t-ah-386ec7f4a1b8f316c28b9c81b6b0eda1",
+  "spec": "docs/specs/run-schedule.md",
+  "admitted": "27fdb89f2b903957bc4d07bc0128d9b7900ee64a"
+}

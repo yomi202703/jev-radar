@@ -20,7 +20,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import coverage, digest, engineering, orgs, topics
+from . import coverage, digest, engineering, orgs, schedule, topics
 from .discover import mention_pattern
 from .paths import CONFIG, DB, STATE
 from .source_policy import is_known_non_article
@@ -870,6 +870,8 @@ nav { font-size: .92rem; }
 .meta { margin-top: .22rem; }
 .companies .meta { margin-top: 0; font-variant-numeric: tabular-nums; }
 footer { margin-top: 1.75rem; }
+#run-warning { margin: 0 0 1rem; padding: .5rem .85rem; border: 2px solid #b4451f; border-radius: .45rem; font-weight: 620; }
+#run-warning p { margin: .2rem 0; }
 .tr-zh, .orig .tr-ja, .orig .tr-mark { display: none; }
 .orig .tr-zh { display: inline; }
 .tr-mark {
@@ -915,6 +917,90 @@ body.dashboard { max-width: none; padding: clamp(.75rem, 1.6vw, 1.5rem); }
 """
 
 
+RUN_STATE_SCRIPT = r"""
+(() => {
+  const data = JSON.parse(document.getElementById("run-data").textContent);
+  const minute = 60000, period = DUE_PERIOD, late = LATE_AFTER, first = FIRST_DUE;
+  const at = text => text ? Date.parse(text) : null;
+  const runs = data.runs.map(run => ({
+    started: at(run.started), published: at(run.published), ended: at(run.ended)}));
+  const since = at(data.since);
+  const label = time => {
+    const jst = new Date(time + 9 * 60 * minute);
+    const pad = n => String(n).padStart(2, "0");
+    return (jst.getUTCMonth() + 1) + "/" + jst.getUTCDate() + " " +
+      pad(jst.getUTCHours()) + ":" + pad(jst.getUTCMinutes());
+  };
+  const judge = (due, now) => {
+    const run = runs.filter(r => r.published && r.started >= due && r.started < due + period)
+      .sort((a, b) => a.published - b.published)[0];
+    if (run) return {run, state: (run.ended || run.published) > due + late ? "late" : "done"};
+    if (now >= due + period) return {state: "missing"};
+    return {state: now >= due + late ? "overdue" : "waiting"};
+  };
+  const lastDue = now => first + Math.floor((now - first) / period) * period;
+  const node = (tag, text) => {
+    const made = document.createElement(tag);
+    made.textContent = text;
+    return made;
+  };
+  // Judged once, at load: a tab left open holds old data, and would call late a
+  // run that has published since.
+  const show = () => {
+    const now = Date.now(), due = lastDue(now), warnings = [];
+    const add = (time, text) => warnings.push("⚠ " + label(time) + "の全収集" + text);
+    if (due >= since) {
+      const {state, run} = judge(due, now);
+      if (state === "overdue") add(due, "が遅れています。まだ公開されていません。");
+      if (state === "late") add(due, "は遅れました（" + label(run.published) + "公開）。");
+      if (!run && due - period >= since && judge(due - period, now).state === "missing")
+        add(due - period, "が欠けています。");
+    }
+    let box = document.getElementById("run-warning");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "run-warning";
+      box.setAttribute("role", "alert");
+      document.querySelector("main").prepend(box);
+    }
+    box.replaceChildren(...warnings.map(text => node("p", text)));
+    box.hidden = !warnings.length;
+    const list = document.getElementById("run-list");
+    if (!list) return;
+    const rows = [];
+    for (let d = due; d >= since && d > now - LISTED; d -= period) {
+      const {state, run} = judge(d, now);
+      const text = {done: run && label(run.published) + " 公開",
+        late: run && "遅れ（" + label(run.published) + " 公開）",
+        overdue: "遅れ（未公開）", missing: "欠け", waiting: "実行待ち・実行中"}[state];
+      rows.push(node("li", label(d) + "の回 · " + text));
+    }
+    list.replaceChildren(...(rows.length ? rows : [node("li", "対象の回はまだありません。")]));
+  };
+  show();
+})();
+"""
+
+
+def _run_state() -> str:
+    record = schedule.load_record(STATE / "full_runs.json")
+    if record is None:
+        return ""
+    runs = sorted(record["runs"].values(), key=lambda run: run["published"])
+    last = (f"全収集の最後の公開 {_time(schedule.parse(runs[-1]['published']).astimezone(JST))}"
+            if runs else "全収集の公開はまだありません")
+    data = json.dumps({"since": record["since"], "runs": runs}).replace("<", "\\u003c")
+    values = {"DUE_PERIOD": schedule.PERIOD, "LATE_AFTER": schedule.LATE_AFTER,
+              "LISTED": schedule.LISTED}
+    script = RUN_STATE_SCRIPT.replace(
+        "FIRST_DUE", str(int(schedule.FIRST_DUE.timestamp() * 1000)))
+    for name, span in values.items():
+        script = script.replace(name, str(int(span.total_seconds() * 1000)))
+    return (f'<div id="run-state">{last}</div>'
+            f'<script type="application/json" id="run-data">{data}</script>'
+            f"<script>{script}</script>")
+
+
 def _write(path: Path, content: str) -> None:
     # Replace full files so a stopped build cannot leave half an index behind.
     fh = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
@@ -947,6 +1033,10 @@ def published_titles(days: int = 30) -> list[str]:
 
 def _sources_page(states: dict, now: datetime, footer: str) -> str:
     from .sources.org_blogs import feeds
+    runs = ("""<h2>定時の全収集（直近7日）</h2>
+<p>11:10と23:10（日本時間）に始まります。11:50・23:50までに終わらなければ「遅れ」です。</p>
+<ul id="run-list"></ul>
+<h2>発信元</h2>""" if 'id="run-data"' in footer else "")
     by_name, _, _ = _roster()
 
     def company_name(name: str) -> str:
@@ -1017,6 +1107,7 @@ def _sources_page(states: dict, now: datetime, footer: str) -> str:
     return _page("収集状況", f"""
 <nav><a href="index.html">← 企業別一覧</a></nav>
 <h1>発信元の収集状況</h1>
+{runs}
 <p>{escape(summary)}</p>
 <p>日時は日本時間。件数は収集結果で、掲載件数とは別です。0件でも、一覧やフィードに載っていない発表がないとは言えません。遡りは最大30日です。</p>
 <details><summary>GitHub一括収集の対象 ({len(accounts.split(", ")) if accounts else 0}アカウント)</summary>
@@ -1042,7 +1133,7 @@ def build(out: Path, days: int = 30) -> dict[str, int]:
 
     groups = {company: [replace(a, ja=translations.get(a.title)) for a in articles]
               for company, articles in _groups(rows).items()}
-    footer = f"生成 {_time(now.astimezone(JST))}（日本時間） · 直近{days}日間"
+    footer = f"生成 {_time(now.astimezone(JST))}（日本時間） · 直近{days}日間{_run_state()}"
     # Keep old labels searchable after the company cards are combined.
     si_aliases = next((o.get("aliases", []) for o in orgs.load() if o["key"] == "xai"), [])
     index = {"companies": [{

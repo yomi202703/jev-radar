@@ -10,13 +10,14 @@
 # Secrets: STATE_KEY, TYPESAFE_API_KEY (Jev), CLOUDFLARE_API_TOKEN,
 # CLOUDFLARE_ACCOUNT_ID. Until all four are set the run stops at `ready`.
 name: radar
-run-name: "radar | ${{ github.event_name }} | ${{ github.event.schedule || inputs.cadence || 'unknown' }}"
+# radar/schedule.py reads this name, the job names and two step names back.
+run-name: "radar | ${{ github.event_name }} | ${{ github.event.schedule || inputs.cadence || 'unknown' }}${{ inputs.due && format(' | {0}', inputs.due) || '' }}"
 
 on:
   schedule:
     - cron: "53 * * * *"    # hourly: fast sources. Off the top of the hour, where GitHub drops scheduled runs under load (:05 never fired on 2026-12-05), and before it: people shift their crons later, not earlier.
-    - cron: "7 20 * * *"     # 05:07 JST: all sources, trial target ~11:20 publication
-    - cron: "43 9 * * *"     # 18:43 JST: all sources, trial target ~23:20 publication
+  # The full runs, of all sources, are started at 11:10 and 23:10 JST by
+  # radar-timer.yml (docs/specs/run-schedule.md).
   workflow_dispatch:
     inputs:
       cadence:
@@ -28,12 +29,17 @@ on:
       translate_limit:
         description: Titles to translate this run (empty = 200)
         default: ""
+      due:
+        description: Set by radar-timer.yml only; the run does nothing if that hour already had its full run
+        default: ""
 
 # One run at a time: two runs would each restore the same database and the
-# second save would drop the first one's items.
+# second save would drop the first one's items. Every waiting run is kept, so
+# that an hourly run does not cancel a full run that waits.
 concurrency:
   group: radar
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
@@ -41,18 +47,28 @@ permissions:
 jobs:
   ready:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read   # the runs already made for the hour due
     outputs:
       ok: ${{ steps.check.outputs.ok }}
     steps:
+      - uses: actions/checkout@v4
       - id: check
         env:
           A: ${{ secrets.STATE_KEY }}
           B: ${{ secrets.TYPESAFE_API_KEY }}
           C: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           D: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DUE: ${{ inputs.due }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ] && [ -n "$D" ]; then
-            echo "ok=true" >> "$GITHUB_OUTPUT"
+            ok=true
+            # A start by the timer for an hour that had its full run does nothing.
+            if [ -n "$DUE" ]; then ok=$(python3 -m radar.schedule once); fi
+            echo "ok=$ok" >> "$GITHUB_OUTPUT"
           else
             echo "::error title=RADAR_NOT_CONFIGURED::Required workflow secrets are missing; collection did not start."
             printf '%s\n' '### RADAR_NOT_CONFIGURED' 'Required workflow secrets are missing. Collection did not start.' >> "$GITHUB_STEP_SUMMARY"
@@ -118,8 +134,13 @@ jobs:
         run: |
           case "$EVENT_NAME:$EVENT_SCHEDULE" in
             "workflow_dispatch:") cadence="$INPUT_CADENCE" ;;
-            "schedule:7 20 * * *"|"schedule:43 9 * * *") cadence=all ;;
-            "schedule:53 * * * *") cadence=fast ;;
+            "schedule:53 * * * *")
+              cadence=fast
+              # Behind the timer: from 11:40 to 22:25 and 23:40 to 10:25 JST an
+              # hourly run does the due full run that is neither done nor
+              # waiting. When GitHub does not say, it stays fast and the next
+              # hourly run asks again.
+              if [ "$(python3 -m radar.schedule backstop)" = all ]; then cadence=all; fi ;;
             *) echo "::error title=RADAR_UNKNOWN_TRIGGER::Unrecognized collection trigger"; exit 1 ;;
           esac
           case "$cadence" in
@@ -128,6 +149,11 @@ jobs:
           esac
           printf 'value=%s\n' "$cadence" >> "$GITHUB_OUTPUT"
           printf 'Collection cadence: %s\n' "$cadence" >> "$GITHUB_STEP_SUMMARY"
+
+      # How an hourly run that did the full run itself is known afterwards.
+      - name: full run
+        if: steps.cadence.outputs.value == 'all'
+        run: echo "All sources."
 
       - name: collect
         env:
@@ -146,9 +172,18 @@ jobs:
           TRANSLATE_LIMIT: ${{ inputs.translate_limit }}
         run: python -m radar.cli translate --limit "${TRANSLATE_LIMIT:-200}"
 
+      # When the full runs published, for the site to show a late or missing one.
+      - name: full-run record
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          CADENCE: ${{ steps.cadence.outputs.value }}
+        run: python -m radar.schedule record state/full_runs.json
+
       - run: python -m radar.cli site --out out/site
 
-      - uses: cloudflare/wrangler-action@v3
+      - name: pages deploy
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -213,3 +248,18 @@ jobs:
       # without a commit. Enabling the workflow again resets that clock.
       - if: always()
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/radar.yml/enable"
+
+  # After each run, ended well or not, the next full run is booked unless it is.
+  book:
+    needs: [ready, radar]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m radar.schedule book

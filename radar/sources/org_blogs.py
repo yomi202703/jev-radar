@@ -18,10 +18,13 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import sqlite3
 from threading import Lock
 import urllib.parse
+from bisect import bisect_left
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -43,6 +46,8 @@ MAX_PROBES = 60
 MIN_LINKS = 5
 _CACHE_LOCK = Lock()
 _DIAGNOSTIC_LIMIT = 150
+UNREAD_AFTER = timedelta(days=3)
+NAMED_UNDATED_CAP = 500
 
 MONTHS = ("january february march april may june july august september "
           "october november december").split()
@@ -59,30 +64,23 @@ DATE_RXS = (
     re.compile(r"(?P<y>(?:19|20)\d{2})年(?P<m>\d{1,2})月(?P<d>\d{1,2})日"),
 )
 DATE_RX = DATE_RXS[0]
+COMPACT_DATE = re.compile(
+    r"(?<![0-9A-Za-z])(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?![0-9A-Za-z])")
+
+
+def _line_starts(html: str) -> list[int]:
+    return [0, *(m.end() for m in re.finditer("\n", html))]
 
 
 class _Links(HTMLParser):
-    """Anchors with their position in the document.
-
-    The offset is what lets a link borrow the date of the card it sits in:
-    most blog indexes put the date in a sibling `<time>`, outside the `<a>`.
-    """
-
-    def __init__(self, html: str = "") -> None:
+    def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.links: list[tuple[str, str, int]] = []
+        self.links: list[tuple[str, str]] = []
         self._href: str | None = None
         self._text: list[str] = []
         self._label = ""
-        self._at = 0
-        # line -> absolute offset, so getpos() can be turned into an index.
-        self._lines = [0]
-        for line in html.splitlines(keepends=True):
-            self._lines.append(self._lines[-1] + len(line))
-
-    def _offset(self) -> int:
-        line, col = self.getpos()
-        return (self._lines[line - 1] if line - 1 < len(self._lines) else 0) + col
+        self._by = ""
+        self.named_by: list[tuple[int, list[str]]] = []
 
     def handle_starttag(self, tag, attrs):
         ad = {k: (v or "") for k, v in attrs}
@@ -90,7 +88,7 @@ class _Links(HTMLParser):
             self._href = ad["href"]
             self._text = []
             self._label = ad.get("aria-label") or ad.get("title") or ""
-            self._at = self._offset()
+            self._by = ad.get("aria-labelledby") or ""
 
     def handle_data(self, data):
         if self._href is not None:
@@ -106,7 +104,9 @@ class _Links(HTMLParser):
             # it, still names the post in `aria-label` (FAR.AI and LucidQuery,
             # 2026-10-06: every post link was empty, so none was read).
             text = text or re.sub(r"\s+", " ", self._label).strip()
-            self.links.append((self._href, text.strip(" ·|-↗→»"), self._at))
+            if not text and self._by:
+                self.named_by.append((len(self.links), self._by.split()))
+            self.links.append((self._href, text.strip(" ·|-↗→»")))
             self._href = None
 
 
@@ -132,51 +132,242 @@ def _date_in(*texts: str) -> str | None:
     return None
 
 
-NEAR = 500      # how far from an anchor a date may sit and still be its date
+_ADDRESS_ATTR = re.compile(
+    r"""(?i)(?:href|src|srcset|poster|action|style)\s*=\s*("[^"<>]*"|'[^'<>]*')""")
+_YEAR = re.compile(r"(?:19|20)\d{2}")
+_BEFORE_YEAR, _AFTER_YEAR = 60, 20
 
 
-def _page_dates(html: str) -> list[tuple[int, str]]:
-    """Every date on the page with its offset, `datetime="..."` included.
-
-    Machine-readable first: a `<time datetime>` attribute is the publisher
-    stating the date, while the visible text next to it may be "3 days ago".
-
-    Screened by `_sane` like the article-page dates are. The index used to be
-    the one path without that guard, and an index date is the easiest of the
-    four to get wrong - it is borrowed from whatever sits nearest the link, so
-    a stray date anywhere on the page can become a post's. A date in the future
-    then never leaves the day window, and the item is delivered again every day
-    for good: one blog post dated five months ahead was sent on every pass.
-    """
-    found: list[tuple[int, str]] = []
+def _page_dates(html: str) -> list[tuple[int, str, bool]]:
+    found: list[tuple[int, str, bool]] = []
     for m in re.finditer(r'(?:datetime|data-date|content)="([^"]{8,40})"', html):
         iso = _sane(_date_in(m.group(1)))
         if iso:
-            found.append((m.start(), iso))
+            found.append((m.start(), iso, True))
+    addresses = [m.span(1) for m in _ADDRESS_ATTR.finditer(html)]
+    starts = [a for a, _ in addresses]
+    windows: list[list[int]] = []
+    for m in _YEAR.finditer(html):
+        low, high = max(0, m.start() - _BEFORE_YEAR), m.start() + _AFTER_YEAR
+        if windows and low <= windows[-1][1]:
+            windows[-1][1] = high
+        else:
+            windows.append([low, high])
     for rx in DATE_RXS:
-        for m in rx.finditer(html):
-            iso = _sane(_date_in(m.group(0)))
-            if iso:
-                found.append((m.start(), iso))
+        for low, high in windows:
+            for m in rx.finditer(html, low, high):
+                i = bisect_left(starts, m.start())
+                if i and m.start() < addresses[i - 1][1]:
+                    continue
+                iso = _sane(_date_in(m.group(0)))
+                if iso:
+                    found.append((m.start(), iso, False))
     found.sort()
     return found
 
 
-def _date_near(dates: list[tuple[int, str]], at: int) -> str | None:
-    """The date closest to the anchor, if one is close enough to be its own.
+LABEL_RUNS = 3
+LABEL_CHARS = 30
+CARD_DAYS = 3
+_VOID = frozenset("area base br col embed hr img input link meta source track wbr".split())
+_IMPLIED = {"li": ({"li"}, {"ul", "ol"}), "dt": ({"dt", "dd"}, {"dl"}),
+            "dd": ({"dt", "dd"}, {"dl"}), "tr": ({"tr"}, {"table"}),
+            "td": ({"td", "th"}, {"tr", "table"}), "th": ({"td", "th"}, {"tr", "table"}),
+            "p": ({"p"}, {"div", "li", "td", "section", "article"})}
 
-    An index page is a list of cards; NEAR is narrower than a card is tall in
-    characters for every layout measured, so this borrows within a card rather
-    than from the neighbour.
-    """
-    best, best_gap = None, NEAR + 1
-    for pos, iso in dates:
-        gap = abs(pos - at)
-        if gap < best_gap:
-            best, best_gap = iso, gap
-        elif pos > at + NEAR:
-            break
-    return best
+
+class _Node:
+    __slots__ = ("tag", "cls", "start", "end", "parent", "content")
+
+    def __init__(self, tag: str, cls: str, start: int, parent: "_Node | None") -> None:
+        self.tag, self.cls, self.start, self.end = tag, cls, start, start
+        self.parent = parent
+        self.content: list = []
+
+    def children(self) -> list["_Node"]:
+        return [c for c in self.content if isinstance(c, _Node)]
+
+    def text(self) -> str:
+        out, todo = [], [self]
+        while todo:
+            item = todo.pop()
+            if isinstance(item, str):
+                out.append(item)
+            else:
+                todo.extend(reversed(item.content))
+        return " ".join(out)
+
+
+class _Tree(HTMLParser):
+    def __init__(self, html: str) -> None:
+        super().__init__(convert_charrefs=True)
+        # line -> absolute offset, so getpos() can be turned into an index.
+        self._lines = _line_starts(html)
+        self.root = _Node("", "", 0, None)
+        self._open = [self.root]
+        self.anchors: list[tuple[_Node, str]] = []
+        self.code: list[_Node] = []
+        self.ids: dict[str, _Node] = {}
+        self.feed(html)
+        self.close()
+        for node in self._open:
+            node.end = len(html)
+
+    def _offset(self) -> int:
+        line, col = self.getpos()
+        return (self._lines[line - 1] if line - 1 < len(self._lines) else 0) + col
+
+    def _shut(self, index: int, at: int) -> None:
+        for node in self._open[index:]:
+            node.end = at
+        del self._open[index:]
+
+    def handle_starttag(self, tag, attrs):
+        ad = {k: (v or "") for k, v in attrs}
+        at = self._offset()
+        if tag in _IMPLIED:
+            closes, within = _IMPLIED[tag]
+            for i in range(len(self._open) - 1, 0, -1):
+                if self._open[i].tag in within:
+                    break
+                if self._open[i].tag in closes:
+                    self._shut(i, at)
+                    break
+        node = _Node(tag, ad.get("class", ""), at, self._open[-1])
+        self._open[-1].content.append(node)
+        if ad.get("id"):
+            self.ids.setdefault(ad["id"], node)
+        if tag == "a" and ad.get("href"):
+            self.anchors.append((node, ad["href"]))
+        if tag in ("script", "style"):
+            self.code.append(node)
+        if tag in _VOID:
+            node.end = at + len(self.get_starttag_text() or "")
+        else:
+            self._open.append(node)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self._open) - 1, 0, -1):
+            if self._open[i].tag == tag:
+                self._shut(i, self._offset() + len(tag) + 3)
+                return
+
+    def handle_data(self, data):
+        self._open[-1].content.append(data)
+
+
+def _place(url: str) -> tuple[str, str]:
+    u = urllib.parse.urlsplit(url)
+    parts = ["#" if re.fullmatch(r"[0-9._-]+", part) else part
+             for part in post_dir_of(url).split("/")]
+    return u.netloc.lower().removeprefix("www."), "/".join(parts)
+
+
+def _article_key(url: str) -> str:
+    return url.split("://", 1)[-1]
+
+
+def _labels(order: list[str], anchors: dict[str, list["_Node"]]) -> set[str]:
+    def runs(key: str, ignored: set[str]) -> int:
+        count, inside = 0, False
+        for other in order:
+            if other in ignored:
+                continue
+            count += other == key and not inside
+            inside = other == key
+        return count
+
+    short = {key for key, nodes in anchors.items()
+             if all(len(" ".join(n.text().split())) <= LABEL_CHARS for n in nodes)}
+    first = {key for key in short if runs(key, set()) >= LABEL_RUNS}
+    return {key for key in first if runs(key, first - {key}) >= LABEL_RUNS}
+
+
+def _card_dates(home: str, html: str, links: list[tuple[str, str]]) -> dict[str, str]:
+    tree = _Tree(html)
+    dates = [d for d in _page_dates(html)
+             if not any(n.start <= d[0] < n.end for n in tree.code)]
+    positions = [d[0] for d in dates]
+    wanted = {_article_key(u): u for u, _ in links}
+    anchors: dict[str, list[_Node]] = {}
+    below: dict[_Node, set[str]] = {}
+    linked: dict[_Node, set[str]] = {}
+    order: list[str] = []
+    for node, href in tree.anchors:
+        joined = urllib.parse.urldefrag(urllib.parse.urljoin(home, href))[0]
+        key = _article_key(joined)
+        up = node
+        while up is not None and not href.startswith("#"):
+            linked.setdefault(up, set()).add(key)
+            up = up.parent
+        if key not in wanted:
+            continue
+        anchors.setdefault(key, []).append(node)
+        order.append(key)
+        while node is not None:
+            below.setdefault(node, set()).add(key)
+            node = node.parent
+    places = {key: _place(url) for key, url in wanted.items()}
+    labels = _labels(order, anchors)
+
+    def holds_another(parent: _Node, node: _Node, key: str, labels: set[str]) -> bool:
+        if any(k != key and places[k] == places[key]
+               for k in below.get(parent, set()) - labels):
+            return True
+        return any(c is not node and (c.tag, c.cls) == (node.tag, node.cls)
+                   and linked.get(c, set()) - labels - {key} for c in parent.children())
+
+    def card(key: str, anchor: _Node, labels: set[str]) -> list[tuple[int, str, bool]]:
+        node = anchor
+        while True:
+            inside = dates[bisect_left(positions, node.start):
+                           bisect_left(positions, node.end)]
+            if len({d[1][:10] for d in inside}) > CARD_DAYS:
+                return []
+            if inside:
+                return inside
+            parent = node.parent
+            if (parent is None or parent.tag in ("", "html", "body")
+                    or holds_another(parent, node, key, labels)):
+                return []
+            node = parent
+
+    if labels:
+        taken = {d[0] for key, nodes in anchors.items() if key not in labels
+                 for anchor in nodes for d in card(key, anchor, labels)}
+        posts = set()
+        for key in labels:
+            cards = [found for anchor in anchors[key]
+                     if (found := card(key, anchor, labels - {key}))]
+            if cards and not any(d[0] in taken for found in cards for d in found):
+                posts.add(key)
+        labels = labels - posts
+
+    found: dict[str, list[tuple[int, str]]] = {}
+    sharing: dict[int, set[str]] = {}
+    for key, nodes in anchors.items():
+        if key in labels:
+            continue
+        for anchor in nodes:
+            inside = card(key, anchor, labels)
+            if inside:
+                best = min(inside, key=lambda d: (not d[2], abs(d[0] - anchor.start)))
+                found.setdefault(key, []).append(best[:2])
+                for d in inside:
+                    sharing.setdefault(d[0], set()).add(key)
+
+    dated = Counter(place for keys in sharing.values() for place in {places[k] for k in keys})
+    worded = {_article_key(url): len(text) for url, text in links}
+    for key in found:
+        worded[key] = max(worded[key], *(len(" ".join(n.text().split())) for n in anchors[key]))
+    rank = {key: (worded[key] > LABEL_CHARS, dated[places[key]], worded[key]) for key in found}
+    out: dict[str, str] = {}
+    for key, bests in found.items():
+        for at, iso in bests:
+            if rank[key] == max(rank[k] for k in sharing[at]):
+                out[wanted[key]] = iso
+                break
+    return out
 
 
 # An article page states its own date in one of four places, in descending
@@ -333,8 +524,8 @@ def _publication_date(value: str) -> str | None:
 
 
 def _article_meta(url: str, site_title: str | None = None,
-                  headers: dict | None = None, byline_chars: int = VISIBLE_HEAD
-                  ) -> tuple[str | None, str | None, str | None] | None:
+                  headers: dict | None = None, byline_chars: int = VISIBLE_HEAD,
+                  rendered: str | Exception | None = None) -> tuple[str | None, str | None, str | None] | None:
     """Open the post and read what it says about itself: the date, the summary
     it hands to link previews, and its own title.
 
@@ -357,7 +548,9 @@ def _article_meta(url: str, site_title: str | None = None,
     old, so "near the top" meant "from last year".
     """
     try:
-        page = get_text(url, timeout=20, headers=headers)
+        if isinstance(rendered, Exception):
+            raise rendered
+        page = rendered if rendered is not None else get_text(url, timeout=20, headers=headers)
     except Exception:
         # Not read is not undated. Returned as None so the caller does not
         # cache it: a cached miss is never asked again, and 29 kimi.ai posts
@@ -409,6 +602,25 @@ def _remember(url: str, posted: str | None, summary: str | None,
                      (url, posted, summary, title, now))
 
 
+def _recall(src: dict) -> dict[str, tuple[str | None, str | None, str | None]]:
+    try:
+        return _known()
+    except sqlite3.OperationalError as exc:
+        if "locked" not in str(exc).lower():
+            raise
+        _partial(src, "cache_locked")
+        return {}
+
+
+def _keep(src: dict, url: str, posted: str, summary: str | None, title: str | None) -> None:
+    try:
+        _remember(url, posted, summary, title)
+    except sqlite3.OperationalError as exc:
+        if "locked" not in str(exc).lower():
+            raise
+        _partial(src, "cache_locked", url)
+
+
 def feeds() -> list[dict]:
     data = json.loads((CONFIG / "org_feeds.json").read_text(encoding="utf-8"))
     return [s for s in data
@@ -417,7 +629,7 @@ def feeds() -> list[dict]:
             and s.get("kind") in ("org_blog", "tech_report")]
 
 
-def _candidates(home: str, html: str) -> list[tuple[str, str, int]]:
+def _candidates(home: str, html: str) -> list[tuple[str, str]]:
     """Same-domain links, in the order the page lists them.
 
     No vocabulary decides what a post is. The only things rejected here are
@@ -425,21 +637,35 @@ def _candidates(home: str, html: str) -> list[tuple[str, str, int]]:
     text to carry a title. Whether a link is a post is settled by whether the
     page it points at states a publication date inside the window.
     """
-    p = _Links(html)
+    p = _Links()
     p.feed(html)
+    links = p.links
+    if p.named_by:
+        ids = _Tree(html).ids
+        for n, names in p.named_by:
+            href = links[n][0]
+            text = " ".join(ids[i].text() for i in names if i in ids)
+            links[n] = (href, re.sub(r"\s+", " ", text).strip())
     home_p = urllib.parse.urlparse(home)
-    out, seen = [], set()
-    for href, text, at in p.links:
+    out: list[tuple[str, str]] = []
+    seen: dict[str, int] = {}
+    for href, text in links:
         if href.startswith(("javascript:", "mailto:", "#")) or not text:
             continue
         u = urllib.parse.urlparse(urllib.parse.urljoin(home, href))
         if u.scheme not in ("http", "https") or not _same_domain(u.netloc, home_p.netloc):
             continue
         clean = urllib.parse.urlunparse((u.scheme, u.netloc, u.path, "", u.query, ""))
-        if clean.rstrip("/") == home.rstrip("/") or clean in seen or is_known_non_article(clean):
+        filtered = u.query and u.path.strip("/") and (u.netloc, u.path) == (home_p.netloc, home_p.path)
+        if clean.rstrip("/") == home.rstrip("/") or filtered or is_known_non_article(clean):
             continue
-        seen.add(clean)
-        out.append((clean, text, at))
+        key = _article_key(clean)
+        if key in seen:
+            if u.scheme == "https":
+                out[seen[key]] = (clean, out[seen[key]][1])
+            continue
+        seen[key] = len(out)
+        out.append((clean, text))
     # A link whose path is the parent of another link's path is the listing
     # those posts sit in, not a post. The index's own URL is not enough to
     # catch it when the index redirects: Sharpa's roster URL /news answers from
@@ -799,9 +1025,10 @@ def _gh_release_items(repo: str, org: str, nodes, cutoff: datetime, *,
 # How long a rendered page is given to draw its list after the document loads.
 RENDER_SETTLE_MS = 3000
 RENDER_IDLE_MS = 15_000
+RENDER_POSTS = 16
 
 
-def _render(srcs: list[dict]) -> dict[str, str | Exception]:
+def _render(srcs: list[dict], *, idle: bool = True) -> dict[str, str | Exception]:
     """Index pages drawn by JavaScript, loaded in a plain headless browser.
 
     Nothing here disguises the client: Playwright's own Chromium with its own
@@ -823,16 +1050,18 @@ def _render(srcs: list[dict]) -> dict[str, str | Exception]:
             for src in srcs:
                 page = ctx.new_page()
                 try:
-                    page.goto(src["url"], wait_until="domcontentloaded", timeout=30_000)
+                    answer = page.goto(src["url"], wait_until="domcontentloaded", timeout=30_000)
                     # Idle is when StepFun's list is there (5 s after the
                     # document it was sometimes empty); BAAI keeps a connection
                     # open and is never idle, so the wait is capped either way.
                     try:
-                        page.wait_for_load_state("networkidle", timeout=RENDER_IDLE_MS)
+                        if idle:
+                            page.wait_for_load_state("networkidle", timeout=RENDER_IDLE_MS)
                     except Exception:
                         pass
                     page.wait_for_timeout(RENDER_SETTLE_MS)
-                    if page.title().strip().lower() in ("access denied", "403 forbidden"):
+                    if (answer and answer.status >= 400
+                            or page.title().strip().lower() in ("access denied", "403 forbidden")):
                         out[src["name"]] = Unreadable(f"refused the browser ({page.title()})")
                     else:
                         out[src["name"]] = page.content()
@@ -848,7 +1077,6 @@ def _render(srcs: list[dict]) -> dict[str, str | Exception]:
 
 
 SECTION_BODY = 1500
-MONTH_DAY = re.compile(rf"(?i)(?:{MON_RX})[a-z]*\.?\s+\d{{1,2}}(?:,?\s+\d{{4}})?")
 
 
 def _section_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
@@ -879,32 +1107,13 @@ def _section_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
             continue
         # An entry carries an anchor to link to; a heading without one is the
         # page's own furniture (Palantir's "Announcements" over the month list).
-        # Mistral puts the anchor on the entry's container instead,
-        # <div id="date-2026-09-29"><h2>September 29</h2>, so a dated id within
-        # 800 characters before the heading (550 of class attributes there)
-        # counts - only a dated one, so that furniture does not borrow whatever
-        # id happens to precede it.
         anchor = re.search(r'id="(?:user-content-)?([^"]+)"', h.group(1))
-        anchor_id = anchor.group(1) if anchor else None
-        if not anchor_id:
-            before = re.findall(r'id="([^"]+)"', body[max(0, h.start() - 800):h.start()])
-            anchor_id = before[-1] if before and _date_in(before[-1]) else None
-        if not anchor_id:
+        if not anchor:
             continue
-        url = home + "#" + anchor_id
-        # The heading's own date first, then the anchor's, then the text under
-        # it. Xiaomi MiMo titles entries "2026-09-22 MiMo-V2.6 ..." and its text
-        # names other dates (a model retiring on 2026-12-01); Mistral's heading
-        # has no year and its id has the whole date; Palantir's text opens with
-        # "Date published: 2026-10-01" (2026-10-06).
-        posted = _sane(_date_in(title) or _date_in(anchor_id) or _date_in(text[:400]))
+        url = home + "#" + anchor.group(1)
+        posted = _sane(_date_in(title) or _date_in(text[:400]))
         if not posted or datetime.fromisoformat(posted) < cutoff:
             continue
-        # A heading that is only a date ("September 29" on Mistral) names
-        # nothing; the entry's opening words do. Added after dating, so a date
-        # in those words cannot stand in for the entry's own.
-        if len(title) < 20 and MONTH_DAY.fullmatch(title) and text:
-            title = f"{title}: {text[:150]}"
         out.append(Item(
             source="org_blogs", source_id=url, url=url, title=title[:300],
             author=src.get("org") or src.get("name"),
@@ -1066,6 +1275,84 @@ def _block_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
     return out
 
 
+def _is_excluded(src: dict, url: str) -> bool:
+    path = urllib.parse.urlsplit(url).path
+    return any(path.startswith(entry) if entry.endswith("/")
+               else path.rstrip("/") == entry for entry in src.get("not_posts", ()))
+
+
+def _undated(src: dict, url: str) -> None:
+    src.setdefault("_undated", set()).add(url)
+    if url not in src.get("_named_undated", ()):
+        _partial(src, "undated_article", url)
+
+
+SITEMAP_ENTRY = re.compile(r"(?s)<url>(.*?)</url>")
+OWN_PUBLISHED = re.compile(r'"datePublished"\s*:\s*"([^"]{10,40})"')
+
+
+def _sitemap_items(src: dict, text: str, cutoff: datetime,
+                   headers: dict | None) -> list[Item]:
+    prefix = src["post_prefix"]
+    listed: dict[str, datetime] = {}
+    for entry in SITEMAP_ENTRY.findall(text):
+        loc = re.search(r"<loc>\s*([^<]+?)\s*</loc>", entry)
+        if not loc:
+            continue
+        url = html.unescape(loc.group(1))
+        if not urllib.parse.urlsplit(url).path.startswith(prefix) or _is_excluded(src, url):
+            continue
+        mod = re.search(r"<lastmod>\s*([^<]+?)\s*</lastmod>", entry)
+        try:
+            when = datetime.fromisoformat(mod.group(1).replace("Z", "+00:00"))
+        except (AttributeError, ValueError):
+            continue
+        listed[url] = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+    if not listed:
+        raise Unreadable("no posts in the site map")
+    parents = {u.rstrip("/").rsplit("/", 1)[0] for u in listed}
+    changed = sorted((u for u, when in listed.items()
+                      if when >= cutoff and u.rstrip("/") not in parents),
+                     key=listed.get, reverse=True)
+    known = _recall(src)
+    out: list[Item] = []
+    probes = 0
+    for url in changed:
+        posted, summary, title = known.get(url, (None, None, None))
+        posted = _sane(posted)
+        if not posted:
+            if probes >= src.get("_probe_cap", MAX_PROBES):
+                _partial(src, "probe_limit", url)
+                continue
+            probes += 1
+            try:
+                page = get_text(url, timeout=20, headers=headers)[:400000]
+            except Exception:
+                _partial(src, "article_fetch", url)
+                continue
+            stated = OWN_PUBLISHED.search(page)
+            posted = _publication_date(stated.group(1)) if stated else None
+            if not posted:
+                _undated(src, url)
+                continue
+            summary, title = _summary(page), _own_title(page)
+            _keep(src, url, posted, summary, title)
+        if datetime.fromisoformat(posted) < cutoff:
+            continue
+        out.append(Item(
+            source="org_blogs", source_id=url, url=url,
+            title=(title or url.rstrip("/").rsplit("/", 1)[-1])[:300],
+            author=src.get("org") or src.get("name"), body=summary,
+            lang=src.get("lang", "en"), posted_at=posted,
+            metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
+        ))
+    out.sort(key=lambda item: datetime.fromisoformat(item.posted_at), reverse=True)
+    cap = src.get("_item_cap", PER_SOURCE_CAP)
+    if len(out) > cap:
+        _partial(src, "item_limit")
+    return out[:cap]
+
+
 def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -> list[Item]:
     if src.get("hf_author"):
         return _hf_items(src, cutoff)
@@ -1081,6 +1368,9 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     # shared fetcher sends. ai.meta.com answers 400 to the latter and 200 to
     # "jev-radar/1.0" (2026-09-29): identifying truthfully, not evading.
     headers = {"User-Agent": "jev-radar/1.0"} if src.get("honest_ua") else None
+    if src.get("sitemap"):
+        return _sitemap_items(src, get_text(src["sitemap"], timeout=20, headers=headers,
+                                            accept="application/xml"), cutoff, headers)
     html_text, home_error = rendered, None
     for url in (() if rendered is not None else (home, *(src.get("extra_urls") or []))):
         try:
@@ -1127,31 +1417,53 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
         dirs = src["post_dir"]
         dirs = (dirs,) if isinstance(dirs, str) else tuple(dirs)
         candidates = [c for c in candidates if post_dir_of(c[0]) in dirs]
+    candidates = [c for c in candidates if not _is_excluded(src, c[0])]
     # Sparse homepages can show event dates beside announcement links.
     # Require the linked article's own date instead of borrowing from the index.
-    dates = [] if sparse_index or src.get("article_date_only") else _page_dates(html_text)
+    dates = ({} if sparse_index or src.get("article_date_only")
+             else _card_dates(home, html_text, candidates))
     site_title = _own_title(html_text)
-    try:
-        known = _known()
-    except sqlite3.OperationalError as exc:
-        if "locked" not in str(exc).lower():
-            raise
-        known = {}
-        _partial(src, "cache_locked")
+    known = _recall(src)
 
     if not candidates:
         raise Unreadable("no matching article links")
+    drawn: dict[str, str | Exception] = {}
+    if src.get("render_posts"):
+        unread = [c[0] for c in candidates if not _sane(known.get(c[0], (None,))[0])]
+        drawn = _render([{"name": url, "url": url} for url in unread[:RENDER_POSTS]],
+                        idle=False)
     out: list[Item] = []
     probes = 0
     dated = 0
-    for clean, text, at in candidates:
-        hint = _sane(_date_in(urllib.parse.urlparse(clean).path) or _date_near(dates, at))
+    full = False
+    rostered = bool(src.get("post_dir") or src.get("post_prefix"))
+    places: set[tuple[str, str]] = set()
+    unopened: list[tuple[str, str]] = []
+
+    def not_opened(reason: str, url: str) -> None:
+        if rostered:
+            _partial(src, reason, url)
+        else:
+            unopened.append((reason, url))
+
+    for clean, text in candidates:
+        path = urllib.parse.urlparse(clean).path
+        compact = COMPACT_DATE.search(path)
+        hint = _sane(_date_in(path) or dates.get(clean)
+                     or (_date_in("-".join(compact.groups())) if compact else None))
         cached_posted, summary, own_title = known.get(clean, (None, None, None))
         posted = _sane(cached_posted) or hint
+        if full:
+            if posted:
+                places.add(_place(clean))
+            continue
+        opened = False
         if not _sane(cached_posted) and probes < src.get("_probe_cap", MAX_PROBES):
             probes += 1
-            meta = _article_meta(clean, site_title, headers, src.get("byline_chars", VISIBLE_HEAD))
+            meta = _article_meta(clean, site_title, headers,
+                                 src.get("byline_chars", VISIBLE_HEAD), drawn.get(clean))
             if meta is not None:
+                opened = True
                 probed, desc, name = meta
                 posted = probed or hint
                 summary = desc or summary
@@ -1159,27 +1471,27 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
                 # Cache only a dated, successfully read article. An undated row
                 # should be eligible for a future probe, even with a title.
                 if posted:
-                    try:
-                        _remember(clean, posted, summary, own_title)
-                    except sqlite3.OperationalError as exc:
-                        if "locked" not in str(exc).lower():
-                            raise
-                        _partial(src, "cache_locked", clean)
+                    _keep(src, clean, posted, summary, own_title)
             elif not posted:
-                _partial(src, "article_fetch", clean)
+                not_opened("article_fetch", clean)
         elif posted is None:
-            _partial(src, "probe_limit", clean)
+            not_opened("probe_limit", clean)
             # Keep scanning: later links may carry explicit index dates.
             continue
         if posted:
             dated += 1
-        elif src.get("article_date_only") or src.get("post_dir") or src.get("post_prefix"):
-            _partial(src, "undated_article", clean)
+            places.add(_place(clean))
+        elif src.get("article_date_only") or rostered:
+            if opened:
+                _undated(src, clean)
+            else:
+                _partial(src, "undated_article", clean)
         if not posted or datetime.fromisoformat(posted) < cutoff:
             continue
         if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
             _partial(src, "item_limit", clean)
-            break
+            full = True
+            continue
         out.append(Item(
             source="org_blogs",
             source_id=clean,
@@ -1191,6 +1503,9 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
             posted_at=posted,
             metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
         ))
+    for reason, url in unopened:
+        if _place(url) in places:
+            _partial(src, reason, url)
     if not dated:
         raise Unreadable("no reliable article dates")
     return out
@@ -1222,6 +1537,23 @@ def _verified_backfill(now: datetime) -> list[Item]:
     return out
 
 
+def _run_summary(now: datetime, updates: dict, names: dict[str, str],
+                 undated: dict[str, int]) -> None:
+    lines = [f"org_blogs/undated {name}: {count} posts state no date"
+             for name, count in sorted(undated.items())]
+    for key, row in sorted(updates.items()):
+        since = row.get("unread_since")
+        if since and now - datetime.fromisoformat(since) >= UNREAD_AFTER:
+            lines.append(f"org_blogs/unread {key} ({names.get(key, key)}): not read to the end "
+                         f"since {since[:10]}: {row['reason'] or row['status']}")
+    for line in lines:
+        print(f"  {line}")
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path and lines:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write("### Official sources\n" + "".join(f"- {line}\n" for line in lines))
+
+
 def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> list[Item]:
     srcs = feeds()
     now = datetime.now(timezone.utc)
@@ -1237,10 +1569,21 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
         identity = coverage.identity(raw)
         old = prior.get(key, {})
         start, recover = coverage.window(now, raw.get("lookback_days", days), old, identity)
-        src = {**raw, "_scan": {}, "_recover": recover}
+        src = {**raw, "_scan": {}, "_recover": recover, "_undated": set(),
+               "_named_undated": set(old.get("undated", ())
+                                     if old.get("identity") == identity else ())}
         if recover:
             src.update(_item_cap=60, _probe_cap=100)
         return key, identity, old, start, src
+
+    undated_counts: dict[str, int] = {}
+
+    def keep_undated(key: str, src: dict) -> None:
+        named = [*sorted(src["_named_undated"] - src["_undated"]), *sorted(src["_undated"])]
+        if named:
+            updates[key]["undated"] = named[-NAMED_UNDATED_CAP:]
+        if src["_undated"]:
+            undated_counts[f"{key} ({src['name']})"] = len(src["_undated"])
 
     rendered = _render([s for s in srcs if s.get("render")])
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -1258,6 +1601,7 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
                     article_gaps[key] = src["_scan"]
                 reason = str(getattr(exc, "code", type(exc).__name__))
                 updates[key] = coverage.result(now, start, identity, old, "error", reason=reason)
+                keep_undated(key, src)
                 failed.append(f"{src['name']}: {str(exc)[:70]}")
                 continue
             if src["_scan"]:
@@ -1265,6 +1609,7 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
             reason = src["_scan"].get("reason", "")
             status = "partial" if reason else ("items" if got else "empty")
             updates[key] = coverage.result(now, start, identity, old, status, len(got), reason)
+            keep_undated(key, src)
             if src.get("ai_only"):
                 for it in got:
                     it.metrics = {**(it.metrics or {}), "ai_only": 1}
@@ -1303,6 +1648,9 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
           f"/{len(updates)} sources completed, {len(items)} items")
     for line in sorted(failed):
         print(f"    unreadable - {line}")
+    names = {raw["source_id"]: raw["name"] for raw in srcs}
+    names[coverage.GITHUB_GROUP] = "GitHub accounts"
+    _run_summary(now, updates, names, undated_counts)
     return items
 
 

@@ -52,6 +52,8 @@ def result(now: datetime, start: datetime, identity: str, old: dict, status: str
         "count": count,
         "reason": reason,
         "covered_through": now.isoformat() if complete else old.get("covered_through"),
+        "unread_since": None if complete else (
+            old.get("unread_since") or old.get("covered_through") or now.isoformat()),
         "pending_from": None if complete else (prior or start.isoformat()),
         "older_gap": expired,
     }
@@ -62,7 +64,8 @@ def identity(src: dict) -> str:
     # Persist only a digest and no source credentials or raw errors.
     import hashlib
     keys = ("url", "extra_urls", "render", "post_prefix", "post_dir", "sections",
-            "blocks", "block_dates", "gh_releases", "hf_author", "article_date_only")
+            "blocks", "block_dates", "gh_releases", "hf_author", "article_date_only",
+            "not_posts", "sitemap")
     data = {k: src[k] for k in keys if k in src}
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 

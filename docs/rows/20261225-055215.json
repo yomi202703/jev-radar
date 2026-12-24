@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-dff4c495e8a169e445661535489e6356",
+  "spec": "docs/specs/source-coverage.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation 00ca0a28a0c94f3e54835c864f16db40487136c3 t-ah-dff4c495e8a169e445661535489e6356 DONE: Landed lane dff4c495-1 at judged head 00ca0a28a0c94f3e54835c864f16db40487136c3 (lane dff4c495-1)",
+  "summary": "Read or take off the official sources that fail in every run, and have the report of gaps name lost articles only.",
+  "summary_date": "2026-12-24",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation 00ca0a28a0c94f3e54835c864f16db40487136c3 t-ah-dff4c495e8a169e445661535489e6356 DONE: Landed lane dff4c495-1 at judged head 00ca0a28a0c94f3e54835c864f16db40487136c3 (lane dff4c495-1)"
+}

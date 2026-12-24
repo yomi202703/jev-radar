@@ -1,10 +1,13 @@
 from datetime import datetime, timedelta, timezone
 from contextlib import redirect_stdout
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from threading import Thread
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from unittest.mock import patch
 import io
+import sqlite3
 
 from radar import coverage, store
 from radar.sources import org_blogs
@@ -160,6 +163,61 @@ class CoverageTests(TestCase):
         self.assertTrue(got[0].posted_at.startswith("2026-12-02"))
         with self.assertRaises(org_blogs.Unreadable):
             org_blogs._one(raw, when(1), rendered="<h1>Unrecognized</h1>")
+
+    def test_a_refusal_drawn_in_the_browser_is_no_post(self):
+        class Refusing(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(403)
+                self.end_headers()
+                self.wfile.write(b"<title>Just a moment...</title><p>Checking your browser</p>")
+
+            def log_message(self, *_):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Refusing)
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/post"
+            got = org_blogs._render([{"name": url, "url": url}], idle=False)[url]
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertIsInstance(got, org_blogs.Unreadable)
+
+    def test_a_locked_cache_does_not_lose_the_posts_of_a_site_map(self):
+        src = {"name": "Blog", "url": "https://example.com/blog", "post_prefix": "/blog/", "_scan": {}}
+        listing = ("<url><loc>https://example.com/blog/post</loc>"
+                   "<lastmod>2026-12-08</lastmod></url>")
+        locked = sqlite3.OperationalError("database is locked")
+        with (patch.object(org_blogs, "get_text", return_value='<title>Post</title>"datePublished": "2026-12-08"'),
+              patch.object(org_blogs, "_known", side_effect=locked),
+              patch.object(org_blogs, "_remember", side_effect=locked)):
+            got = org_blogs._sitemap_items(src, listing, when(1), None)
+        self.assertEqual([x.url for x in got], ["https://example.com/blog/post"])
+        self.assertEqual(src["_scan"]["reason"], "cache_locked")
+
+    def test_an_author_in_a_posts_card_takes_no_date_from_it_and_is_no_gap(self):
+        cards = "".join(
+            f'<div class="card"><a href="/blog/post-{n}"><h3>The headline of the post number {n} here</h3></a>'
+            f'<p><a href="/author/writer-{n}">Writer {n}</a></p><time datetime="2026-12-08">Dec 8</time></div>'
+            for n in range(5))
+        undated = "<title>Writer</title><p>About the writer.</p>"
+
+        def answer(url, **_):
+            if url == "https://example.com/blog":
+                return cards
+            if url.endswith("/author/writer-4"):
+                raise OSError("refused")
+            return undated
+
+        src = {"name": "Blog", "url": "https://example.com/blog", "_scan": {}}
+        with (patch.object(org_blogs, "get_text", side_effect=answer),
+              patch.object(org_blogs, "_known", return_value={}),
+              patch.object(org_blogs, "_remember")):
+            got = org_blogs._one(src, when(1))
+        self.assertEqual({x.url for x in got}, {f"https://example.com/blog/post-{n}" for n in range(5)})
+        self.assertEqual(src["_scan"], {})
+
 
 if __name__ == "__main__":
     main()

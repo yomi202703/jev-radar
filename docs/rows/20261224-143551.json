@@ -1,0 +1,9 @@
+{
+  "id": "t-ah-386ec7f4a1b8f316c28b9c81b6b0eda1",
+  "spec": null,
+  "status": "idea",
+  "depends_on": [],
+  "reason": "",
+  "summary": "Publish the jev-radar site at its hours, about 11:20 and 23:20 JST, though GitHub starts scheduled runs hours late, and show a run that is late or missing.",
+  "summary_date": "2026-12-24"
+}

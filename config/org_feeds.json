@@ -363,7 +363,11 @@
     "url": "https://cohere.com/research",
     "org": "Cohere",
     "group_name": "Labs",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/help-center"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_cohere_blog_research",
@@ -372,7 +376,11 @@
     "url": "https://cohere.com/blog/tag/research",
     "org": "Cohere",
     "group_name": "Blog",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/help-center"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_ai21_blog",
@@ -507,7 +515,9 @@
     "url": "https://www.amazon.science/blog",
     "org": "Amazon",
     "group_name": "Science",
-    "enabled": 1
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_ibm_research_blog",
@@ -655,7 +665,11 @@
     "url": "https://www.cerebras.ai/blog",
     "org": "Cerebras",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/contact"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_scale_labs",
@@ -706,7 +720,11 @@
     "url": "https://www.perplexity.ai/hub/blog",
     "org": "Perplexity",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "render": 1,
+    "fixed": "2026-12-24",
+    "render_posts": 1,
+    "post_dir": "/hub/blog/"
   },
   {
     "source_id": "s_minimax_blog",
@@ -880,7 +898,9 @@
     "url": "https://www.aisi.gov.uk/research",
     "org": "UK AISI",
     "group_name": "Research",
-    "enabled": 1
+    "enabled": 1,
+    "post_dir": "/research/",
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_nist_caisi",
@@ -898,7 +918,11 @@
     "url": "https://www.governance.ai/research",
     "org": "GovAI",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/alumni-govai"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_palisade_blog",
@@ -960,7 +984,15 @@
     "url": "https://ai.stanford.edu/blog/",
     "honest_ua": 1,
     "post_prefix": "/blog/",
-    "fixed": "2026-10-06"
+    "fixed": "2026-12-24",
+    "not_posts": [
+      "/blog/about",
+      "/blog/subscribe",
+      "/blog/feed.xml",
+      "/blog/suneel.belkhale.com",
+      "/blog/dorsa.fyi",
+      "/blog/fereshte-khani.github.io"
+    ]
   },
   {
     "source_id": "s_berkeley_bair",
@@ -978,7 +1010,10 @@
     "url": "https://sky.cs.berkeley.edu/news/",
     "org": "UC Berkeley",
     "group_name": "Sky Lab",
-    "enabled": 1
+    "enabled": 1,
+    "blocks": "<h5[^>]*>(?P<date>[^<]*)</h5>\\s*<a href=\"(?P<href>[^\"]+)\"[^>]*>\\s*<h4[^>]*>(?P<title>.*?)</h4>",
+    "block_body": "(?s)<p>(.*?)</p>",
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_mit_csail_news",
@@ -1025,7 +1060,8 @@
     "url": "https://kempnerinstitute.harvard.edu/research/deeper-learning/",
     "org": "Harvard",
     "group_name": "Kempner",
-    "enabled": 1
+    "enabled": 0,
+    "disabled_reason": "verification screen, for the plain browser as well, and the feeds answer 403 (2026-12-24). Taken off on the owner's ok."
   },
   {
     "source_id": "s_mila_news",
@@ -1211,10 +1247,11 @@
     "enabled": 1,
     "extra_urls": [],
     "lang": "ja",
-    "post_prefix": [
+    "post_dir": [
       "/news/",
       "/r-and-d/topics/"
-    ]
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_shisa_posts",
@@ -1644,7 +1681,12 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-04 dev/changelog sweep"
+    "added": "2026-10-04 dev/changelog sweep",
+    "not_posts": [
+      "/people",
+      "/people/"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_university_of_oxford_oatml_blog",
@@ -1721,7 +1763,12 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-04 dev/changelog sweep"
+    "added": "2026-10-04 dev/changelog sweep",
+    "not_posts": [
+      "/solutions/",
+      "/form/"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_anthropic_claude_code_releases_github",
@@ -1842,14 +1889,16 @@
     "source_id": "s_mistral_mistral_docs_changelog",
     "kind": "org_blog",
     "name": "Mistral Docs Changelog",
-    "url": "https://docs.mistral.ai/resources/changelogs",
+    "url": "https://docs.mistral.ai/resources/release-notes",
     "org": "Mistral",
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
     "added": "2026-10-04 dev/changelog sweep",
-    "sections": "h2",
-    "fixed": "2026-10-06"
+    "fixed": "2026-12-24",
+    "blocks": "<a\\b[^>]*href=\"(?P<href>/resources/release-notes/[^\"#?]+)\"[^>]*></a>",
+    "block_date": "<p[^>]*>([A-Z][a-z]+ \\d{1,2}, \\d{4})</p>",
+    "block_title": "(?s)\\d{4}</p>.*?<p[^>]*>(.*?)</p>"
   },
   {
     "source_id": "s_nvidia_nvidia_newsroom",
@@ -2180,9 +2229,9 @@
     "enabled": 1,
     "honest_ua": 1,
     "added": "2026-10-04 dev/changelog sweep",
-    "post_prefix": "/blog/",
     "byline_chars": 16000,
-    "fixed": "2026-10-06"
+    "fixed": "2026-12-24",
+    "post_dir": "/blog/"
   },
   {
     "source_id": "s_perceptron_perceptron_api_release_notes",
@@ -2300,7 +2349,12 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-05 major AI-industry sweep"
+    "added": "2026-10-05 major AI-industry sweep",
+    "not_posts": [
+      "/login",
+      "/learn-more"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_decagon_decagon_blog",
@@ -2371,13 +2425,16 @@
     "group_name": null,
     "enabled": 1,
     "name": "Micron Blog",
-    "url": "https://www.micron.com/about/blog",
-    "render": 1,
+    "url": "https://my.micron.com/about/blog",
     "honest_ua": 1,
     "ai_only": 1,
     "post_prefix": "/about/blog/",
     "added": "2026-10-05 major AI-industry sweep",
-    "fixed": "2026-10-06"
+    "fixed": "2026-12-24",
+    "sitemap": "https://my.micron.com/sitemap.xml",
+    "not_posts": [
+      "/about/blog/blog-authors/"
+    ]
   },
   {
     "source_id": "s_lambda_lambda_blog",
@@ -2562,9 +2619,10 @@
     "url": "https://magic.dev/blog",
     "org": "Magic",
     "group_name": null,
-    "enabled": 1,
+    "enabled": 0,
     "honest_ua": 1,
-    "added": "2026-10-05 major AI-industry sweep"
+    "added": "2026-10-05 major AI-industry sweep",
+    "disabled_reason": "/blog is gone (404 in every run 12-18 to 12-24); the company says it stopped its model work and became Longrun. Taken off on the owner's ok, 2026-12-24."
   },
   {
     "source_id": "s_inception_inception_blog",
@@ -2597,7 +2655,11 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-05 major AI-industry sweep"
+    "added": "2026-10-05 major AI-industry sweep",
+    "not_posts": [
+      "/manage-subscription"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_reka_reka_news",
@@ -2980,7 +3042,17 @@
       "via": "data:mentions",
       "found": "index with dated posts",
       "evidence": "28日で 7 件（org_blogs, ux_blogs）"
-    }
+    },
+    "not_posts": [
+      "/inside-asana/site-map",
+      "/inside-asana/product",
+      "/inside-asana/role-spotlights",
+      "/inside-asana/team-asana",
+      "/inside-asana/company",
+      "/inside-asana/artificial-intelligence",
+      "/inside-asana/engineering-spotlight"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_auto_langchain",
@@ -3074,7 +3146,14 @@
       "via": "data:mentions",
       "found": "index with dated posts",
       "evidence": "28日で 20 件（linuxdo, org_blogs）"
-    }
+    },
+    "not_posts": [
+      "/en",
+      "/zh",
+      "/llms.txt",
+      "/download"
+    ],
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_auto_nscale",
@@ -3237,14 +3316,15 @@
     "url": "https://www.cadence.com/blog",
     "org": "Cadence",
     "group_name": null,
-    "enabled": 1,
+    "enabled": 0,
     "post_dir": "/tags/",
     "auto": {
       "added": "2026-11-06",
       "via": "data:mentions",
       "found": "index with dated posts",
       "evidence": "28日で 4 件（cases, linuxdo, theinformation）"
-    }
+    },
+    "disabled_reason": "verification screen, for the plain browser as well (403 in every run 12-18 to 12-24). It was Cadence's only official source. Taken off on the owner's ok, 2026-12-24."
   },
   {
     "source_id": "s_auto_cobalt",
@@ -3313,17 +3393,17 @@
     "source_id": "s_auto_stripe",
     "kind": "org_blog",
     "name": "Stripe",
-    "url": "https://stripe.com/blog",
+    "url": "https://stripe.com/blog/feed.rss",
     "org": "Stripe",
     "group_name": null,
     "enabled": 1,
-    "post_dir": "/blog/",
     "auto": {
       "added": "2026-11-13",
       "via": "data:mentions",
       "found": "index with dated posts",
       "evidence": "28日で 41 件（cases, linuxdo, news, org_blogs, theinformation）"
-    }
+    },
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_auto_litellm",
@@ -3479,10 +3559,10 @@
     "lookback_days": 14,
     "coverage_watch": true,
     "post_prefix": [
-      "/features/",
       "/product-updates/"
     ],
-    "ai_only": 1
+    "ai_only": 1,
+    "fixed": "2026-12-24"
   },
   {
     "source_id": "s_nous_hermes_agent_releases",

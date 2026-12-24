@@ -1,0 +1,11 @@
+{
+  "lane": "dff4c495-1",
+  "worktree": "~/Projects/investigate-source-coverage",
+  "contract": "contracts/dff4c495-1.toml",
+  "contract_sha256": "73c2330ca5284c50e8d1a7afd7dfc290918404d939d4f979e78432b7a558b6e9",
+  "base_commit": "73e41173b061c7ac03055c30f2bbf3aa20fe8093",
+  "opened_at": "2026-12-24T06:39:35Z",
+  "row_id": "t-ah-dff4c495e8a169e445661535489e6356",
+  "spec": "docs/specs/source-coverage.md",
+  "admitted": "77021854787e664158597339f3792a7e96eb4814"
+}

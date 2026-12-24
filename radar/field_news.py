@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
+from html import escape
 from html.parser import HTMLParser
 from http.client import HTTPException
 from pathlib import Path
@@ -24,19 +25,28 @@ from urllib.request import Request, urlopen
 from . import store
 from .paths import CONFIG
 
-GUIDE = """The field-news page: the headphones and earphones of makers, read from their own sites.
+GUIDE = """The field-news pages: the products of makers, one page a field, read from the makers' own sites.
 
 ``python -m radar.cli field-news --out DIR [--now ISO]`` reads every configured maker's listing,
-reads the product pages that are due and writes ``DIR/index.html`` from every product read so far.
-``python -m radar.cli field-news --guide`` prints this text and, after it, the brands left out.
+reads the product pages that are due and writes the page of every field into ``DIR`` from every
+product read so far. When no field lists a product, nothing is written.
+``python -m radar.cli field-news --guide`` prints this text and, after it, the brands each field leaves out.
+
+``config/field_news_fields.json`` holds one setting per field under ``fields``, in the order of the pages'
+links: ``id``, ``title``, ``eyebrow``, ``lead`` (the line of text), ``kinds`` (each kind with its label,
+in the order of the chips), ``fairs`` (whose exhibitor databases name its makers), ``makers`` (the file
+under ``config/`` that holds its makers) and ``page`` (the file written). A further field is added by
+its setting and its file of makers alone.
+
+A field's file of makers holds one entry per maker under ``makers``, and the brands tried without an entry
+under ``left_out``: ``brand``, ``reason``, ``tried`` (each way, with what it ``met``) and ``date``.
 
 ``config/field_news_brands.json`` holds the 180 brands the exhibitor database of 秋のヘッドフォン祭 and
 ポタフェス gives a website: each with its fairs and its own link where it has one (``entry``: the name of
-its entry where that is spelt otherwise). Each of them has one entry under ``makers`` or one under
-``left_out`` of ``config/field_news.json``: ``brand``, ``reason``, ``tried`` (each way, with what it
-``met``) and ``date``.
+its entry where that is spelt otherwise). Each of them has one entry or one ``left_out`` in the
+headphones' file, ``config/field_news.json``.
 
-``config/field_news.json`` holds one entry per maker under ``makers``:
+An entry holds:
 
 - ``name``: the maker's name, as the page shows it.
 - ``shopify`` (optional, true): the site is a Shopify store. No further Shopify store is added: a
@@ -85,7 +95,7 @@ its entry where that is spelt otherwise). Each of them has one entry under ``mak
   gives an address winning; of a ``srcset`` the first address; ``og:image`` where the entry has none).
   A selector is a chain of tags, classes and ids joined by spaces or ``>``.
 - ``currency``: the currency of the prices (default JPY); the amount is the one after its sign.
-- ``kinds``: patterns over the kind text, each with the kind it gives (wired, wireless or headphones,
+- ``kinds``: patterns over the kind text, each with the kind it gives (one of its field's ``kinds``,
   or null for a product that is not to be shown), tried in order. A product whose kind text matches
   none is not shown. ``skip`` (optional): a pattern over the name; a product it
   matches is not shown.
@@ -109,10 +119,13 @@ give the lowest is shown; an amount is taken over オープン価格, and オー
 names; Shift_JIS, by any of its eight labels, as cp932, and EUC-JP with its ① and Ⅱ.
 
 What the runs read accumulates in radar's database (tables ``field_news_makers``,
-``field_news_products``, ``field_news_posts`` and ``field_news_rates``). A listing is read on every
+``field_news_products``, ``field_news_posts`` and ``field_news_rates``). A maker in two fields is kept
+apart in each: the headphones are stored under the maker's and the pages' bare names, every other field
+under ``<id>|`` and the name. The field is no part of the stored entry. A listing is read on every
 run. A product page is read when its address first appears in the listing, then again once its last
 reading is 7 days old; at most 150 a run for each site, the rest waiting for later runs, and a page due
-again comes before a page never read.
+again comes before a page never read. Where one site serves two fields, its pages are taken from the
+fields in turn, among the pages due again and then among those never read.
 
 Sites are read side by side. To one site there is one request at a time, at least 3 seconds apart; the
 requests a page shown in the browser makes for its own parts may be open together, and one browser page
@@ -128,7 +141,8 @@ written from what is stored.
 
 Failures are handled by their cause, and the run's summary counts the skipped pages by maker and cause:
 
-- Refused (HTTP 403, 429, 503): no alternative; the maker is not asked again in the run. A 429 from one
+- Refused (HTTP 403, 429, 503): no alternative; the maker is not asked again in the run, in any field
+  that reads it from the same site. A 429 from one
   Shopify store stops all Shopify stores for the run, and the summary names each.
 - Gone (HTTP 404, 410): the page is skipped, the maker's other pages are read; it is asked again 7
   days later, if its listing keeps it.
@@ -151,7 +165,7 @@ Guide: reading a maker (for whoever adds one; the run does not follow it)
 
 The decision tree, drawn from the 34 makers that were tried:
 
-1. Is there a site of the maker that lists its headphones and earphones? Try the maker's Japanese site,
+1. Is there a site of the maker that lists its products of the field? Try the maker's Japanese site,
    then its global site, then its own shop, then the Japanese distributor's brand page or shop.
    - None found: not readable (愛達声 / Adastracoustic).
    - The site lists none: no headphones (COMPLY, CHORD, iFi audio, ESOTERIC, Audioengine, ミミハグ).
@@ -233,11 +247,12 @@ Tried and not among the two fairs' brands:
 
 
 def guide() -> str:
-    left = json.loads((CONFIG / "field_news.json").read_text(encoding="utf-8"))["left_out"]
-    lines = [GUIDE, "Left out (``left_out``), with every way tried and what it met:", ""]
-    for item in left:
-        ways = "; ".join(f"{t['way']}: {t['met']}" for t in item["tried"])
-        lines.append(f"- {item['brand']}: {item['reason']}. {ways} ({item['date']})")
+    lines = [GUIDE, "Left out (``left_out``), with every way tried and what it met:"]
+    for field in field_settings():
+        lines += ["", f"{field['id']} (config/{field['makers']}):", ""]
+        for item in field_file(field)["left_out"]:
+            ways = "; ".join(f"{t['way']}: {t['met']}" for t in item["tried"])
+            lines.append(f"- {item['brand']}: {item['reason']}. {ways} ({item['date']})")
     return "\n".join(lines) + "\n"
 
 
@@ -706,7 +721,7 @@ class Reader:
 
     def _show(self, maker: dict, url: str, wait: str | None) -> str:
         self._begin(BROWSER_S, url)
-        name = maker["name"]
+        name = key_of(maker)
         if self.open not in (None, name) and self.open in self.browsers:
             self.browsers[self.open].shut_page()
         if name not in self.browsers:
@@ -876,6 +891,43 @@ def pattern(text: str) -> re.Pattern:
 
 def patterns(value) -> list[re.Pattern]:
     return [pattern(p) for p in ([value] if isinstance(value, str) else value or [])]
+
+
+BARE_FIELD = "headphones"
+
+
+class Maker(dict):
+    def __init__(self, entry: dict, field: str):
+        super().__init__(entry)
+        self.field = field
+
+
+def stored(field: str, value: str) -> str:
+    return value if field == BARE_FIELD else f"{field}|{value}"
+
+
+def field_of(maker: dict) -> str:
+    return getattr(maker, "field", BARE_FIELD)
+
+
+def key_of(maker: dict, value: str | None = None) -> str:
+    return stored(field_of(maker), maker["name"] if value is None else value)
+
+
+def address_of(maker: dict, key: str) -> str:
+    return key.removeprefix(stored(field_of(maker), ""))
+
+
+def label_of(maker: dict) -> str:
+    return maker["name"] if field_of(maker) == BARE_FIELD else f"{maker['name']} ({field_of(maker)})"
+
+
+def field_settings() -> list[dict]:
+    return json.loads((CONFIG / "field_news_fields.json").read_text(encoding="utf-8"))["fields"]
+
+
+def field_file(field: dict) -> dict:
+    return json.loads((CONFIG / field["makers"]).read_text(encoding="utf-8"))
 
 
 def as_list(value) -> list:
@@ -1092,12 +1144,16 @@ def cause_label(error: ReadError) -> str:
             }.get(error.kind) or re.sub(r" at \S+.*", "", error.why)
 
 
-def refuse(reader: Reader, makers: list[dict], run: Run, name: str, why: str):
-    run.refuse(name, why)
-    if reader.shopify_refused:
-        for maker in makers:
-            if maker.get("shopify") and maker["name"] not in run.refused:
-                run.refuse(maker["name"], reader.shopify_refused)
+def refuse(reader: Reader, makers: list[dict], run: Run, refused: dict, why: str):
+    run.refuse(key_of(refused), why)
+    sites = {reader.site(a) for a in addresses_of(refused)}
+    for maker in makers:
+        if key_of(maker) in run.refused:
+            continue
+        if maker["name"] == refused["name"] and sites & {reader.site(a) for a in addresses_of(maker)}:
+            run.refuse(key_of(maker), why)
+        elif maker.get("shopify") and reader.shopify_refused:
+            run.refuse(key_of(maker), reader.shopify_refused)
 
 
 def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
@@ -1106,7 +1162,7 @@ def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
     queue = [(maker, False) for maker in makers]
     while queue:
         maker, again = queue.pop(0)
-        name = maker["name"]
+        name = key_of(maker)
         if name in run.refused:
             continue
         try:
@@ -1120,7 +1176,7 @@ def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
                 continue
             why = f"listing not read whole: {error.why}"
             if error.kind == REFUSED:
-                refuse(reader, makers, run, name, why)
+                refuse(reader, makers, run, maker, why)
             else:
                 run.failed[name] = why
             continue
@@ -1138,7 +1194,7 @@ def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
             conn.execute("UPDATE field_news_products SET listed = 0 WHERE maker = ?", (name,))
             for url in urls:
                 conn.execute("INSERT INTO field_news_products (url, maker, found_at, earlier, listed) VALUES (?, ?, ?, ?, 1)"
-                             " ON CONFLICT(url) DO UPDATE SET listed = 1", (url, name, at, int(first)))
+                             " ON CONFLICT(url) DO UPDATE SET listed = 1", (key_of(maker, url), name, at, int(first)))
 
 
 def due_pages(reader: Reader, makers: list[dict], now: datetime, run: Run) -> list[tuple[dict, str]]:
@@ -1147,25 +1203,39 @@ def due_pages(reader: Reader, makers: list[dict], now: datetime, run: Run) -> li
     with database() as conn:
         rows = conn.execute("SELECT url, maker, read_at FROM field_news_products WHERE listed = 1"
                             " ORDER BY read_at, found_at, url").fetchall()
-    configured = {m["name"] for m in makers}
+    configured = {key_of(m): m for m in makers}
     for r in rows:
-        if r["maker"] in configured and (r["read_at"] is None or now - datetime.fromisoformat(r["read_at"]) >= REREAD):
+        maker = configured.get(r["maker"])
+        if maker is not None and (r["read_at"] is None or now - datetime.fromisoformat(r["read_at"]) >= REREAD):
             run.due += 1
             if r["maker"] not in run.refused:
-                (new if r["read_at"] is None else again).setdefault(r["maker"], []).append(r["url"])
+                (new if r["read_at"] is None else again).setdefault(r["maker"], []).append(address_of(maker, r["url"]))
     order, taken = [], {}
     for due in (again, new):
+        turns = []
         while any(due.values()):
-            for maker in makers:
-                if due.get(maker["name"]):
-                    url = due[maker["name"]].pop(0)
-                    site = reader.site(url)
-                    if taken.get(site, 0) < CAP:
-                        taken[site] = taken.get(site, 0) + 1
-                        order.append((maker, url))
-                    else:
-                        run.waiting += 1
+            turns += [(maker, due[key_of(maker)].pop(0)) for maker in makers if due.get(key_of(maker))]
+        for maker, url in fields_in_turn(reader, turns):
+            site = reader.site(url)
+            if taken.get(site, 0) < CAP:
+                taken[site] = taken.get(site, 0) + 1
+                order.append((maker, url))
+            else:
+                run.waiting += 1
     return order
+
+
+def fields_in_turn(reader: Reader, pages: list[tuple[dict, str]]) -> list[tuple[dict, str]]:
+    by_site: dict[str, dict[str, list]] = {}
+    for maker, url in pages:
+        by_site.setdefault(reader.site(url), {}).setdefault(field_of(maker), []).append((maker, url))
+    mixed = {}
+    for site, fields in by_site.items():
+        turns = []
+        while any(fields.values()):
+            turns += [queue.pop(0) for queue in fields.values() if queue]
+        mixed[site] = iter(turns)
+    return [next(mixed[reader.site(url)]) for _, url in pages]
 
 
 def store_read(url: str, at: str, seen: dict, shop: tuple[float | None, int | None] = (None, None)):
@@ -1185,7 +1255,7 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
     queue = [(m, u, False) for m, u in order]
     while queue:
         maker, url, again = queue.pop(0)
-        name = maker["name"]
+        name = key_of(maker)
         if name in run.refused:
             run.waiting += 1
             continue
@@ -1206,10 +1276,10 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
                 run.left["pages"] += 1 + len(queue)
                 return
             if error.kind == REFUSED:
-                refuse(reader, makers, run, name, part + error.why)
+                refuse(reader, makers, run, maker, part + error.why)
                 run.skip(name, part + cause_label(error))
             elif error.kind == GONE:
-                store_gone(url, at)
+                store_gone(key_of(maker, url), at)
                 run.done += 1
                 run.skip(name, "gone")
             elif error.kind == AGAIN and not again:
@@ -1222,7 +1292,7 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
             continue
         if maker.get("skip") and re.search(maker["skip"], seen["name"]):
             seen["kind"] = None
-        store_read(url, at, seen, shop)
+        store_read(key_of(maker, url), at, seen, shop)
         run.read += 1
         run.done += 1
 
@@ -1232,7 +1302,7 @@ def read_posts(reader: Reader, makers: list[dict], at: str, run: Run):
     pending = [(maker, False) for maker in makers if maker.get("news")]
     while pending:
         maker, again = pending.pop(0)
-        name = maker["name"]
+        name = key_of(maker)
         if name in run.refused:
             continue
         try:
@@ -1244,15 +1314,16 @@ def read_posts(reader: Reader, makers: list[dict], at: str, run: Run):
             if error.kind == AGAIN and not again:
                 pending.append((maker, True))
             elif error.kind == REFUSED:
-                refuse(reader, makers, run, name, f"news listing: {error.why}")
+                refuse(reader, makers, run, maker, f"news listing: {error.why}")
                 run.skip(name, f"news listing: {cause_label(error)}")
             else:
                 run.skip(name, f"news listing: {cause_label(error)}")
             continue
         with database() as conn:
-            known = {r["url"] for r in conn.execute("SELECT url FROM field_news_posts WHERE maker = ?", (name,))}
+            known = {address_of(maker, r["url"])
+                     for r in conn.execute("SELECT url FROM field_news_posts WHERE maker = ?", (name,))}
         queues[name] = [(u, False) for u in posts if u not in known][:NEWS_CAP]
-    by_name = {m["name"]: m for m in makers}
+    by_name = {key_of(m): m for m in makers}
     while any(queues.values()):
         for name in list(queues):
             if not queues[name]:
@@ -1268,7 +1339,7 @@ def read_posts(reader: Reader, makers: list[dict], at: str, run: Run):
                     run.left["posts"] += 1 + sum(len(q) for q in queues.values())
                     return
                 if error.kind == REFUSED:
-                    refuse(reader, makers, run, name, f"news post: {error.why}")
+                    refuse(reader, makers, run, by_name[name], f"news post: {error.why}")
                     run.skip(name, f"news post: {cause_label(error)}")
                     continue
                 if error.kind == AGAIN and not again:
@@ -1282,9 +1353,9 @@ def read_posts(reader: Reader, makers: list[dict], at: str, run: Run):
 
 
 def store_post(maker: dict, url: str, html: str, at: str):
-    name = maker["name"]
+    name = key_of(maker)
     with database() as conn:
-        products = {normal(r["url"]): r["url"] for r in conn.execute(
+        products = {normal(address_of(maker, r["url"])): r["url"] for r in conn.execute(
             "SELECT url FROM field_news_products WHERE maker = ? AND listed = 1", (name,))}
     tree = Tree(html)
     body = select(tree, maker["news"].get("body", "body"))
@@ -1297,7 +1368,8 @@ def store_post(maker: dict, url: str, html: str, at: str):
     price, open_price = read_prices([text], maker.get("currency") or "JPY")
     with database() as conn:
         conn.execute("INSERT OR REPLACE INTO field_news_posts (url, maker, read_at, product, price, open_price, released)"
-                     " VALUES (?, ?, ?, ?, ?, ?, ?)", (url, name, at, product, price, open_price, release_of(text)))
+                     " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (key_of(maker, url), name, at, product, price, open_price, release_of(text)))
 
 
 def site_groups(reader: Reader, makers: list[dict]) -> list[list[dict]]:
@@ -1327,7 +1399,7 @@ def read_site(reader: Reader, makers: list[dict], now: datetime, run: Run):
         read_posts(reader, makers, at, run)
     except Exception as error:
         for maker in makers:
-            run.failed.setdefault(maker["name"], f"site not read to its end: {sentence(error)}")
+            run.failed.setdefault(key_of(maker), f"site not read to its end: {sentence(error)}")
     run.sites.append((site_label(reader, makers), time.monotonic() - started, run.due - run.done))
 
 
@@ -1374,9 +1446,10 @@ def priced(row, posts: list) -> tuple[float | None, str]:
     return None, "オープン価格" if said_open else "価格表示なし"
 
 
-def shown(makers: list[dict], at: str = "") -> list[dict]:
+def shown(makers: list[dict], at: str = "", yen: dict[str, float] | None = None) -> list[dict]:
     """The products the page lists, months newest first, これまでの製品 last; newest first within a month."""
-    names = [m["name"] for m in makers]
+    by_key = {key_of(m): m for m in makers}
+    names = list(by_key)
     with store.connect() as conn:
         rows = conn.execute(
             f"SELECT * FROM field_news_products WHERE listed = 1 AND read_at IS NOT NULL AND kind IS NOT NULL"
@@ -1384,8 +1457,9 @@ def shown(makers: list[dict], at: str = "") -> list[dict]:
         posts: dict[str, list] = {}
         for p in conn.execute("SELECT * FROM field_news_posts WHERE product IS NOT NULL"):
             posts.setdefault(p["product"], []).append(p)
-    yen = rates({r["currency"] for r in rows if r["price"] is not None or r["shop_price"] is not None
-                 or any(p["price"] is not None for p in posts.get(r["url"], []))}, at)
+    yen = {} if yen is None else yen
+    yen.update(rates({r["currency"] for r in rows if r["price"] is not None or r["shop_price"] is not None
+                      or any(p["price"] is not None for p in posts.get(r["url"], []))} - set(yen), at))
     products = []
     for r in rows:
         mine = posts.get(r["url"], [])
@@ -1399,17 +1473,18 @@ def shown(makers: list[dict], at: str = "") -> list[dict]:
         else:
             shown_amount = f"{amount:,.0f}" if float(amount).is_integer() else f"{amount:,.2f}"
             price = SIGNS[currency] + shown_amount if currency in SIGNS else f"{currency} {shown_amount}"
-        products.append({"brand": r["maker"], "name": r["name"], "kind": r["kind"], "currency": currency, "price": price,
+        maker = by_key[r["maker"]]
+        products.append({"brand": maker["name"], "name": r["name"], "kind": r["kind"], "currency": currency, "price": price,
                          "jpy": None if amount is None or rate is None else round(amount * rate), "month": month, "day": day,
-                         "url": r["url"], "src": r["picture"]})
+                         "url": address_of(maker, r["url"]), "src": r["picture"]})
     products.sort(key=lambda p: (p["month"] != EARLIER, p["month"], p["day"], p["name"]), reverse=True)
     return products
 
 
 def summary(makers: list[dict], run: Run, products: list[dict]) -> str:
-    listed = {m["name"]: 0 for m in makers}
+    listed = {key_of(m): 0 for m in makers}
     for p in products:
-        listed[p["brand"]] = listed.get(p["brand"], 0) + 1
+        listed[p.get("by", p["brand"])] = listed.get(p.get("by", p["brand"]), 0) + 1
     lines = ["### field-news",
              f"{run.read} product pages read; {run.waiting} due pages wait for a later run; "
              f"{len(products)} products of {len({p['brand'] for p in products})} makers on the page."]
@@ -1417,10 +1492,10 @@ def summary(makers: list[dict], run: Run, products: list[dict]) -> str:
     if left:
         lines.append("left for time: " + ", ".join(f"{v} {k}" for k, v in left.items()))
     for maker in makers:
-        name = maker["name"]
+        name = key_of(maker)
         skipped = run.skipped.get(name, {})
         why = "; ".join(f"{n} {cause}" for cause, n in sorted(skipped.items()))
-        lines.append(f"- {name}: {listed[name]} on the page" + (f"; skipped {sum(skipped.values())} ({why})" if skipped else "")
+        lines.append(f"- {label_of(maker)}: {listed[name]} on the page" + (f"; skipped {sum(skipped.values())} ({why})" if skipped else "")
                      + (f"; NOT ASKED AGAIN THIS RUN: {run.failed[name]}" if name in run.refused
                         else f"; {run.failed[name]}" if name in run.failed else ""))
     lines += ["", "sites, read side by side:"]
@@ -1428,15 +1503,33 @@ def summary(makers: list[dict], run: Run, products: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def page_of(field: dict, fields: list[dict], products: list[dict]) -> str:
+    links = f'<h2 aria-current="page">{escape(field["title"])}</h2>' + "".join(
+        f'<a href="{escape(other["page"])}">{escape(other["title"])}</a>' for other in fields if other is not field)
+    html = TEMPLATE.read_text(encoding="utf-8")
+    # "<" is escaped so that no maker's text can end the script element
+    for mark, value in (("<!--TITLE-->", escape(field["title"])), ("<!--EYEBROW-->", escape(field["eyebrow"])),
+                        ("<!--FIELDS-->", links), ("<!--LEAD-->", escape(field["lead"])),
+                        ("/*KINDS*/{}", json.dumps(field["kinds"], ensure_ascii=False).replace("<", "\\u003c")),
+                        ("/*DATA*/[]", json.dumps(products, ensure_ascii=False).replace("<", "\\u003c"))):
+        html = html.replace(mark, value)
+    return html
+
+
 def run(out: Path, now: datetime | None = None) -> int:
     now = now or datetime.now(timezone.utc)
-    makers = json.loads((CONFIG / "field_news.json").read_text(encoding="utf-8"))["makers"]
+    fields = field_settings()
+    listed = [[Maker(entry, field["id"]) for entry in field_file(field)["makers"]] for field in fields]
+    makers = [maker for own in listed for maker in own]
     done = update(makers, now)
-    products = shown(makers, now.isoformat())
+    yen: dict[str, float] = {}
+    pages = [shown(own, now.isoformat(), yen) for own in listed]
+    products = [dict(p, by=stored(field["id"], p["brand"])) for field, page in zip(fields, pages) for p in page]
     report = summary(makers, done, products)
     print(report, end="")
-    for name, why in done.failed.items():
-        print(f"::warning title=field-news maker not read whole::{name}: {why}")
+    for maker in makers:
+        if key_of(maker) in done.failed:
+            print(f"::warning title=field-news maker not read whole::{label_of(maker)}: {done.failed[key_of(maker)]}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
             handle.write(report)
@@ -1445,7 +1538,6 @@ def run(out: Path, now: datetime | None = None) -> int:
         print("::error title=field-news::no product to list; nothing was written")
         return 1
     out.mkdir(parents=True, exist_ok=True)
-    # "<" is escaped so that no maker's text can end the script element
-    data = json.dumps(products, ensure_ascii=False).replace("<", "\\u003c")
-    (out / "index.html").write_text(TEMPLATE.read_text(encoding="utf-8").replace("/*DATA*/[]", data), encoding="utf-8")
+    for field, page in zip(fields, pages):
+        (out / field["page"]).write_text(page_of(field, fields, page), encoding="utf-8")
     return 0

@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-f70bb6e9ea496f47ceaadccf43958899",
+  "spec": "docs/specs/field-news-fields.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation 4d67e35f5457e2e3d1cad2e96d41315e60056875 t-ah-f70bb6e9ea496f47ceaadccf43958899 DONE: Landed lane f70bb6e9-1 at judged head 4d67e35f5457e2e3d1cad2e96d41315e60056875 (lane f70bb6e9-1)",
+  "summary": "The product page's field is a setting: a second field's page is built by the same code, the headphone page unchanged, under a name that is not taken for news.",
+  "summary_date": "2026-12-24",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation 4d67e35f5457e2e3d1cad2e96d41315e60056875 t-ah-f70bb6e9ea496f47ceaadccf43958899 DONE: Landed lane f70bb6e9-1 at judged head 4d67e35f5457e2e3d1cad2e96d41315e60056875 (lane f70bb6e9-1)"
+}

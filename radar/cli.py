@@ -261,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     p_disc.add_argument("--replay", help="保存済みの ChatGPT の返答（out/discover/*-gpt.txt）を聞き直さずに使う")
     p_disc.add_argument("--max", type=int, help="今回足す上限（既定 10）")
 
-    p_fn = sub.add_parser("field-news", help="メーカーのサイトからヘッドホン・イヤホンを読み、月ごとのページにする")
+    p_fn = sub.add_parser("field-news")
     p_fn.add_argument("--out", type=Path, default=OUT / "field-news", metavar="DIR",
                       help="出力先（既定 out/field-news）")
     p_fn.add_argument("--now", type=_aware, metavar="ISO",

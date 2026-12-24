@@ -2,6 +2,7 @@ import faulthandler
 import io
 import json
 import re
+import shutil
 import tempfile
 import threading
 import time
@@ -492,6 +493,8 @@ class TimeTests(Case):
         self.assertEqual(len(self.page([maker])), run.read)
         with patch.object(fn, "CONFIG", Path(self.tmp.name)):
             (Path(self.tmp.name) / "field_news.json").write_text(json.dumps({"makers": [maker]}))
+            shutil.copy(Path(__file__).parents[1] / "config" / "field_news_fields.json", self.tmp.name)
+            (Path(self.tmp.name) / "field_news_speakers.json").write_text(json.dumps({"makers": []}))
             out = Path(self.tmp.name) / "out"
             with patch.object(fn, "rates", return_value={"JPY": 1.0}), patch.object(fn, "RUN_S", 0.0):
                 self.assertEqual(fn.run(out, NOW + timedelta(hours=1)), 0)

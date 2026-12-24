@@ -189,7 +189,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy out/site --project-name=jev-radar --branch=main
 
-      # field-news (docs/specs/field-news.md): makers' headphones and earphones,
+      # field-news (docs/specs/field-news.md): makers' products, a page a field,
       # read from their own sites, as a page on the Worker `field-news`, kept
       # private by Cloudflare Access. On the two daily runs of all sources only.
       # After radar's own deploy, and never in its way: a failure here leaves the

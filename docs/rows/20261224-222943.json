@@ -1,0 +1,11 @@
+{
+  "id": "t-ah-a0ad1aaa9d434777e2b4755960457f55",
+  "spec": "docs/specs/readme.md",
+  "status": "open",
+  "depends_on": [],
+  "reason": "",
+  "summary": "README says what runs today: the delivery by the site, the hours of the runs and what they cost.",
+  "summary_date": "2026-12-24",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude"
+}

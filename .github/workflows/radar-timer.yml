@@ -1,0 +1,45 @@
+# Starts the full runs of radar.yml at 11:10 and 23:10 JST
+# (docs/specs/run-schedule.md). GitHub's `schedule` event promises no hour, so
+# each run here waits on an environment's wait timer, which holds no runner,
+# and then dispatches the next step or, at the hour, the full run itself.
+# radar.yml books the chain: after each of its runs, unless it is booked.
+#
+# The environments `radar-wait-<minutes>m` are made once by the repository's
+# owner, each with a wait timer of that many minutes (ENVIRONMENTS in
+# radar/schedule.py). A step whose environment lacks its timer starts nothing.
+#
+# Outside the concurrency group `radar`, so that a wait holds up no collection.
+name: radar-timer
+run-name: "radar-timer | ${{ inputs.due }} | ${{ inputs.environment }} | from ${{ inputs.by }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      due:
+        description: The hour of the full run waited for (ISO 8601)
+        required: true
+      environment:
+        description: The environment whose wait timer holds this step
+        required: true
+      by:
+        description: The run that booked this step
+        default: hand
+
+permissions:
+  contents: read
+  actions: write   # dispatch the next step or the full run
+
+jobs:
+  step:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45   # tries after passing errors take about 16 minutes each
+    environment:
+      name: ${{ inputs.environment }}
+      deployment: false   # a wait is not a deployment; the timer still holds
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DUE: ${{ inputs.due }}
+          WAIT_ENVIRONMENT: ${{ inputs.environment }}
+        run: python3 -m radar.schedule step

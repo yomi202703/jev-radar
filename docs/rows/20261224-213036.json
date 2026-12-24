@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-386ec7f4a1b8f316c28b9c81b6b0eda1",
+  "spec": "docs/specs/run-schedule.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation 82d4bb21352028118e6b1b9cb60a4fa9fbc74699 t-ah-386ec7f4a1b8f316c28b9c81b6b0eda1 DONE: Landed lane 386ec7f4-1 at judged head 82d4bb21352028118e6b1b9cb60a4fa9fbc74699 (lane 386ec7f4-1)",
+  "summary": "Publish the jev-radar site at its hours, about 11:20 and 23:20 JST, though GitHub starts scheduled runs hours late, and show a run that is late or missing.",
+  "summary_date": "2026-12-24",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation 82d4bb21352028118e6b1b9cb60a4fa9fbc74699 t-ah-386ec7f4a1b8f316c28b9c81b6b0eda1 DONE: Landed lane 386ec7f4-1 at judged head 82d4bb21352028118e6b1b9cb60a4fa9fbc74699 (lane 386ec7f4-1)"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "t-ah-ceee1f3130d7b89c8c644672479b7340",
+  "spec": "docs/specs/source-discovery.md",
+  "status": "open",
+  "depends_on": [
+    "t-ah-dff4c495e8a169e445661535489e6356",
+    "t-ah-386ec7f4a1b8f316c28b9c81b6b0eda1"
+  ],
+  "reason": "",
+  "summary": "Have the scheduled runs find and follow rising companies: run the weekly search on GitHub, propose roster names that have no source, then add the companies told missing.",
+  "summary_date": "2026-12-24",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude"
+}

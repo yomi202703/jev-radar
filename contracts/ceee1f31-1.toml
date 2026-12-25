@@ -1,0 +1,10 @@
+lane = "ceee1f31-1"
+row_id = "t-ah-ceee1f3130d7b89c8c644672479b7340"
+spec = "docs/specs/source-discovery.md"
+forbidden_paths = ["contracts/**", "registry.toml"]
+on_deviation = "stop_and_report"
+
+[[acceptance]]
+name = "spec-acceptance"
+command = ["sh", "-c", "python3 \"$HOME/harness/agent-harness/scripts/todo_v3.py\" acceptance --row t-ah-ceee1f3130d7b89c8c644672479b7340"]
+red_at_base = "This lane implements the Spec; its outcome check may fail before implementation."

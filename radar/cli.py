@@ -251,14 +251,12 @@ def main(argv: list[str] | None = None) -> int:
     p_cost.add_argument("--waste", action="store_true",
                         help="払った分が読者に届いたか、届かなかったならなぜかを分ける（既定は直近2日）")
 
-    p_disc = sub.add_parser("discover", help="順位表・ChatGPT・収集データでの言及回数から未追跡の組織を探し、公式フィードを足す（Jev は呼ばない）")
+    p_disc = sub.add_parser("discover")
     p_disc.add_argument("--dry-run", action="store_true", help="探して報告するだけで名簿を書き換えない")
     p_disc.add_argument("--force", action="store_true", help="前回から6日経っていなくても走らせる")
-    p_disc.add_argument("--no-gpt", action="store_true", help="ChatGPT に聞かない")
-    p_disc.add_argument("--send", action="store_true", help="追加したものを ChatGPT の会話で報告する")
     p_disc.add_argument("--remove", nargs="+", metavar="NAME",
                         help="自動で足したソースを外し、今後も候補にしない")
-    p_disc.add_argument("--replay", help="保存済みの ChatGPT の返答（out/discover/*-gpt.txt）を聞き直さずに使う")
+    p_disc.add_argument("--measure", type=Path, metavar="FILE")
     p_disc.add_argument("--max", type=int, help="今回足す上限（既定 10）")
 
     p_fn = sub.add_parser("field-news")
@@ -590,8 +588,10 @@ def main(argv: list[str] | None = None) -> int:
             gone = discover.remove(args.remove)
             print("discover: 外した: " + (", ".join(f"{g['org']} ({g['url']})" for g in gone) or "なし"))
             return 0
-        discover.run(dry_run=args.dry_run, force=args.force, use_gpt=not args.no_gpt,
-                     send=args.send, replay=args.replay, max_add=args.max or discover.MAX_ADD)
+        if args.measure:
+            discover.measure(args.measure)
+            return 0
+        discover.run(dry_run=args.dry_run, force=args.force, max_add=args.max or discover.MAX_ADD)
         return 0
 
     return 1

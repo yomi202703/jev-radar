@@ -1,10 +1,3 @@
-"""The organization roster, `config/orgs.json`.
-
-Read by `radar/discover.py` to know which organisations are already followed
-(their keys, labels and aliases), and edited with `radar orgs add|remove`.
-Until 2026-09-28 it was also the option list of a per-item company question;
-that pass is gone, and so is everything here that only it used.
-"""
 from __future__ import annotations
 
 import json

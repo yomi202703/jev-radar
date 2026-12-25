@@ -73,7 +73,7 @@ def roster() -> list[dict]:
     taken_off = set(state.get("rejected", {}))
     ids = {f.get("source_id") for f in committed}
     names = {norm(f.get("org") or "") for f in committed}
-    added = [f for f in state.get("added", [])
+    added = [{**f, "ai_only": 1} for f in state.get("added", [])
              if f.get("source_id") not in ids and norm(f.get("org") or "") not in names]
     return [f for f in committed + added
             if not (f.get("auto") and norm(f.get("org") or "") in taken_off)]

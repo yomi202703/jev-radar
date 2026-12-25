@@ -17,7 +17,7 @@ from . import discover_ai, followed, schedule, store
 from .discover_ai import BadReply, ModelFailed
 from .followed import host as _host, norm as _norm
 from .paths import OUT
-from .source_policy import is_github_release_url, is_linuxdo_url
+from .source_policy import NOT_POST_WORDS, is_github_release_url, is_linuxdo_url
 
 REPORT_DIR = OUT / "discover"
 UA = {"User-Agent": "jev-radar/1.0"}
@@ -35,8 +35,6 @@ INDEX_PROBES = 15
 POST_WORDS = frozenset("""announcement announcements article articles blog blogs changelog changelogs
     insight insights journal news newsroom notes paper papers post posts press publication publications
     release releases research stories story update updates""".split())
-NOT_POST_WORDS = frozenset("""archive archives author authors categories category cookie cookies legal
-    page pages privacy tag tags terms topic topics""".split())
 YEAR = re.compile(r"(?:19|20)\d\d")
 MONTH = re.compile(r"0?[1-9]|1[0-2]|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|"
                    r"aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?")
@@ -331,7 +329,7 @@ def _post_dir(index: str, cutoff: datetime, beneath: bool) -> str | None:
             continue
         try:
             n = len(org_blogs._one({"url": index, "name": _host(index), "org": _host(index),
-                                    "post_dir": d, "_probe_cap": INDEX_PROBES}, cutoff))
+                                    "post_dir": d, "auto": True, "_probe_cap": INDEX_PROBES}, cutoff))
         except Exception:
             continue
         if n > best_n:
@@ -465,7 +463,8 @@ class Reading:
         with store.connect() as conn:
             have = {r["title"]: (json.loads(r["companies"]), json.loads(r["raised"]))
                     for r in conn.execute("SELECT title, companies, raised FROM headline_reads "
-                                          "WHERE model = ?", (discover_ai.GEMMA,))}
+                                          "WHERE model = ? AND question = ?",
+                                          (discover_ai.GEMMA, discover_ai.HEADLINE_QUESTION))}
         self.reads = {h.title: have[h.title] for h in heads if h.title in have}
         todo = [h.title for h in heads if h.title not in have]
         self.batches = [todo[i:i + HEADLINE_BATCH] for i in range(0, len(todo), HEADLINE_BATCH)]
@@ -482,9 +481,9 @@ class Reading:
             return
         now = store.now_iso()
         with store.connect() as conn:
-            conn.executemany("INSERT OR REPLACE INTO headline_reads VALUES (?, ?, ?, ?, ?)", [
+            conn.executemany("INSERT OR REPLACE INTO headline_reads VALUES (?, ?, ?, ?, ?, ?)", [
                 (title, discover_ai.GEMMA, json.dumps(names, ensure_ascii=False),
-                 json.dumps(money, ensure_ascii=False), now)
+                 json.dumps(money, ensure_ascii=False), now, discover_ai.HEADLINE_QUESTION)
                 for title, (names, money) in zip(batch, got)])
         self.reads.update(zip(batch, got))
 
@@ -899,6 +898,8 @@ def _report(now: datetime, added: list[dict], missed: dict, leads: Leads, left: 
     for a in added:
         au = a["auto"]
         lines.append(f"- 追加: {a['name']}  {a['url']}")
+        if a.get("post_dir"):
+            lines.append(f"  記事の置き場: {a['post_dir']}")
         lines.append(f"  経路: {au['via']} / 読み方: {au['found']} / "
                      f"公式サイトの確かさ: {au['certainty']:.2f} / 根拠: {au['evidence']}")
     if not added:

@@ -13,6 +13,7 @@ from .paths import CONFIG
 
 SETTINGS_FILE = CONFIG / "discover.json"
 GEMMA = translate.DEFAULT_MODEL
+HEADLINE_QUESTION = 2
 FREE_NEURONS = 10_000
 TRANSLATE_FLOOR = 1_500
 MARGIN = 500
@@ -134,7 +135,9 @@ class Models:
             f"次の{len(titles)}件の見出しそれぞれについて、\n"
             "companies: 見出しに名前が出てくる企業・研究所・大学の名前(見出しの表記のまま。"
             "製品名・モデル名・人名・国名は入れない)\n"
-            f"money: companies のうち、{MONEY_RULE}の当事者である組織。該当しなければ []\n"
+            f"money: companies のうち、{MONEY_RULE}で、資金を調達する、企業価値を評価される、売上が伸びる、"
+            "買収する、または買収される側の組織。出資する・融資する・助言するだけの側は入れない。"
+            "社名ではない言い方(まとめて指す説明や呼び名)も入れない。該当しなければ []\n"
             "を答えてください。出力は見出しと同じ件数の JSON 配列だけです。各要素は "
             '{"i": 番号, "companies": [...], "money": [...]} の形にします。\n\n' + listing)
         return _headline_reply(self._chat(GEMMA, system, user, 256 + 80 * len(titles)), len(titles))

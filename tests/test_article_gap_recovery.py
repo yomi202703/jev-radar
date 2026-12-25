@@ -70,3 +70,16 @@ class ArticleGapRecoveryTests(TestCase):
         self.assertFalse(is_known_non_article("https://cap.csail.mit.edu/events/a-real-event"))
         self.assertEqual(blogs._candidates("https://cap.csail.mit.edu/",
                          "<a href='/events'>Events</a>"), [])
+
+    def test_a_link_that_is_no_address_does_not_end_the_reading_of_a_chosen_place(self):
+        self.src = {"url": "https://example.com/blog", "post_dir": "/blog/", "auto": {"via": "headline"},
+                    "sparse_index": True}
+        pages = {"https://example.com/blog/guide": "<title>Guide</title><a href='https://[your-host]/api'>API</a>",
+                 "https://example.com/blog/release":
+                     "<meta property='article:published_time' content='2026-12-13'><title>Release</title>"}
+        with (patch.object(blogs, "_known", return_value={}), patch.object(blogs, "_judged", return_value={}),
+              patch.object(blogs, "_keep_judged"), patch.object(blogs, "_remember"),
+              patch.object(blogs, "get_text", side_effect=lambda url, **_: pages[url])):
+            got = blogs._one(self.src, self.cutoff,
+                             "<a href='/blog/guide'>Guide</a><a href='/blog/release'>Release</a>")
+        self.assertEqual([i.url for i in got], ["https://example.com/blog/release"])

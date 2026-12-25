@@ -1,0 +1,11 @@
+{
+  "lane": "6bd9959f-1",
+  "worktree": "~/Projects/investigate-source-discovery-pages",
+  "contract": "contracts/6bd9959f-1.toml",
+  "contract_sha256": "7ba512824830683b1f6c9e671dbf14fd0657be3c0c6cfa0a9d3b04b00b369b62",
+  "base_commit": "d94d7c441c67d24aa4b39319a41ce454561e6ff9",
+  "opened_at": "2026-12-25T12:09:06Z",
+  "row_id": "t-ah-6bd9959fa114344c0c4af5b23d1e30bb",
+  "spec": "docs/specs/source-discovery-pages.md",
+  "admitted": "aeec4717d6f1e6606668a125662d9863fbf3b578"
+}

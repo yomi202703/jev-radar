@@ -461,6 +461,16 @@ class FailureTests(Case):
         self.assertEqual(len(site.asked("/G/p/b")), 2)
         self.assertEqual(len(site.asked("/G/p/a")), 2)
 
+    def test_a_change_in_the_order_of_the_kinds_alone_makes_the_pages_due(self):
+        site = self.site()
+        site.pages.update({"/K/sitemap.xml": sitemap(site.url("/K/p/k")), "/K/p/k": product_html("K", "有線 ヘッドホン")})
+        maker = entry(site, "K", kinds={"有線": "wired", "ヘッドホン": "headphones"})
+        self.run_once([maker])
+        self.run_once([maker], NOW + timedelta(days=1))
+        self.assertEqual((len(site.asked("/K/p/k")), self.rows()[0]["kind"]), (1, "wired"))
+        self.run_once([entry(site, "K", kinds={"ヘッドホン": "headphones", "有線": "wired"})], NOW + timedelta(days=2))
+        self.assertEqual((len(site.asked("/K/p/k")), self.rows()[0]["kind"]), (2, "headphones"))
+
     def test_a_rate_that_cannot_be_read_uses_the_last_stored_one(self):
         site = self.site()
         site.pages.update({"/U/sitemap.xml": sitemap(site.url("/U/p/u")), "/U/p/u": product_html("U", "有線", price="$ 24.99")})

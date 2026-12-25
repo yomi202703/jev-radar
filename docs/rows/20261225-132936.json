@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-37e43334bb6f24a7677fb66edfb07217",
+  "spec": "docs/specs/field-news-gaps.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation 953170b5d87e8083118ddd85f9b0e42940e49166 t-ah-37e43334bb6f24a7677fb66edfb07217 DONE: Landed lane 37e43334-1 at judged head 953170b5d87e8083118ddd85f9b0e42940e49166 (lane 37e43334-1)",
+  "summary": "The product pages show Sony's prices, and no maker stands empty without a reason.",
+  "summary_date": "2026-12-25",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation 953170b5d87e8083118ddd85f9b0e42940e49166 t-ah-37e43334bb6f24a7677fb66edfb07217 DONE: Landed lane 37e43334-1 at judged head 953170b5d87e8083118ddd85f9b0e42940e49166 (lane 37e43334-1)"
+}

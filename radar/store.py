@@ -168,6 +168,7 @@ CREATE TABLE IF NOT EXISTS field_news_products (
   earlier   INTEGER NOT NULL,  -- 1: found by the run that first read the maker's listing
   listed    INTEGER NOT NULL,  -- 1: in the listing as last read
   read_at   TEXT,              -- the run that last read the page
+  read_by   TEXT,              -- a mark of how the entry that read it then reads a page; NULL stored before the column
   name      TEXT,
   picture   TEXT,
   kind      TEXT,              -- one of its field's kinds; NULL for anything else
@@ -305,7 +306,8 @@ def init() -> None:
         if "entry" not in {r["name"] for r in conn.execute("PRAGMA table_info(field_news_makers)")}:
             conn.execute("ALTER TABLE field_news_makers ADD COLUMN entry TEXT")
         have = {r["name"] for r in conn.execute("PRAGMA table_info(field_news_products)")}
-        for column, kind in (("open_price", "INTEGER"), ("shop_price", "REAL"), ("shop_open", "INTEGER")):
+        for column, kind in (("open_price", "INTEGER"), ("shop_price", "REAL"), ("shop_open", "INTEGER"),
+                             ("read_by", "TEXT")):
             if column not in have:
                 conn.execute(f"ALTER TABLE field_news_products ADD COLUMN {column} {kind}")
 

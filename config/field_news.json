@@ -306,13 +306,14 @@
     {
       "name": "ソニー",
       "read": "html",
+      "sony_store": "https://pur.store.sony.jp/Function/Coalition/",
       "sitemap": "https://www.sony.jp/sitemap.xml",
       "pages": "https://www.sony.jp/headphone/products/*",
       "fields": {
         "name": "h1.CategoryNav__PdpHeaderTitleName",
         "kind": "div.CategoryNav__PdpHeaderText",
         "price": [
-          ".s5-sonystoreBlock__buyAtStorePrice",
+          ".s5-sonystoreBlock__buyAtStorePriceGroupInner",
           ".s5-outline__price",
           ".ProductSummaryModels__ModelPriceNumber"
         ],

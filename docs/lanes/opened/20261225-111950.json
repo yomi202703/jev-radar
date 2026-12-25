@@ -1,0 +1,11 @@
+{
+  "lane": "37e43334-1",
+  "worktree": "~/Projects/investigate-field-news-gaps",
+  "contract": "contracts/37e43334-1.toml",
+  "contract_sha256": "813fcd99bd51ffb7ef7464bb4de9c995443a5b2f7ba8b373d8ca9cddaec8e701",
+  "base_commit": "dd66461a5afcbf25ac19c9641e5c016877757053",
+  "opened_at": "2026-12-25T02:19:49Z",
+  "row_id": "t-ah-37e43334bb6f24a7677fb66edfb07217",
+  "spec": "docs/specs/field-news-gaps.md",
+  "admitted": "680fc19ffbbdb5618aaae55f8e4af625568eea77"
+}

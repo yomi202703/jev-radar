@@ -357,6 +357,7 @@
     {
       "name": "ソニー",
       "read": "html",
+      "sony_store": "https://pur.store.sony.jp/Function/Coalition/",
       "sitemap": "https://www.sony.jp/sitemap.xml",
       "pages": [
         "https://www.sony.jp/active-speaker/products/*",

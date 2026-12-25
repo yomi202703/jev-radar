@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import codecs
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -73,8 +74,9 @@ An entry holds:
     and listing page it gives, to its end. A listing that fails partway, is out of time or gives no
     address changes nothing; a maker not yet listed stays unlisted.
   - A maker's first whole listing marks the addresses it finds これまでの製品; later ones mark a new
-    address with the month it was found. A maker whose entry has changed since its last whole listing
-    counts its next whole listing as a first listing.
+    address with the month it was found. A maker whose entry has changed, since its last whole listing,
+    in where its product addresses come from (``sitemap``, ``sitemaps``, ``pages``, ``feeds``, ``lists``,
+    ``exclude`` or ``colours``) counts its next whole listing as a first listing.
 - ``read``: how a product page is read.
   - ``page``: its own HTML. Name, picture, price and currency come from its JSON-LD Product or
     ProductGroup (top level, ``@graph`` or ``WebPage.mainEntity``): the one that has offers, else the
@@ -106,7 +108,16 @@ An entry holds:
   the whole page; the links and the text are taken from it) and ``alias`` (optional: a pattern and a
   replacement turning an address the post links into the product's address in the listing). A post that
   links exactly one of the maker's product pages gives that product's price and 発売日.
+- ``sony_store`` (optional): the address at which Sony's product pages ask the Sony Store for the price.
+  A page with a ``sony-store-purchase-lead`` element is followed by one plain request there with the
+  product numbers that element gives. The amount of the answer is the page's price, unless the page
+  would not show it: the Store has ended the sale (status 40 or 50), does not carry the product (99),
+  or hides the price. The page's own price or オープン価格 then stays.
 - ``hosts`` (optional): further hosts the browser may reach.
+
+A change in how a product page is read (any key but those of where its addresses come from, ``name``,
+``news`` and ``shopify``; the order of ``kinds`` counts) makes each of the maker's pages due until it
+has been read by the changed entry; until then its product stays as it was.
 
 What a product page says is read as follows. The price is the amount after ¥ or ￥, or before 円; digits
 elsewhere are not a price. オープン価格, オープンプライス, and オープン beside a price label or alone in a
@@ -123,7 +134,8 @@ What the runs read accumulates in radar's database (tables ``field_news_makers``
 apart in each: the headphones are stored under the maker's and the pages' bare names, every other field
 under ``<id>|`` and the name. The field is no part of the stored entry. A listing is read on every
 run. A product page is read when its address first appears in the listing, then again once its last
-reading is 7 days old; at most 150 a run for each site, the rest waiting for later runs, and a page due
+reading is 7 days old, or when it was last read by another way of reading than its entry now gives; at
+most 150 a run for each site, the rest waiting for later runs, and a page due
 again comes before a page never read. Where one site serves two fields, its pages are taken from the
 fields in turn, among the pages due again and then among those never read.
 
@@ -154,7 +166,7 @@ Failures are handled by their cause, and the run's summary counts the skipped pa
 These hold for every page a run asks: listing pages, sitemaps and feeds (a listing that fails is asked
 once more, whole, after the other makers'), news posts, shop pages and product pages. A product whose
 shop page fails for a cause other than gone is not stored: what was read of it before stays, and it is
-read again with its shop page.
+read again with its shop page. The same holds for the request to the Sony Store.
 
 The yen rate of each other currency is stored when read; a run that cannot read one uses the last stored,
 and a currency never read shows its amount in its own currency, in no price range.
@@ -227,7 +239,7 @@ Readable (an entry in ``config/field_news.json``):
 - Astell&Kern: the listing of the importer iriver.jp (the in-ear monitors' section, between two anchors), ``html``. The product pages give no price or 発売日; both come from the launch news (``news``).
 - Acoustune: the listing /product, ``html``; non-product pages of the same address shape are left out by ``exclude``. The name is from the ``<title>``. The pages give no price; オープン価格 and 発売日 come from the launch news (``news``, from the sitemap); a post's body is its rich-content block, because the menu around it links every product.
 - MADOO: sitemap of its pages, ``html``; the name is from the ``<title>``. Price and 発売日 come from the launch news (``news``, from the sitemap, whose posts are under /news01/); a post writes a product's address without /product/, which ``alias`` turns into the listing's. Accessories (ACT, MDX models) are left out by ``skip``.
-- ソニー: sony.jp/sitemap.xml (robots.txt names another), the headphones' product pages, ``html``. The price is the Sony Store price, else the outline price, else the first model's. No 発売日 on the pages. Accessories (MUC, HAC, EP models) are left out by ``skip``.
+- ソニー: sony.jp/sitemap.xml (robots.txt names another), the headphones' product pages, ``html``. The price is the Sony Store price, else the outline price, else the first model's. The pages come in two layouts: the older holds the Store's price in its HTML; the newer says オープン価格 and its script asks the Store (``sony_store``). No 発売日 on the pages. Accessories (MUC, HAC, EP models) are left out by ``skip``.
 - Panasonic: the listing is shown in the browser and the product pages are read in the browser, both needing the further host that serves the price data. The ``wait`` selector names the product anchors, not the shop's. The Technics models of the same listing (EAH-) are left out by ``exclude``. The listing card's 発売日 is not read.
 - AVIOT: sitemap of its product posts, ``html``. The kind is from the model prefix (TE-, CE-, WA-). The accessory pages (AC-) are left out by ``exclude``: one answered 429 on 2026-12-24 where the pages beside it answered 200, and a refusal stops the maker for the run. The pages are hand-built one by one and their ``og:image`` is the site's logo, so the picture is the page's own product or hero image where it has one under one of the usual names (a list of two readings: an ``img`` and a ``source``'s ``srcset``); most collaboration pages name theirs otherwise, and show no picture.
 - radius: sitemap of its products, ``html``. The name, kind and price are taken from the page's main block, not the specification table. Where the main block gives a ¥ price and the table says オープン価格, the ¥ price is shown. 発売日 is read from the ``DATE 発売`` form.
@@ -270,6 +282,9 @@ LOAD_MS, FIELDS_MS, LEAVE_MS = 45000, 10000, 5000
 BROWSER_S = (LOAD_MS + FIELDS_MS + LEAVE_MS) // 1000
 MAX_PAGES = 60
 EARLIER = "これまでの製品"
+ADDRESS_KEYS = ("sitemap", "sitemaps", "pages", "feeds", "lists", "exclude", "colours")
+OTHER_KEYS = ("name", "news", "shopify")
+STORE_UNSHOWN = ("40", "50", "99")
 SIGNS = {"JPY": "¥", "USD": "$"}  # any other currency shows its code
 # What the browser does not load: pictures, fonts and media.
 BLOCKED = [f"*.{ext}*" for ext in ("jpg", "jpeg", "png", "webp", "gif", "avif", "svg", "ico", "woff", "woff2",
@@ -1105,6 +1120,41 @@ def shop_page(reader: Reader, maker: dict, html: str, url: str) -> tuple[float |
     return price, open_price
 
 
+def sony_store_price(reader: Reader, maker: dict, html: str) -> float | None:
+    address = maker.get("sony_store")
+    if not address:
+        return None
+    lead = next((n for n in Tree(html).root.walk() if n.tag == "sony-store-purchase-lead"), None)
+    labels = lead.attrs.get("aem-labels", "") if lead else ""
+    numbers = re.search(r'"dataProductId"\s*:\s*"(\d+(?:,\d+)*)', labels)
+    if not numbers:
+        return None
+    group = re.search(r'"dataProductGroupId"\s*:\s*"(\w+(?:,\w+)*)', labels)
+    pg_id, product_id = (found.group(1).replace(",", "%7C") if found else "" for found in (group, numbers))
+    url = f"{address}?pg_id={pg_id}&product_id={product_id}&add_res=1&callback=ss_callback0"
+    body = reader.text(url)[0]
+    try:
+        answer = json.loads(body[body.index("(") + 1:body.rindex(")")])
+        status = answer["st"]
+    except (ValueError, KeyError, TypeError):
+        raise ReadError(PARSE, f"the Store's answer does not parse at {url}") from None
+    hidden = answer.get("ph") == "1" and answer.get("yotei") == "0"
+    amount = str(answer.get("price") or "").replace(",", "")
+    if status in STORE_UNSHOWN or hidden or not amount.isdigit() or not int(amount):
+        return None
+    return float(amount)
+
+
+def reading_of(entry: dict) -> str:
+    part = {k: v for k, v in entry.items() if k not in ADDRESS_KEYS + OTHER_KEYS}
+    part["kinds"] = list(part["kinds"].items())
+    return hashlib.sha256(json.dumps(part, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def addressing_of(entry: dict) -> dict:
+    return {k: entry[k] for k in ADDRESS_KEYS if k in entry}
+
+
 def normal(url: str) -> str:
     return urldefrag(url)[0].split("?", 1)[0].rstrip("/")
 
@@ -1159,6 +1209,13 @@ def refuse(reader: Reader, makers: list[dict], run: Run, refused: dict, why: str
 def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
     with database() as conn:
         entries = {r["maker"]: r["entry"] for r in conn.execute("SELECT maker, entry FROM field_news_makers")}
+        for maker in makers:
+            if entries.get(key_of(maker)) is not None:
+                was = json.loads(entries[key_of(maker)])
+                if was["kinds"] == maker["kinds"]:
+                    was["kinds"] = maker["kinds"]
+                conn.execute("UPDATE field_news_products SET read_by = ? WHERE maker = ? AND read_at IS NOT NULL"
+                             " AND read_by IS NULL", (reading_of(was), key_of(maker)))
     queue = [(maker, False) for maker in makers]
     while queue:
         maker, again = queue.pop(0)
@@ -1187,7 +1244,8 @@ def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
             run.failed[name] = "listing not read whole: it gave no product address"
             continue
         entry = json.dumps(maker, ensure_ascii=False, sort_keys=True)
-        first = name not in entries or entries[name] not in (None, entry)
+        first = name not in entries or (entries[name] is not None
+                                        and addressing_of(json.loads(entries[name])) != addressing_of(maker))
         with database() as conn:
             conn.execute("INSERT INTO field_news_makers (maker, first_listed_at, entry) VALUES (?, ?, ?)"
                          " ON CONFLICT(maker) DO UPDATE SET entry = excluded.entry", (name, at, entry))
@@ -1201,12 +1259,13 @@ def due_pages(reader: Reader, makers: list[dict], now: datetime, run: Run) -> li
     again: dict[str, list[str]] = {}
     new: dict[str, list[str]] = {}
     with database() as conn:
-        rows = conn.execute("SELECT url, maker, read_at FROM field_news_products WHERE listed = 1"
+        rows = conn.execute("SELECT url, maker, read_at, read_by FROM field_news_products WHERE listed = 1"
                             " ORDER BY read_at, found_at, url").fetchall()
     configured = {key_of(m): m for m in makers}
     for r in rows:
         maker = configured.get(r["maker"])
-        if maker is not None and (r["read_at"] is None or now - datetime.fromisoformat(r["read_at"]) >= REREAD):
+        if maker is not None and (r["read_at"] is None or now - datetime.fromisoformat(r["read_at"]) >= REREAD
+                                  or r["read_by"] not in (None, reading_of(maker))):
             run.due += 1
             if r["maker"] not in run.refused:
                 (new if r["read_at"] is None else again).setdefault(r["maker"], []).append(address_of(maker, r["url"]))
@@ -1238,17 +1297,17 @@ def fields_in_turn(reader: Reader, pages: list[tuple[dict, str]]) -> list[tuple[
     return [next(mixed[reader.site(url)]) for _, url in pages]
 
 
-def store_read(url: str, at: str, seen: dict, shop: tuple[float | None, int | None] = (None, None)):
+def store_read(url: str, at: str, by: str, seen: dict, shop: tuple[float | None, int | None] = (None, None)):
     with database() as conn:
-        conn.execute("UPDATE field_news_products SET read_at = :at, name = :name, picture = :picture, kind = :kind,"
+        conn.execute("UPDATE field_news_products SET read_at = :at, read_by = :by, name = :name, picture = :picture, kind = :kind,"
                      " price = :price, open_price = :open_price, currency = :currency, ended = :ended, released = :released,"
                      " shop_price = :shop_price, shop_open = :shop_open WHERE url = :url",
-                     dict(seen, at=at, url=url, shop_price=shop[0], shop_open=shop[1]))
+                     dict(seen, at=at, by=by, url=url, shop_price=shop[0], shop_open=shop[1]))
 
 
-def store_gone(url: str, at: str):
+def store_gone(url: str, at: str, by: str):
     with database() as conn:
-        conn.execute("UPDATE field_news_products SET read_at = ? WHERE url = ?", (at, url))
+        conn.execute("UPDATE field_news_products SET read_at = ?, read_by = ? WHERE url = ?", (at, by, url))
 
 
 def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, str]], at: str, run: Run):
@@ -1271,6 +1330,16 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
                     if error.kind != GONE:
                         raise
                     run.skip(name, part + "gone")
+            if maker.get("sony_store"):
+                part = "Sony Store: "
+                try:
+                    amount = sony_store_price(reader, maker, html)
+                    if amount is not None:
+                        seen.update(price=amount, open_price=0)
+                except ReadError as error:
+                    if error.kind != GONE:
+                        raise
+                    run.skip(name, part + "gone")
         except ReadError as error:
             if error.kind == TIME:
                 run.left["pages"] += 1 + len(queue)
@@ -1279,7 +1348,7 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
                 refuse(reader, makers, run, maker, part + error.why)
                 run.skip(name, part + cause_label(error))
             elif error.kind == GONE:
-                store_gone(key_of(maker, url), at)
+                store_gone(key_of(maker, url), at, reading_of(maker))
                 run.done += 1
                 run.skip(name, "gone")
             elif error.kind == AGAIN and not again:
@@ -1292,7 +1361,7 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
             continue
         if maker.get("skip") and re.search(maker["skip"], seen["name"]):
             seen["kind"] = None
-        store_read(key_of(maker, url), at, seen, shop)
+        store_read(key_of(maker, url), at, reading_of(maker), seen, shop)
         run.read += 1
         run.done += 1
 

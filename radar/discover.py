@@ -32,6 +32,14 @@ EDITED_NEWS = ("theinformation", "news")
 INDEX_PATHS = ("/blog", "/news", "/research", "/changelog", "/updates")
 INDEX_MIN = 3
 INDEX_PROBES = 15
+POST_WORDS = frozenset("""announcement announcements article articles blog blogs changelog changelogs
+    insight insights journal news newsroom notes paper papers post posts press publication publications
+    release releases research stories story update updates""".split())
+NOT_POST_WORDS = frozenset("""archive archives author authors categories category cookie cookies legal
+    page pages privacy tag tags terms topic topics""".split())
+YEAR = re.compile(r"(?:19|20)\d\d")
+MONTH = re.compile(r"0?[1-9]|1[0-2]|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|"
+                   r"aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?")
 FRESH_DAYS = 180        # a feed whose newest post is older than this is a dead blog
 
 RUN_S = 17 * 60
@@ -288,26 +296,27 @@ def find_feed(site: str, until: float) -> tuple | None:
     # was its pricing - so the usual blog paths are tried before the bare site,
     # and an index needs INDEX_MIN dated links, not one.
     cutoff = _now() - timedelta(days=FRESH_DAYS)
-    for p in [*(root + path for path in INDEX_PATHS), site]:
+    for p, beneath in [*((root + path, True) for path in INDEX_PATHS), (site, False)]:
         if time.monotonic() > until:
             break
-        d = _post_dir(p, cutoff)
+        d = _post_dir(p, cutoff, beneath)
         if d:
             return p, "index with dated posts", {"post_dir": d}
     return None
 
 
-def _post_dir(index: str, cutoff: datetime) -> str | None:
-    """The directory whose direct children are this index's dated posts.
+def _holds_posts(directory: str, index: str, beneath: bool) -> bool:
+    path = directory.lower()
+    parts = [p for p in path.split("/") if p]
+    words = {w for p in parts for w in re.split(r"[-_]", p)}
+    if (words & NOT_POST_WORDS or any(YEAR.fullmatch(w) for w in words)
+            or any(MONTH.fullmatch(p) for p in parts)):
+        return False
+    own = urllib.parse.urlparse(index).path.lower().rstrip("/") + "/"
+    return bool(words & POST_WORDS) or (beneath and path.startswith(own))
 
-    An index links its whole site, and on 2026-09-30 the auto-added indexes
-    delivered their own listing (Sharpa's "News"), its language copies
-    (Manus /de/blog, /fr/blog), category pages (ElevenLabs), privacy and
-    pricing pages. Posts cluster in one directory; the rest are scattered.
-    So each directory with INDEX_MIN links is read on its own and the one
-    with the most dated posts wins. The site root is never one: posts that
-    sit there cannot be told apart from the site's own pages.
-    """
+
+def _post_dir(index: str, cutoff: datetime, beneath: bool) -> str | None:
     from .sources import org_blogs
     try:
         html = org_blogs.get_text(index, timeout=20)
@@ -318,7 +327,7 @@ def _post_dir(index: str, cutoff: datetime) -> str | None:
     dirs = Counter(org_blogs.post_dir_of(c[0]) for c in org_blogs._candidates(index, html))
     best, best_n = None, 0
     for d, links in dirs.most_common():
-        if d == "/" or links < INDEX_MIN:
+        if d == "/" or links < INDEX_MIN or not _holds_posts(d, index, beneath):
             continue
         try:
             n = len(org_blogs._one({"url": index, "name": _host(index), "org": _host(index),
@@ -602,11 +611,11 @@ def pages(urls: list[str]) -> dict[str, str]:
         return {url: text for url, text in zip(urls, pool.map(page_text, urls)) if text}
 
 
-def _entry(lead: Lead, url: str, how: str, extra: dict, now: datetime) -> dict:
+def _entry(lead: Lead, url: str, how: str, extra: dict, certainty: float, now: datetime) -> dict:
     return {"source_id": f"s_auto_{_norm(lead.name)[:40]}", "kind": "org_blog", "name": lead.name,
             "url": url, "org": lead.name, "group_name": None, "enabled": 1, **extra,
             "auto": {"added": now.strftime("%Y-%m-%d"), "via": lead.via,
-                     "found": how, "evidence": lead.evidence[:200]}}
+                     "found": how, "evidence": lead.evidence[:200], "certainty": certainty}}
 
 
 def look(leads: list[Lead], known: followed.Followed, models: discover_ai.Models,
@@ -644,7 +653,7 @@ def look(leads: list[Lead], known: followed.Followed, models: discover_ai.Models
                     continue
                 urls[lead.name] = usable([guess or "", *urls[lead.name]])
         texts = pages([u for found in urls.values() for u in found])
-        picked: list[tuple[Lead, str]] = []
+        picked: list[tuple[Lead, str, float]] = []
         for lead in chunk:
             if lead in unasked:
                 continue
@@ -677,10 +686,10 @@ def look(leads: list[Lead], known: followed.Followed, models: discover_ai.Models
                 missed[key] = (lead, f"公式サイトの確かさが足りない（候補 {shown[pick][0]}、"
                                      f"{certainty:.2f}）", True)
             else:
-                picked.append((lead, shown[pick][0]))
+                picked.append((lead, shown[pick][0], certainty))
         with ThreadPoolExecutor(max_workers=CHUNK) as pool:
             hits = list(pool.map(lambda p: find_feed(p[1], until - 30), picked))
-        for (lead, site), hit in zip(picked, hits):
+        for (lead, site, certainty), hit in zip(picked, hits):
             key = _norm(lead.name)
             if hit is None:
                 missed[key] = (lead, f"RSS も日付つきの記事一覧も読めない（{site}）",
@@ -692,7 +701,7 @@ def look(leads: list[Lead], known: followed.Followed, models: discover_ai.Models
             elif closed(url):
                 missed[key] = (lead, closed(url), True)
             else:
-                added.append(_entry(lead, url, how, extra[0] if extra else {}, now))
+                added.append(_entry(lead, url, how, extra[0] if extra else {}, certainty, now))
                 hosts.add(_host(url))
         done = start + len(chunk)
     if bad >= 3 and not replies:
@@ -890,7 +899,8 @@ def _report(now: datetime, added: list[dict], missed: dict, leads: Leads, left: 
     for a in added:
         au = a["auto"]
         lines.append(f"- 追加: {a['name']}  {a['url']}")
-        lines.append(f"  経路: {au['via']} / 読み方: {au['found']} / 根拠: {au['evidence']}")
+        lines.append(f"  経路: {au['via']} / 読み方: {au['found']} / "
+                     f"公式サイトの確かさ: {au['certainty']:.2f} / 根拠: {au['evidence']}")
     if not added:
         lines.append("- 追加なし")
     for lead, reason, _ in missed.values():

@@ -1,6 +1,8 @@
 """Source exclusions shared by collection and public views."""
 from urllib.parse import urlsplit
 
+NO_POST = "no_post"
+
 
 def is_linuxdo_url(url: str) -> bool:
     """linux.do is link-only, including links stored under another source."""

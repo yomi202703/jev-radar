@@ -11,6 +11,7 @@ from email.utils import parsedate_to_datetime
 from typing import Any, Iterable, Iterator
 
 from .paths import DB
+from .source_policy import NO_POST
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS org_source_coverage (
@@ -94,7 +95,10 @@ CREATE TABLE IF NOT EXISTS link_dates (
   posted_at   TEXT,             -- NULL: the page states no date anywhere
   summary     TEXT,             -- the post's own description, if it states one
   title       TEXT,             -- the post's own title, which beats link text
-  checked_at  TEXT NOT NULL
+  checked_at  TEXT NOT NULL,
+  rules       INTEGER,          -- version of the official reader's rules it was read under
+  confirmed   INTEGER,          -- 1: no card moves the day: the page's text agrees with its metadata, or a card gave it
+  own_date    INTEGER           -- 1: a date of its own; 0: only other posts' dates; -1: no date
 );
 
 CREATE TABLE IF NOT EXISTS runs (
@@ -349,6 +353,9 @@ def init() -> None:
             conn.execute("ALTER TABLE link_dates ADD COLUMN summary TEXT")
         if "title" not in have:
             conn.execute("ALTER TABLE link_dates ADD COLUMN title TEXT")
+        for column in ("rules", "confirmed", "own_date"):
+            if column not in have:
+                conn.execute(f"ALTER TABLE link_dates ADD COLUMN {column} INTEGER")
         if "entry" not in {r["name"] for r in conn.execute("PRAGMA table_info(field_news_makers)")}:
             conn.execute("ALTER TABLE field_news_makers ADD COLUMN entry TEXT")
         have = {r["name"] for r in conn.execute("PRAGMA table_info(field_news_products)")}
@@ -409,12 +416,14 @@ def upsert_items(items: Iterable[Item], *, source_coverage: dict | None = None) 
                 continue
             row = conn.execute("SELECT metrics FROM items WHERE id = ?", (it.id,)).fetchone()
             old = json.loads((row[0] if row else None) or "{}")
+            back = old.pop(NO_POST, None)
             merged = {**{k: v for k, v in it.metrics.items() if v is not None}, **old}
             for k in COUNT_KEYS:
                 if it.metrics.get(k) is not None:
                     merged[k] = it.metrics[k]
             if merged != old:
                 merged["counts_at"] = ts
+            if merged != old or back:
                 conn.execute("UPDATE items SET metrics = ? WHERE id = ?",
                              (json.dumps(merged, ensure_ascii=False), it.id))
         # Advance collection watermarks only in the transaction that saved the items.

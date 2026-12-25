@@ -1,0 +1,14 @@
+{
+  "id": "t-ah-c1570d1127df003bf61961c50e7f306f",
+  "spec": "docs/specs/source-coverage-articles.md",
+  "status": "done",
+  "depends_on": [
+    "t-ah-ceee1f3130d7b89c8c644672479b7340"
+  ],
+  "reason": "Reconciliation e236ba7f4dc561ae35edeb2cd2ac4bd7ae1d6ed6 t-ah-c1570d1127df003bf61961c50e7f306f DONE: Landed lane c1570d11-1 at judged head e236ba7f4dc561ae35edeb2cd2ac4bd7ae1d6ed6 (lane c1570d11-1)",
+  "summary": "Posts of official sources carry their own date, no listing page is published as an article, and radar.cli coverage works or is gone.",
+  "summary_date": "2026-12-25",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation e236ba7f4dc561ae35edeb2cd2ac4bd7ae1d6ed6 t-ah-c1570d1127df003bf61961c50e7f306f DONE: Landed lane c1570d11-1 at judged head e236ba7f4dc561ae35edeb2cd2ac4bd7ae1d6ed6 (lane c1570d11-1)"
+}

@@ -21,7 +21,11 @@
     "enabled": 1,
     "extra_urls": [
       "https://openai.com/news/research/"
-    ]
+    ],
+    "not_posts": [
+      "/policies/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_openai_alignment",
@@ -42,7 +46,15 @@
     "url": "https://www.anthropic.com/research",
     "org": "Anthropic",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/news",
+      "/engineering",
+      "/science",
+      "/research/team/",
+      "/search"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_anthropic_alignment",
@@ -51,7 +63,13 @@
     "url": "https://alignment.anthropic.com/",
     "org": "Anthropic",
     "group_name": "Alignment",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/fellows",
+      "/reports",
+      "/training"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_msr_blog",
@@ -138,7 +156,20 @@
     "url": "https://www.anthropic.com/news",
     "org": "Anthropic",
     "group_name": "Newsroom",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/news/announcements",
+      "/news/features",
+      "/news/partnerships",
+      "/news/policy",
+      "/news/product",
+      "/news/safeguards",
+      "/news/security",
+      "/science",
+      "/research/team/",
+      "/search"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_anthropic_engineering",
@@ -150,7 +181,11 @@
     "url": "https://www.anthropic.com/engineering",
     "honest_ua": 1,
     "post_prefix": ["/engineering/", "/research/"],
-    "fixed": "2026-10-06"
+    "fixed": "2026-12-25",
+    "not_posts": [
+      "/research/team/",
+      "/search"
+    ]
   },
   {
     "source_id": "s_transformer_circuits",
@@ -496,7 +531,11 @@
     "url": "https://machinelearning.apple.com/research/",
     "org": "Apple",
     "group_name": "ML Research",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/updates"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_apple_developer_news",
@@ -526,7 +565,11 @@
     "url": "https://research.ibm.com/blog",
     "org": "IBM",
     "group_name": "Research",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/topics/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_ibm_research_ai",
@@ -586,7 +629,11 @@
     "url": "https://research.adobe.com/",
     "org": "Adobe",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/person/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_adobe_pubs",
@@ -595,7 +642,11 @@
     "url": "https://research.adobe.com/publications/",
     "org": "Adobe",
     "group_name": "Publications",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/person/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_huggingface_blog",
@@ -613,10 +664,11 @@
     "source_id": "s_eleuther_blog",
     "kind": "org_blog",
     "name": "EleutherAI Blog",
-    "url": "https://blog.eleuther.ai/",
+    "url": "https://blog.eleuther.ai/index.xml",
     "org": "EleutherAI",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_eleuther_papers",
@@ -702,7 +754,11 @@
     "url": "https://surgehq.ai/research",
     "org": "Surge AI",
     "group_name": "Research",
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/blog"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_cognition_blog",
@@ -825,7 +881,11 @@
     "url": "https://metr.org/blog/",
     "org": "METR",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/risk-assessment"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_arc_blog",
@@ -960,7 +1020,12 @@
     "url": "https://hai.stanford.edu/news",
     "org": "Stanford HAI",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/topics/",
+      "/people/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_stanford_hai_blog",
@@ -1022,7 +1087,11 @@
     "url": "https://www.csail.mit.edu/news",
     "org": "MIT CSAIL",
     "group_name": null,
-    "enabled": 1
+    "enabled": 1,
+    "not_posts": [
+      "/events"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_mit_csail_alliances",
@@ -1031,7 +1100,12 @@
     "url": "https://cap.csail.mit.edu/",
     "org": "MIT CSAIL",
     "group_name": "Alliances",
-    "enabled": 1
+    "enabled": 1,
+    "post_dir": [
+      "/",
+      "/engage/spotlights/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_cmu_ml_blog",
@@ -1171,7 +1245,13 @@
     "enabled": 1,
     "extra_urls": [],
     "lang": "ja",
-    "post_prefix": "/ja/news/"
+    "post_prefix": "/ja/news/",
+    "not_posts": [
+      "/ja/news/category/",
+      "/ja/news/tag/",
+      "/ja/news/page/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_nii_llmc",
@@ -1752,7 +1832,11 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-04 dev/changelog sweep"
+    "added": "2026-10-04 dev/changelog sweep",
+    "not_posts": [
+      "/resources/product-updates"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_anthropic_claude_platform_release_notes",
@@ -1975,7 +2059,11 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-04 dev/changelog sweep"
+    "added": "2026-10-04 dev/changelog sweep",
+    "not_posts": [
+      "/dpa"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_liquid_ai_liquid_ai_research",
@@ -1986,7 +2074,12 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-04 dev/changelog sweep"
+    "added": "2026-10-04 dev/changelog sweep",
+    "not_posts": [
+      "/engineering",
+      "/models"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_microsoft_microsoft_foundry_dev_blog",
@@ -2311,12 +2404,13 @@
     "source_id": "s_writer_writer_engineering_blog",
     "kind": "org_blog",
     "name": "Writer engineering blog",
-    "url": "https://writer.com/engineering/",
+    "url": "https://writer.com/engineering/feed/",
     "org": "Writer",
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-05 major AI-industry sweep"
+    "added": "2026-10-05 major AI-industry sweep",
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_suno_suno_blog",
@@ -2327,7 +2421,12 @@
     "group_name": null,
     "enabled": 1,
     "honest_ua": 1,
-    "added": "2026-10-05 major AI-industry sweep"
+    "added": "2026-10-05 major AI-industry sweep",
+    "not_posts": [
+      "/blog/category/",
+      "/blog/all"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_lovable_lovable_blog",
@@ -2461,7 +2560,15 @@
     "enabled": 1,
     "honest_ua": 1,
     "ai_only": 1,
-    "added": "2026-10-05 major AI-industry sweep"
+    "added": "2026-10-05 major AI-industry sweep",
+    "not_posts": [
+      "/blog",
+      "/events",
+      "/news",
+      "/resources",
+      "/sitemap"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_d_matrix_d_matrix_blog",
@@ -2974,7 +3081,10 @@
     "org": "spotify",
     "group_name": null,
     "enabled": 1,
-    "post_dir": "/category/",
+    "not_posts": [
+      "/category/"
+    ],
+    "fixed": "2026-12-25",
     "auto": {
       "added": "2026-10-13",
       "via": "data:mentions",
@@ -3163,13 +3273,14 @@
     "org": "Nscale",
     "group_name": null,
     "enabled": 1,
-    "post_dir": "/services/",
+    "post_dir": "/blog/",
     "auto": {
       "added": "2026-10-20",
       "via": "data:mentions",
       "found": "index with dated posts",
       "evidence": "28日で 19 件（hackernews, linuxdo, news, org_blogs, theinformation）"
-    }
+    },
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_auto_higgsfield",
@@ -3190,11 +3301,12 @@
     "source_id": "s_auto_particleai",
     "kind": "org_blog",
     "name": "Particle",
-    "url": "https://particle.ai/",
+    "url": "https://particle.ai/blog/all",
     "org": "Particle",
     "group_name": null,
     "enabled": 1,
-    "post_dir": "/legal/",
+    "post_dir": "/blog/",
+    "fixed": "2026-12-25",
     "auto": {
       "added": "2026-10-30",
       "via": "bench:openrouter",
@@ -3232,7 +3344,21 @@
       "via": "data:mentions",
       "found": "index with dated posts",
       "evidence": "28日で 28 件（cases, linuxdo, news, org_blogs, theinformation）"
-    }
+    },
+    "not_posts": [
+      "/us/en/blog/earn",
+      "/us/en/blog/ride",
+      "/us/en/blog/eat",
+      "/us/en/blog/merchants",
+      "/us/en/blog/business",
+      "/us/en/blog/health",
+      "/us/en/blog/higher-education",
+      "/us/en/blog/transit",
+      "/us/en/blog/community-support",
+      "/us/en/blog/advertising",
+      "/us/en/blog/freight"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_auto_openrouter",
@@ -3324,7 +3450,11 @@
       "found": "index with dated posts",
       "evidence": "28日で 4 件（cases, linuxdo, theinformation）"
     },
-    "disabled_reason": "verification screen, for the plain browser as well (403 in every run 12-18 to 12-24). It was Cadence's only official source. Taken off on the owner's ok, 2026-12-24."
+    "disabled_reason": "verification screen, for the plain browser as well (403 in every run 12-18 to 12-24). It was Cadence's only official source. Taken off on the owner's ok, 2026-12-24.",
+    "not_posts": [
+      "/tags/"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_auto_cobalt",
@@ -3472,7 +3602,11 @@
     "org": "Weight Space Labs",
     "group_name": null,
     "enabled": 1,
-    "sparse_index": true
+    "sparse_index": true,
+    "not_posts": [
+      "/careers"
+    ],
+    "fixed": "2026-12-25"
   },
   {
     "source_id": "s_hf_weight_space_labs",

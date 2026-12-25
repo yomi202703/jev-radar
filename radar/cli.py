@@ -162,11 +162,6 @@ def main(argv: list[str] | None = None) -> int:
     p_bodies.add_argument("--limit", type=int, default=None,
                           help="1回に取りに行く件数の上限（ソースごと。既定 80）")
 
-    p_cov = sub.add_parser(
-        "coverage", help="どのソースが読者まで届いていないかを数える（API を使わない）")
-    p_cov.add_argument("--hours", type=int, default=24,
-                       help="数える窓（既定 24。digest の窓と揃える）")
-
     p_sent = sub.add_parser(
         "sent", help="過去に送った会話の本文を読む（out/digest は毎回書き換わるので、こちらが記録）")
     p_sent.add_argument("--days", type=int, default=7, help="何日ぶん見るか（既定 7）")
@@ -317,10 +312,6 @@ def main(argv: list[str] | None = None) -> int:
         from . import duplicates
         # Nonzero on a violation, so this can gate anything that wants gating.
         return 1 if duplicates.check(args.days) else 0
-
-    if args.cmd == "coverage":
-        from . import coverage
-        return 0 if not coverage.report(args.hours) else 0
 
     if args.cmd == "classify":
         from .classify import classify
@@ -516,11 +507,6 @@ def main(argv: list[str] | None = None) -> int:
         # day's Jev tokens, $0.041 in the 19:00 run alone. What it bought was
         # about 13 pairs a week where both halves reached a digest. Exact-key
         # clustering above (arXiv id, URL, post id, title) is free and stays.
-        # The dashboard render stood here until 2026-09-29. It was removed at
-        # the owner's word ("ダッシュボードを私は全く見てない"): what arrives is
-        # the digest. `radar coverage` still counts what reaches it.
-        # Last and free, next to coverage: coverage asks whether every source
-        # reaches the reader, this asks whether any of it reaches them twice.
         print("== sendcheck ==")
         from . import sendcheck
         sendcheck.check()

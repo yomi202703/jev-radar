@@ -68,7 +68,7 @@ from datetime import datetime, timedelta, timezone
 
 from . import store, taxonomy, topics
 from .collect import ITEM_SOURCES, is_nodeseek_url
-from .source_policy import is_github_release_url, is_linuxdo_url
+from .source_policy import NO_POST, is_github_release_url, is_linuxdo_url
 
 # Ordinary reading, not a screening: the same gate the dashboard applies before
 # anything is shown at all.
@@ -304,7 +304,8 @@ def _rows(hours: int, resend: bool = False, *,
              MIN_RELEVANCE, taxonomy.VERSION, MAX_NOISE, *topics.GATE_EXEMPT, *topics.CASE_SOURCES,
              1 if resend else 0)) if not (
                  is_linuxdo_url(r["url"]) or is_nodeseek_url(r["url"])
-                 or is_github_release_url(r["url"]))]
+                 or is_github_release_url(r["url"])
+                 or (json.loads(r["metrics"] or "{}") or {}).get(NO_POST))]
 
 
 def _stories(rows: list[dict]) -> list[dict]:

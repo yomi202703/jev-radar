@@ -1,0 +1,11 @@
+{
+  "lane": "c1570d11-1",
+  "worktree": "~/Projects/investigate-source-coverage-articles",
+  "contract": "contracts/c1570d11-1.toml",
+  "contract_sha256": "e913704b62879d5f28c680147e7cc00771852138112ed33674e1e54b368ae13c",
+  "base_commit": "3008b4cfbadae315c926d9f4a17760400d71a6d5",
+  "opened_at": "2026-12-25T05:14:04Z",
+  "row_id": "t-ah-c1570d1127df003bf61961c50e7f306f",
+  "spec": "docs/specs/source-coverage-articles.md",
+  "admitted": "9c816d2e5e78af1accc4b1926768cc1c889a5bfe"
+}

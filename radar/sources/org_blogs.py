@@ -18,20 +18,21 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import os
 import re
 import sqlite3
 from threading import Lock
 import urllib.parse
 from bisect import bisect_left
-from collections import Counter
+from collections import Counter, namedtuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 
 from .. import coverage, followed, store
 from ..paths import CONFIG
-from ..source_policy import is_github_release_url, is_known_non_article
+from ..source_policy import NO_POST, is_github_release_url, is_known_non_article
 from ..store import Item
 from .base import Source, get_text
 
@@ -48,6 +49,10 @@ _CACHE_LOCK = Lock()
 _DIAGNOSTIC_LIMIT = 150
 UNREAD_AFTER = timedelta(days=3)
 NAMED_UNDATED_CAP = 500
+RULES = 1
+SITE_DAYS = 30
+LOOK_BACK_RUNS = 4
+OWN, BORROWED, NONE = 1, 0, -1
 
 MONTHS = ("january february march april may june july august september "
           "october november december").split()
@@ -64,6 +69,8 @@ DATE_RXS = (
     re.compile(r"(?P<y>(?:19|20)\d{2})年(?P<m>\d{1,2})月(?P<d>\d{1,2})日"),
 )
 DATE_RX = DATE_RXS[0]
+DOT_DATE = re.compile(r"(?<![\d.])(?P<y>20\d{2})\.\s?(?P<m>0?[1-9]|1[0-2])\.\s?"
+                      r"(?P<d>0?[1-9]|[12]\d|3[01])(?![\d]|\.\d)")
 COMPACT_DATE = re.compile(
     r"(?<![0-9A-Za-z])(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?![0-9A-Za-z])")
 
@@ -370,6 +377,66 @@ def _card_dates(home: str, html: str, links: list[tuple[str, str]]) -> dict[str,
     return out
 
 
+_NO_PAGE = ("#", "mailto:", "javascript:")
+
+
+def _own_date(url: str, page: str, places: set[tuple[str, str]], rostered: bool = False) -> int:
+    tree = _Tree(page)
+    self_key = _article_key(url).rstrip("/")
+    skipped = [(n.start, n.end) for n in tree.code]
+    own_parts: list[int] = []
+    todo = [tree.root]
+    while todo:
+        node = todo.pop()
+        if node.tag in ("nav", "aside", "noscript"):
+            skipped.append((node.start, node.end))
+            continue
+        if node.tag in ("h1", "main"):
+            own_parts.append(node.start)
+        todo.extend(node.children())
+    own_parts.sort()
+    body = max(page.lower().find("<body"), 0)
+    dates = [d for d in _page_dates(page)
+             if d[0] >= body and not any(a <= d[0] < b for a, b in skipped)]
+    if not dates and rostered:
+        dates = [(m.start(), iso, False) for m in MONTH_YEAR.finditer(page) if (iso := _month_date(m))
+                 and m.start() >= body and not any(a <= m.start() < b for a, b in skipped)]
+    if not dates:
+        return NONE
+    positions = [d[0] for d in dates]
+    others: list[tuple[_Node, str, str]] = []
+    linked: dict[_Node, set[str]] = {}
+    for anchor, href in tree.anchors:
+        if href.startswith(_NO_PAGE):
+            continue
+        full = urllib.parse.urldefrag(urllib.parse.urljoin(url, href))[0]
+        key = _article_key(full).rstrip("/")
+        if key == self_key:
+            continue
+        others.append((anchor, key, full))
+        up = anchor
+        while up is not None:
+            linked.setdefault(up, set()).add(key)
+            up = up.parent
+    taken: set[int] = set()
+    for node, key, full in others:
+        if _place(full) not in places and len(" ".join(node.text().split())) <= LABEL_CHARS:
+            continue
+        while bisect_left(own_parts, node.start) == bisect_left(own_parts, node.end):
+            low, high = bisect_left(positions, node.start), bisect_left(positions, node.end)
+            if high > low:
+                if len({d[1][:10] for d in dates[low:high]}) <= CARD_DAYS:
+                    taken.update(positions[low:high])
+                break
+            parent = node.parent
+            if (parent is None or parent.tag in ("", "html", "body", "main", "article")
+                    or any(c is not node and (c.tag, c.cls) == (node.tag, node.cls)
+                           and linked.get(c, set()) - {key} for c in parent.children())):
+                break
+            node = parent
+    return OWN if any(at not in taken for at in positions) else BORROWED
+
+
 # An article page states its own date in one of four places, in descending
 # order of how much the publisher meant it: a standard meta tag, a <time>
 # element, its own JSON payload, or the byline in the visible text.
@@ -467,6 +534,10 @@ def _visible(page: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", SCRIPTS.sub(" ", page)))
 
 
+def _month_date(m: re.Match) -> str | None:
+    return _sane(f"{int(m['y']):04d}-{MON3.index(m['mon'][:3].lower()) + 1:02d}-01T00:00:00+00:00")
+
+
 def _byline_date(page: str, head: int = VISIBLE_HEAD) -> str | None:
     """The earliest date in the visible text, whatever its format.
 
@@ -486,13 +557,8 @@ def _byline_date(page: str, head: int = VISIBLE_HEAD) -> str | None:
             if iso and (best is None or m.start() < best[0]):
                 best = (m.start(), iso)
     m = MONTH_YEAR.search(vis)
-    if m and (best is None or m.start() < best[0]):
-        # Month precision. The day is unknown, so the 1st is the honest guess
-        # and it errs towards calling the post older than it is.
-        mon = MON3.index(m.group("mon")[:3].lower()) + 1
-        iso = _sane(f"{int(m.group('y')):04d}-{mon:02d}-01T00:00:00+00:00")
-        if iso:
-            best = (m.start(), iso)
+    if m and (best is None or m.start() < best[0]) and (iso := _month_date(m)):
+        best = (m.start(), iso)
     return best[1] if best else None
 
 
@@ -523,9 +589,33 @@ def _publication_date(value: str) -> str | None:
     return _sane(value) or _sane(_date_in(value))
 
 
+def _first_visible_date(page: str) -> str | None:
+    body = page[max(page.lower().find("<body"), 0):]
+    visible = _visible(MENUS.sub(" ", body))
+    found = [(m.start(), iso) for rx in DATE_RXS for m in rx.finditer(visible)
+             if (iso := _sane(_date_in(m.group(0))))]
+    found += [(m.start(), iso) for m in DOT_DATE.finditer(visible)
+              if (iso := _sane(_date_in(f"{m['y']}-{m['m']}-{m['d']}")))]
+    return min(found)[1] if found else None
+
+
+def _apart(first: str, second: str) -> bool:
+    return abs((datetime.fromisoformat(first).date() - datetime.fromisoformat(second).date()).days) > 1
+
+
+def _dated(article: str | None, confirmed: bool, card: str | None,
+           hint: str | None) -> str | None:
+    if article is None:
+        return hint
+    if card and not confirmed and _apart(article, card):
+        return card
+    return article
+
+
 def _article_meta(url: str, site_title: str | None = None,
                   headers: dict | None = None, byline_chars: int = VISIBLE_HEAD,
-                  rendered: str | Exception | None = None) -> tuple[str | None, str | None, str | None] | None:
+                  rendered: str | Exception | None = None,
+                  facts: dict | None = None) -> tuple[str | None, str | None, str | None] | None:
     """Open the post and read what it says about itself: the date, the summary
     it hands to link previews, and its own title.
 
@@ -569,40 +659,59 @@ def _article_meta(url: str, site_title: str | None = None,
     metadata = _PublicationMeta()
     metadata.feed(page)
     posted = next((d for value in metadata.values if (d := _publication_date(value))), None)
-    for rx, hay in (() if posted else ((LD_ARTICLE_DATE, plain), (META_DATE, page), (TIME_TAG, page),
-                    (JSON_DATE, page), (JSON_DATE, plain))):
+    published = posted
+    for rx, hay, is_metadata in (() if posted else (
+            (LD_ARTICLE_DATE, plain, True), (META_DATE, page, True), (TIME_TAG, page, False),
+            (JSON_DATE, page, False), (JSON_DATE, plain, False))):
         for m in rx.finditer(hay):
             iso = _publication_date(m.group(1))
             if iso:
                 posted = iso
+                published = iso if is_metadata else None
                 break
         if posted:
             break
+    if facts is not None:
+        first = _first_visible_date(page) if published else None
+        facts["confirmed"] = bool(first) and not _apart(published, first)
+        facts["own_date"] = OWN if published else _own_date(
+            url, page, facts.get("places", set()), facts.get("rostered", False))
     return (posted or _byline_date(page, byline_chars)), _summary(page), _own_title(page, site_title)
 
 
-def _known() -> dict[str, tuple[str | None, str | None, str | None]]:
+Known = namedtuple("Known", "posted summary title rules confirmed own_date",
+                   defaults=(None, None, None, RULES, False, OWN))
+
+
+def _known() -> dict[str, tuple]:
     with _CACHE_LOCK, store.connect() as conn:
-        return {r["url"]: (r["posted_at"], r["summary"], r["title"])
+        return {r["url"]: Known(r["posted_at"], r["summary"], r["title"], r["rules"] or 0,
+                                bool(r["confirmed"]), OWN if r["own_date"] is None else r["own_date"])
                 for r in conn.execute(
                     # A row with nothing in it is a page that was never read
                     # (cached before 2026-09-29, when a failed fetch was stored
                     # as undated). It is asked again rather than trusted.
-                    "SELECT url, posted_at, summary, title FROM link_dates "
+                    "SELECT url, posted_at, summary, title, rules, confirmed, own_date FROM link_dates "
                     "WHERE posted_at IS NOT NULL OR summary IS NOT NULL "
                     "OR title IS NOT NULL")}
 
 
-def _remember(url: str, posted: str | None, summary: str | None,
-              title: str | None) -> None:
+def _write_page(conn: sqlite3.Connection, url: str, posted: str | None, summary: str | None,
+                title: str | None, confirmed: bool = False, own_date: int = OWN) -> None:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    conn.execute("INSERT OR REPLACE INTO link_dates "
+                 "(url, posted_at, summary, title, checked_at, rules, confirmed, own_date) "
+                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                 (url, posted, summary, title, now, RULES, int(confirmed), own_date))
+
+
+def _remember(url: str, posted: str | None, summary: str | None,
+              title: str | None, confirmed: bool = False, own_date: int = OWN) -> None:
     with _CACHE_LOCK, store.connect() as conn:
-        conn.execute("INSERT OR REPLACE INTO link_dates "
-                     "(url, posted_at, summary, title, checked_at) VALUES (?, ?, ?, ?, ?)",
-                     (url, posted, summary, title, now))
+        _write_page(conn, url, posted, summary, title, confirmed, own_date)
 
 
-def _recall(src: dict) -> dict[str, tuple[str | None, str | None, str | None]]:
+def _recall(src: dict) -> dict[str, tuple]:
     try:
         return _known()
     except sqlite3.OperationalError as exc:
@@ -612,9 +721,10 @@ def _recall(src: dict) -> dict[str, tuple[str | None, str | None, str | None]]:
         return {}
 
 
-def _keep(src: dict, url: str, posted: str, summary: str | None, title: str | None) -> None:
+def _keep(src: dict, url: str, posted: str, summary: str | None, title: str | None,
+          confirmed: bool = False, own_date: int = OWN) -> None:
     try:
-        _remember(url, posted, summary, title)
+        _remember(url, posted, summary, title, confirmed, own_date)
     except sqlite3.OperationalError as exc:
         if "locked" not in str(exc).lower():
             raise
@@ -722,14 +832,13 @@ def _feed_items(src: dict, text: str, cutoff: datetime, base: str | None = None)
         raise Unreadable("invalid RSS/Atom")
     if parsed.bozo:
         _partial(src, "feed_parse")
-    for e in parsed.entries:
-        st = e.get("published_parsed") or e.get("updated_parsed")
-        if not st or not e.get("link"):
-            continue
-        posted = datetime(*st[:6], tzinfo=timezone.utc)
+    dated = [(e, urllib.parse.urljoin(base or src["url"], e.link), datetime(*st[:6], tzinfo=timezone.utc))
+             for e in parsed.entries
+             if (st := e.get("published_parsed") or e.get("updated_parsed")) and e.get("link")]
+    src["_feed"] = {_stored_key(link): posted.isoformat() for _, link, posted in dated}
+    for e, link, posted in dated:
         if posted < cutoff:
             continue
-        link = urllib.parse.urljoin(base or src["url"], e.link)
         body = html.unescape(re.sub(r"<[^>]+>", " ", e.get("summary", "")))
         out.append(Item(
             source="org_blogs", source_id=link, url=link,
@@ -1286,6 +1395,31 @@ def _undated(src: dict, url: str) -> None:
         _partial(src, "undated_article", url)
 
 
+def _stored_key(url: str) -> str:
+    return _article_key(url).rstrip("/")
+
+
+def _not_listed_by_roster(src: dict, url: str) -> bool:
+    if _is_excluded(src, url) or is_known_non_article(url):
+        return True
+    prefix = src.get("post_prefix")
+    if prefix and not urllib.parse.urlparse(url).path.startswith(
+            (prefix,) if isinstance(prefix, str) else tuple(prefix)):
+        return True
+    dirs = src.get("post_dir")
+    return bool(dirs) and post_dir_of(url) not in ((dirs,) if isinstance(dirs, str) else dirs)
+
+
+def _path_date(url: str) -> str | None:
+    path = urllib.parse.urlparse(url).path
+    compact = COMPACT_DATE.search(path)
+    return _sane(_date_in(path) or (_date_in("-".join(compact.groups())) if compact else None))
+
+
+def _no_post(src: dict, url: str) -> None:
+    src.setdefault("_no_post", set()).add(url)
+
+
 def _script_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
     found = re.search(rf"""(?is)<script\b[^>]*\bid=["']{re.escape(src["script_posts"])}["'][^>]*>(.*?)</script>""",
                       page)
@@ -1350,29 +1484,39 @@ def _sitemap_items(src: dict, text: str, cutoff: datetime,
     changed = sorted((u for u, when in listed.items()
                       if when >= cutoff and u.rstrip("/") not in parents),
                      key=listed.get, reverse=True)
+    src.setdefault("_held", set()).update(listed)
     known = _recall(src)
     out: list[Item] = []
     probes = 0
     for url in changed:
-        posted, summary, title = known.get(url, (None, None, None))
-        posted = _sane(posted)
-        if not posted:
-            if probes >= src.get("_probe_cap", MAX_PROBES):
-                _partial(src, "probe_limit", url)
-                continue
-            probes += 1
+        entry = Known(*known.get(url, ()))
+        posted, summary, title = _sane(entry.posted), entry.summary, entry.title
+        again = bool(posted) and entry.rules != RULES and src.get("_turn", False)
+        if not posted or again:
+            if not again:
+                if probes >= src.get("_probe_cap", MAX_PROBES):
+                    _partial(src, "probe_limit", url)
+                    continue
+                probes += 1
             try:
                 page = get_text(url, timeout=20, headers=headers)[:400000]
             except Exception:
-                _partial(src, "article_fetch", url)
-                continue
-            stated = OWN_PUBLISHED.search(page)
-            posted = _publication_date(stated.group(1)) if stated else None
-            if not posted:
-                _undated(src, url)
-                continue
-            summary, title = _summary(page), _own_title(page)
-            _keep(src, url, posted, summary, title)
+                if not again:
+                    _partial(src, "article_fetch", url)
+                    continue
+            else:
+                stated = OWN_PUBLISHED.search(page)
+                found = _publication_date(stated.group(1)) if stated else None
+                if not found and not again:
+                    _undated(src, url)
+                    continue
+                posted = found or posted
+                summary = _summary(page) or summary
+                title = _own_title(page) or title
+                if again:
+                    src.setdefault("_fixes", []).append((url, posted, summary, title, True, OWN))
+                else:
+                    _keep(src, url, posted, summary, title)
         if datetime.fromisoformat(posted) < cutoff:
             continue
         out.append(Item(
@@ -1441,21 +1585,12 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     # links every other section of the site (SoftBank's press list links News,
     # Notices, IR, Sustainability beside the releases).
     # One prefix or a list of them.
-    if src.get("post_prefix"):
-        pre = src["post_prefix"]
-        pre = (pre,) if isinstance(pre, str) else tuple(pre)
-        candidates = [c for c in candidates
-                      if urllib.parse.urlparse(c[0]).path.startswith(pre)]
     # `post_dir`: posts are the direct children of this directory, and nothing
     # deeper. A prefix cannot say that: ElevenLabs' posts are /blog/<slug>
     # while /blog/category/<name> are listings, and on 2026-09-30 six of its
     # eight items were those listings. `radar discover` writes this key for the
     # indexes it adds (see discover._post_dir).
-    if src.get("post_dir"):
-        dirs = src["post_dir"]
-        dirs = (dirs,) if isinstance(dirs, str) else tuple(dirs)
-        candidates = [c for c in candidates if post_dir_of(c[0]) in dirs]
-    candidates = [c for c in candidates if not _is_excluded(src, c[0])]
+    candidates = [c for c in candidates if not _not_listed_by_roster(src, c[0])]
     # Sparse homepages can show event dates beside announcement links.
     # Require the linked article's own date instead of borrowing from the index.
     dates = ({} if sparse_index or src.get("article_date_only")
@@ -1465,16 +1600,34 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
 
     if not candidates:
         raise Unreadable("no matching article links")
+    rostered = bool(src.get("post_dir") or src.get("post_prefix"))
+    turn = src.get("_turn", False)
+    path_dated = {url: _path_date(url) for url, _ in candidates}
+    listed = {url for url, _ in candidates if path_dated[url] or _sane(dates.get(url))}
+    dated_places = {_place(url) for url in listed} if dates else set()
+    src["_index"] = {"links": {url for url, _ in candidates}, "rostered": rostered,
+                     "cards": {_stored_key(url): card for url, day in dates.items() if (card := _sane(day))},
+                     "places": dated_places, "site_title": site_title, "headers": headers}
+
+    def no_place(url: str) -> bool:
+        return bool(dates) and not rostered and url not in listed and _place(url) not in dated_places
+
+    def lists_others(url: str, own: int) -> bool:
+        return own != OWN and url not in listed and (rostered or _place(url) in dated_places)
+
+    def stale(url: str) -> bool:
+        return url in known and Known(*known[url]).rules != RULES
+
     drawn: dict[str, str | Exception] = {}
     if src.get("render_posts"):
-        unread = [c[0] for c in candidates if not _sane(known.get(c[0], (None,))[0])]
+        unread = [url for url, _ in candidates if not no_place(url)
+                  and (not _sane(Known(*known.get(url, ())).posted) or (turn and stale(url)))]
         drawn = _render([{"name": url, "url": url} for url in unread[:RENDER_POSTS]],
                         idle=False)
     out: list[Item] = []
     probes = 0
     dated = 0
     full = False
-    rostered = bool(src.get("post_dir") or src.get("post_prefix"))
     places: set[tuple[str, str]] = set()
     unopened: list[tuple[str, str]] = []
 
@@ -1485,37 +1638,69 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
             unopened.append((reason, url))
 
     for clean, text in candidates:
-        path = urllib.parse.urlparse(clean).path
-        compact = COMPACT_DATE.search(path)
-        hint = _sane(_date_in(path) or dates.get(clean)
-                     or (_date_in("-".join(compact.groups())) if compact else None))
-        cached_posted, summary, own_title = known.get(clean, (None, None, None))
-        posted = _sane(cached_posted) or hint
-        if full:
+        if no_place(clean):
+            if stale(clean):
+                _no_post(src, clean)
+            continue
+        card = _sane(dates.get(clean))
+        hint = _sane(_date_in(urllib.parse.urlparse(clean).path)) or card or path_dated[clean]
+        entry = Known(*known.get(clean, ()))
+        cached = _sane(entry.posted)
+        summary, own_title = entry.summary, entry.title
+        current = entry.rules == RULES
+        again = bool(cached) and not current and turn
+        own = entry.own_date if current else OWN
+        posted = (_dated(cached, entry.confirmed, card, hint) if cached and current
+                  else cached or hint)
+        if current and cached and posted != cached:
+            src.setdefault("_fixes", []).append((clean, posted, summary, own_title, True, own))
+        if full and not again:
+            if posted and lists_others(clean, own):
+                _no_post(src, clean)
+                continue
+            src.setdefault("_held", set()).add(clean)
             if posted:
                 places.add(_place(clean))
             continue
         opened = False
-        if not _sane(cached_posted) and probes < src.get("_probe_cap", MAX_PROBES):
-            probes += 1
+        if again and src.get("render_posts") and clean not in drawn:
+            pass
+        elif again or (not cached and probes < src.get("_probe_cap", MAX_PROBES)):
+            if not again:
+                probes += 1
+            facts = {"places": dated_places, "rostered": rostered}
             meta = _article_meta(clean, site_title, headers,
-                                 src.get("byline_chars", VISIBLE_HEAD), drawn.get(clean))
+                                 src.get("byline_chars", VISIBLE_HEAD), drawn.get(clean), facts)
             if meta is not None:
                 opened = True
                 probed, desc, name = meta
-                posted = probed or hint
+                confirmed, own = facts.get("confirmed", False), facts.get("own_date", OWN)
+                posted = _dated(probed, confirmed, card, hint) or cached
                 summary = desc or summary
                 own_title = name or own_title
                 # Cache only a dated, successfully read article. An undated row
                 # should be eligible for a future probe, even with a title.
-                if posted:
-                    _keep(src, clean, posted, summary, own_title)
+                settled = confirmed or bool(card)
+                if again or (posted and clean in src.get("_items", ())):
+                    src.setdefault("_fixes", []).append(
+                        (clean, posted, summary, own_title, settled, own))
+                elif posted:
+                    _keep(src, clean, posted, summary, own_title, settled, own)
             elif not posted:
                 not_opened("article_fetch", clean)
         elif posted is None:
             not_opened("probe_limit", clean)
+            src.setdefault("_held", set()).add(clean)
             # Keep scanning: later links may carry explicit index dates.
             continue
+        if posted and lists_others(clean, own):
+            _no_post(src, clean)
+            if own == NONE and (src.get("article_date_only") or rostered):
+                _undated(src, clean)
+            continue
+        src.setdefault("_held", set()).add(clean)
+        if posted and card:
+            src.setdefault("_carded", {})[clean] = posted
         if posted:
             dated += 1
             places.add(_place(clean))
@@ -1524,7 +1709,7 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
                 _undated(src, clean)
             else:
                 _partial(src, "undated_article", clean)
-        if not posted or datetime.fromisoformat(posted) < cutoff:
+        if not posted or datetime.fromisoformat(posted) < cutoff or full:
             continue
         if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
             _partial(src, "item_limit", clean)
@@ -1547,6 +1732,98 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     if not dated:
         raise Unreadable("no reliable article dates")
     return out
+
+
+def _judge_stored(src: dict) -> None:
+    index, feed = src.get("_index"), src.get("_feed")
+
+    def borrowed(url: str, own: int | None) -> bool:
+        return own == BORROWED and bool(index["rostered"] or index["places"]) and not _path_date(url)
+
+    ask: list[tuple[str, str, int | None]] = []
+    for url, posted_at, rules, own in src.get("_stored", ()):
+        if _not_listed_by_roster(src, url):
+            _no_post(src, url)
+        elif rules == RULES:
+            if index and url not in index["links"] and borrowed(url, own):
+                _no_post(src, url)
+        elif not src.get("_turn"):
+            continue
+        elif feed is not None:
+            if rules is None:
+                continue
+            listed = feed.get(_stored_key(url))
+            if listed:
+                src.setdefault("_fixes", []).append((url, listed, None, None, True, OWN))
+            elif posted_at and posted_at >= min(feed.values(), default="9999"):
+                _no_post(src, url)
+        elif index and url not in index["links"]:
+            ask.append((url, posted_at, rules))
+    if not ask:
+        return
+    drawn = (_render([{"name": url, "url": url} for url, *_ in ask[:RENDER_POSTS]], idle=False)
+             if src.get("render_posts") else {})
+    for url, posted_at, rules in ask:
+        if src.get("render_posts") and url not in drawn:
+            continue
+        facts = {"places": index["places"], "rostered": index["rostered"]}
+        meta = _article_meta(url, index["site_title"], index["headers"],
+                             src.get("byline_chars", VISIBLE_HEAD), drawn.get(url), facts)
+        if meta is None:
+            continue
+        probed, desc, name = meta
+        confirmed, own = facts.get("confirmed", False), facts.get("own_date", OWN)
+        if borrowed(url, own):
+            _no_post(src, url)
+        card = index["cards"].get(_stored_key(url)) or (posted_at if rules is None else None)
+        day = _dated(probed, confirmed, card, _path_date(url) or card)
+        src.setdefault("_fixes", []).append((url, day, desc, name, confirmed or bool(card), own))
+
+
+def _read(src: dict, cutoff: datetime, rendered: str | Exception | None) -> list[Item]:
+    try:
+        return _one(src, cutoff, rendered)
+    finally:
+        _judge_stored(src)
+
+
+def _stored_items(now: datetime) -> dict[str, list[tuple[str, str, int | None, int | None]]]:
+    out: dict[str, list[tuple[str, str, int | None, int | None]]] = {}
+    with _CACHE_LOCK, store.connect() as conn:
+        for r in conn.execute(
+                "SELECT i.url, i.posted_at, i.metrics, d.url AS read, d.rules, d.own_date FROM items i "
+                "LEFT JOIN link_dates d ON d.url = i.url "
+                "WHERE i.source = 'org_blogs' AND i.fetched_at >= ?",
+                ((now - timedelta(days=SITE_DAYS)).isoformat(),)):
+            metrics = json.loads(r["metrics"] or "{}") or {}
+            if metrics.get(NO_POST) or not metrics.get("blog"):
+                continue
+            out.setdefault(metrics["blog"], []).append(
+                (r["url"], r["posted_at"], None if r["read"] is None else r["rules"] or 0,
+                 r["own_date"]))
+    return out
+
+
+def _correct(fixes: list[tuple], no_posts: set[tuple[str, str]], held: set[str]) -> None:
+    if not fixes and not no_posts:
+        return
+    with _CACHE_LOCK, store.connect() as conn:
+        for url, posted, summary, title, confirmed, own_date in sorted(fixes, key=lambda f: f[4]):
+            row = conn.execute("SELECT summary, title FROM link_dates WHERE url = ?", (url,)).fetchone()
+            _write_page(conn, url, posted, summary or (row and row["summary"]),
+                        title or (row and row["title"]), confirmed, own_date)
+            if posted:
+                conn.execute("UPDATE items SET posted_at = ? WHERE source = 'org_blogs' AND url = ?",
+                             (store.iso_or_none(posted), url))
+        for blog, url in no_posts:
+            if _stored_key(url) in held:
+                continue
+            for r in conn.execute("SELECT id, metrics FROM items WHERE source = 'org_blogs' AND url = ?",
+                                  (url,)).fetchall():
+                metrics = json.loads(r["metrics"] or "{}") or {}
+                if metrics.get("blog") == blog:
+                    conn.execute("UPDATE items SET metrics = ? WHERE id = ?",
+                                 (json.dumps({**metrics, NO_POST: 1}, ensure_ascii=False), r["id"]))
 
 
 def _verified_backfill(now: datetime) -> list[Item]:
@@ -1601,20 +1878,47 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
     items: list[Item] = []
     failed: list[str] = []
     article_gaps: dict[str, dict] = {}
+    stored = _stored_items(now)
+    pending = sorted(raw["source_id"] for raw in srcs
+                     if raw["source_id"] in prior and prior[raw["source_id"]].get("rules") != RULES)
+    due = set(pending[:math.ceil(len(srcs) / LOOK_BACK_RUNS)])
+    waiting = set(pending) - due
+    on_site = {url for rows in stored.values() for url, *_ in rows}
 
     def tracked(raw: dict):
         key = raw["source_id"]
         identity = coverage.identity(raw)
         old = prior.get(key, {})
         start, recover = coverage.window(now, raw.get("lookback_days", days), old, identity)
+        if key in due:
+            start, recover = now - timedelta(days=SITE_DAYS), True
         src = {**raw, "_scan": {}, "_recover": recover, "_undated": set(),
                "_named_undated": set(old.get("undated", ())
-                                     if old.get("identity") == identity else ())}
+                                     if old.get("identity") == identity else ()),
+               "_turn": key not in waiting, "_stored": stored.get(raw["name"], []),
+               "_items": on_site}
         if recover:
             src.update(_item_cap=60, _probe_cap=100)
         return key, identity, old, start, src
 
     undated_counts: dict[str, int] = {}
+
+    fixes: list[tuple] = []
+    no_posts: set[tuple[str, str]] = set()
+    held: set[str] = set()
+    carded: dict[str, str] = {}
+
+    def settle(key: str, src: dict, start: datetime) -> None:
+        keep_undated(key, src)
+        if src["_turn"]:
+            updates[key]["rules"] = RULES
+        if key in due and updates[key]["pending_from"]:
+            updates[key]["pending_from"] = start.isoformat()
+        fixes.extend(src.get("_fixes", ()))
+        no_posts.update((src["name"], url) for url in src.get("_no_post", ()))
+        held.update(_stored_key(url) for url in src.get("_held", ()))
+        held.update(src.get("_feed", ()))
+        carded.update(src.get("_carded", {}))
 
     def keep_undated(key: str, src: dict) -> None:
         named = [*sorted(src["_named_undated"] - src["_undated"]), *sorted(src["_undated"])]
@@ -1628,7 +1932,7 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
         futs = {}
         for raw in srcs:
             key, identity, old, start, src = tracked(raw)
-            futs[pool.submit(_one, src, start, rendered.get(src["name"]))] = (
+            futs[pool.submit(_read, src, start, rendered.get(src["name"]))] = (
                 key, identity, old, start, src)
         for f in as_completed(futs):
             key, identity, old, start, src = futs[f]
@@ -1639,7 +1943,7 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
                     article_gaps[key] = src["_scan"]
                 reason = str(getattr(exc, "code", type(exc).__name__))
                 updates[key] = coverage.result(now, start, identity, old, "error", reason=reason)
-                keep_undated(key, src)
+                settle(key, src, start)
                 failed.append(f"{src['name']}: {str(exc)[:70]}")
                 continue
             if src["_scan"]:
@@ -1647,7 +1951,7 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
             reason = src["_scan"].get("reason", "")
             status = "partial" if reason else ("items" if got else "empty")
             updates[key] = coverage.result(now, start, identity, old, status, len(got), reason)
-            keep_undated(key, src)
+            settle(key, src, start)
             if src.get("ai_only"):
                 for it in got:
                     it.metrics = {**(it.metrics or {}), "ai_only": 1}
@@ -1673,9 +1977,17 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
                                        reason=type(exc).__name__)
         failed.append(f"github_orgs: {str(exc)[:70]}")
 
+    for item in items:
+        item.posted_at = carded.get(item.url, item.posted_at)
     automatic = {item.url for item in items}
     recovered = [item for item in _verified_backfill(now) if item.url not in automatic]
     items.extend(recovered)
+    active = {raw["source_id"] for raw in srcs}
+    for entry in followed.roster():
+        if entry.get("source_id") not in active:
+            no_posts.update((entry["name"], url) for url, *_ in stored.get(entry.get("name"), ())
+                            if _not_listed_by_roster(entry, url))
+    _correct(fixes, no_posts, held | {_stored_key(item.url) for item in items})
     logs = {key: {"status": row["status"], "count": row["count"], "reason": row["reason"]}
             for key, row in updates.items()}
     print(f"  org_blogs/coverage: {json.dumps(logs, sort_keys=True)}")

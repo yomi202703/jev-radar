@@ -555,6 +555,34 @@ class TimeTests(Case):
         self.assertEqual(fn.download(site.url("/p/イヤ"))[0], b"x")
 
 
+    def test_a_redirect_on_a_site_with_its_own_pause_leads_only_where_any_redirect_may(self):
+        local = Path(self.tmp.name) / "local.txt"
+        local.write_text("LOCAL", encoding="utf-8")
+
+        def to_kana(handler):
+            handler.send_response(302)
+            handler._headers_buffer.append("Location: /製品\r\n".encode())
+            handler.send_header("Content-Length", "0")
+            handler.end_headers()
+
+        site = self.site({"/file": (302, b"", {"Location": local.as_uri()}), "/kana": to_kana,
+                          "/%E8%A3%BD%E5%93%81": b"moved"})
+        reader = fn.Reader([entry(site, pause=0.01)])
+        with self.assertRaises(fn.ReadError):
+            reader.fetch(site.url("/file"))
+        self.assertEqual(reader.fetch(site.url("/kana"))[0], b"moved")
+
+    def test_a_maker_whose_retry_did_not_fit_in_the_time_is_named_with_what_it_met_first(self):
+        maker = fn.Maker({"name": "Maker", "kinds": {}}, "headphones")
+        errors = [fn.ReadError(fn.AGAIN, "timeout at the site"), fn.ReadError(fn.TIME, "spent")]
+        listing_run, pages_run = fn.Run(), fn.Run()
+        with patch.object(fn, "listing", side_effect=list(errors)):
+            fn.read_listings(fn.Reader([]), [maker], NOW.isoformat(), listing_run)
+        with patch.object(fn, "read_product", side_effect=list(errors)):
+            fn.read_products(fn.Reader([]), [maker], [(maker, "address")], NOW.isoformat(), pages_run)
+        for run in (listing_run, pages_run):
+            self.assertIn("timeout at the site", fn.met(run, "Maker"))
+
 
 class BrowserTests(Case):
     def test_listing_pages_shown_in_the_browser_with_a_further_host_and_nothing_else(self):

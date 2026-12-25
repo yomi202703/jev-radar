@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-2fc1e7dc9e10734311e340d31db85943",
+  "spec": "docs/specs/field-news-empty.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation a720898eef7eea65e54fb93176f285433cd244dc t-ah-2fc1e7dc9e10734311e340d31db85943 DONE: Landed lane 2fc1e7dc-1 at judged head a720898eef7eea65e54fb93176f285433cd244dc (lane 2fc1e7dc-1)",
+  "summary": "Each maker that stands empty on the product page gets its products there, or is left out with its reason.",
+  "summary_date": "2026-12-25",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation a720898eef7eea65e54fb93176f285433cd244dc t-ah-2fc1e7dc9e10734311e340d31db85943 DONE: Landed lane 2fc1e7dc-1 at judged head a720898eef7eea65e54fb93176f285433cd244dc (lane 2fc1e7dc-1)"
+}

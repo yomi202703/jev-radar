@@ -32,6 +32,9 @@ on:
       due:
         description: Set by radar-timer.yml only; the run does nothing if that hour already had its full run
         default: ""
+      remove:
+        description: Companies added by the search to take off for good (comma-separated names)
+        default: ""
 
 # One run at a time: two runs would each restore the same database and the
 # second save would drop the first one's items. Every waiting run is kept, so
@@ -155,6 +158,15 @@ jobs:
         if: steps.cadence.outputs.value == 'all'
         run: echo "All sources."
 
+      # Before the collection, so that the run no longer reads them.
+      - name: take off
+        if: github.event_name == 'workflow_dispatch' && inputs.remove != ''
+        env:
+          REMOVE: ${{ inputs.remove }}
+        run: |
+          IFS=',' read -ra names <<< "$REMOVE"
+          python -m radar.cli discover --remove "${names[@]}"
+
       - name: collect
         env:
           RADAR_CADENCE: ${{ steps.cadence.outputs.value }}
@@ -222,6 +234,20 @@ jobs:
           command: |
             deployments list --config config/field-news.wrangler.jsonc
             deploy --config config/field-news.wrangler.jsonc
+
+      # The search for companies not followed yet (docs/specs/source-discovery.md),
+      # once 6 days have passed since the last one; the command itself decides,
+      # and also stays out of the 45 minutes before a full run. Not in a full run.
+      # After radar's deploys and never in their way: cut off or failed, the run
+      # goes on to seal what was there, and a later hourly run searches again.
+      - name: discover
+        if: steps.cadence.outputs.value != 'all'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+        run: python -m radar.cli discover
 
       # Never save a database that is not the real one: the newest entry is the
       # one restored next time, so an empty one saved once would replace the

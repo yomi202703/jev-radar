@@ -3621,5 +3621,148 @@
     "url": "https://support.writer.com/articles/1313908954-what-s-new-at-writer",
     "blocks": "(?is)<h3\\b[^>]*>(?P<title>.*?)</h3>",
     "block_dates": "(?is)<h2\\b[^>]*>([^<]*[0-9]{4}[^<]*)</h2>"
+  },
+  {
+    "source_id": "s_databricks_blog",
+    "kind": "org_blog",
+    "name": "Databricks Blog",
+    "url": "https://www.databricks.com/feed",
+    "org": "Databricks",
+    "group_name": null,
+    "enabled": 1,
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_snowflake_blog",
+    "kind": "org_blog",
+    "name": "Snowflake Blog",
+    "url": "https://www.snowflake.com/feed",
+    "org": "Snowflake",
+    "group_name": null,
+    "enabled": 1,
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_coreweave_blog",
+    "kind": "org_blog",
+    "name": "CoreWeave Blog",
+    "url": "https://www.coreweave.com/blog/rss.xml",
+    "org": "CoreWeave",
+    "group_name": null,
+    "enabled": 1,
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_discovery_loop_blog",
+    "kind": "org_blog",
+    "name": "Discovery Loop Blog",
+    "url": "https://www.discoveryloop.com/blog/feed.xml",
+    "org": "Discovery Loop",
+    "group_name": null,
+    "enabled": 1,
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_baseten_blog",
+    "kind": "org_blog",
+    "name": "Baseten Blog",
+    "url": "https://www.baseten.co/blog",
+    "org": "Baseten",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_exa_blog",
+    "kind": "org_blog",
+    "name": "Exa Blog",
+    "url": "https://exa.ai/blog",
+    "org": "Exa",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "not_posts": [
+      "/blog/learn"
+    ],
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_world_labs_blog",
+    "kind": "org_blog",
+    "name": "World Labs Blog",
+    "url": "https://www.worldlabs.ai/blog",
+    "org": "World Labs",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_prime_intellect_blog",
+    "kind": "org_blog",
+    "name": "Prime Intellect Blog",
+    "url": "https://www.primeintellect.ai/blog",
+    "org": "Prime Intellect",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_mercor_blog",
+    "kind": "org_blog",
+    "name": "Mercor Blog",
+    "url": "https://www.mercor.com/blog",
+    "org": "Mercor",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_groq_blog",
+    "kind": "org_blog",
+    "name": "Groq Blog",
+    "url": "https://groq.com/blog",
+    "org": "Groq",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_physical_intelligence_blog",
+    "kind": "org_blog",
+    "name": "Physical Intelligence Blog",
+    "url": "https://www.pi.website/blog",
+    "org": "Physical Intelligence",
+    "group_name": null,
+    "enabled": 0,
+    "disabled_reason": "HTTP 429 to a GitHub runner on every address, robots.txt included, in two runs on 2026-12-25; read from the owner's Mac",
+    "post_dir": "/blog/",
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_goodfire_research",
+    "kind": "org_blog",
+    "name": "Goodfire Research",
+    "url": "https://www.goodfire.com/research",
+    "org": "Goodfire",
+    "group_name": null,
+    "enabled": 1,
+    "script_posts": "gf-posts",
+    "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_glean_blog",
+    "kind": "org_blog",
+    "name": "Glean Blog",
+    "url": "https://www.glean.com/blog",
+    "org": "Glean",
+    "group_name": null,
+    "enabled": 1,
+    "post_dir": "/blog/",
+    "added": "2026-12-25"
   }
 ]

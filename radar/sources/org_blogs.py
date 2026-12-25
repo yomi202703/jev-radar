@@ -29,7 +29,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 
-from .. import coverage, store
+from .. import coverage, followed, store
 from ..paths import CONFIG
 from ..source_policy import is_github_release_url, is_known_non_article
 from ..store import Item
@@ -509,7 +509,7 @@ class _PublicationMeta(HTMLParser):
                 for k in ("name", "property", "itemprop")}
         if tag == "meta" and keys & {
             "article:published_time", "datepublished", "og:published_time",
-            "pubdate", "parsely-pub-date", "dc.date.issued",
+            "pubdate", "parsely-pub-date", "dc.date.issued", "publish_date",
         } and attrs.get("content"):
             self.values.append(attrs["content"])
         elif tag == "time" and "datepublished" in keys and attrs.get("datetime"):
@@ -622,8 +622,7 @@ def _keep(src: dict, url: str, posted: str, summary: str | None, title: str | No
 
 
 def feeds() -> list[dict]:
-    data = json.loads((CONFIG / "org_feeds.json").read_text(encoding="utf-8"))
-    return [s for s in data
+    return [s for s in followed.roster()
             if s.get("enabled", 1) and s.get("url")
             and not s.get("gh_releases") and not is_github_release_url(s["url"])
             and s.get("kind") in ("org_blog", "tech_report")]
@@ -1287,6 +1286,43 @@ def _undated(src: dict, url: str) -> None:
         _partial(src, "undated_article", url)
 
 
+def _script_items(src: dict, page: str, cutoff: datetime) -> list[Item]:
+    found = re.search(rf"""(?is)<script\b[^>]*\bid=["']{re.escape(src["script_posts"])}["'][^>]*>(.*?)</script>""",
+                      page)
+    try:
+        entries = json.loads(found.group(1)) if found else None
+    except ValueError:
+        entries = None
+    if not isinstance(entries, list):
+        raise Unreadable("no list of posts in the page")
+    dated: list[tuple[datetime, str, dict]] = []
+    for entry in entries:
+        if not (isinstance(entry, dict) and isinstance(entry.get("href"), str)
+                and isinstance(entry.get("title"), str)):
+            continue
+        posted = _publication_date(str(entry.get("date") or ""))
+        url = urllib.parse.urljoin(src["url"], entry["href"])
+        if not posted or _is_excluded(src, url):
+            continue
+        when = datetime.fromisoformat(posted)
+        when = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+        if when >= cutoff:
+            dated.append((when, url, entry))
+    out: list[Item] = []
+    for when, url, entry in sorted(dated, key=lambda d: d[0], reverse=True):
+        if len(out) >= src.get("_item_cap", PER_SOURCE_CAP):
+            _partial(src, "item_limit")
+            break
+        out.append(Item(
+            source="org_blogs", source_id=url, url=url, title=entry["title"][:300],
+            author=src.get("org") or src.get("name"),
+            body=str(entry.get("summary") or "") or None,
+            lang=src.get("lang", "en"), posted_at=when.isoformat(),
+            metrics={"org": src.get("org") or "", "blog": src.get("name") or ""},
+        ))
+    return out
+
+
 SITEMAP_ENTRY = re.compile(r"(?s)<url>(.*?)</url>")
 OWN_PUBLISHED = re.compile(r'"datePublished"\s*:\s*"([^"]{10,40})"')
 
@@ -1387,6 +1423,8 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
             html_text = text
     if html_text is None:
         raise home_error or Unreadable("no URL answered")
+    if src.get("script_posts"):
+        return _script_items(src, html_text, cutoff)
     if src.get("sections"):
         return _section_items(src, html_text, cutoff)
     if src.get("blocks"):

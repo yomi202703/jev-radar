@@ -29,6 +29,11 @@ from datetime import datetime, timezone
 from . import store
 
 DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+NEURON_RATES = {
+    DEFAULT_MODEL: (9091, 27273),
+    "@cf/cloudflare/clef": (21818, 0),
+    "@cf/cloudflare/clef-flash": (3455, 0),
+}
 API_BASE = "https://api.cloudflare.com/client/v4"
 BATCH = 10
 
@@ -78,14 +83,22 @@ def _text(res: dict) -> str:
     return out or ""
 
 
+def neurons(model: str, usage: dict | None) -> float:
+    into, out = NEURON_RATES.get(model, NEURON_RATES[DEFAULT_MODEL])
+    usage = usage or {}
+    return ((usage.get("prompt_tokens") or usage.get("input_tokens") or 0) * into
+            + (usage.get("completion_tokens") or usage.get("output_tokens") or 0) * out) / 1e6
+
+
 def _clean(text: str) -> str:
     text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
     return text.strip().strip("「」\"'").strip()
 
 
 class Client:
-    def __init__(self, model: str) -> None:
+    def __init__(self, model: str, use: str = "translate") -> None:
         self.model = model
+        self.use = use
         self.account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
         self._token = os.environ["CLOUDFLARE_AI_TOKEN"]
         self.base = os.environ.get("RADAR_CF_API_BASE", API_BASE).rstrip("/")
@@ -102,7 +115,9 @@ class Client:
             self.calls += 1
             try:
                 with urllib.request.urlopen(req, timeout=120) as r:
-                    return json.loads(r.read().decode("utf-8"))["result"]
+                    result = json.loads(r.read().decode("utf-8"))["result"]
+                self._count(result)
+                return result
             except urllib.error.HTTPError as exc:
                 # The body names the problem (an unknown model, a used-up free
                 # allocation); it carries no credential.
@@ -112,6 +127,12 @@ class Client:
                     continue
                 raise RuntimeError(f"HTTP {exc.code}: {detail}") from None
         raise RuntimeError("retries exhausted")
+
+    def _count(self, result) -> None:
+        try:
+            store.add_neurons(self.use, neurons(self.model, result.get("usage")))
+        except Exception as exc:
+            print(f"  {self.use}: neurons not recorded ({type(exc).__name__})")
 
     def one(self, title: str) -> str:
         if "m2m100" in self.model:

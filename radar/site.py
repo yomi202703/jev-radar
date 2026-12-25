@@ -20,8 +20,9 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import coverage, digest, engineering, orgs, schedule, topics
+from . import coverage, digest, engineering, followed, orgs, schedule, topics
 from .discover import mention_pattern
+from .followed import FEED_ALIASES, PRESS
 from .paths import CONFIG, DB, STATE
 from .source_policy import is_known_non_article
 
@@ -38,18 +39,8 @@ SOURCE_LABELS = {
 }
 # The roster also holds catch-all routes and a few scraped placeholder names.
 # They do not name individual organisations.
-ROSTER_BUCKETS = {"and", "research", "university_other", "independent_researcher",
+ROSTER_BUCKETS = {"university_other", "independent_researcher",
                   "inference_stack", "devtool_vendor"}
-# Feed names that differ from the label and aliases of their roster entry.
-FEED_ALIASES = {
-    "allen institute for ai": "ai2",
-    "eth zurich": "eth",
-    "google deepmind": "google",
-    "mit csail": "mit",
-    "stanford hai": "stanford",
-    "stanford sail": "stanford",
-    "zhipu ai": "zhipu",
-}
 # Common words and ambiguous acronyms require their brand spelling in titles.
 # In bodies they often refer to a figure, a protocol, a person's name, etc.
 TITLE_ONLY = {
@@ -62,9 +53,6 @@ TITLE_ONLY = {
     "stripe", "tinker", "turing", "unity", "whisper", "windsurf", "writer",
 }
 EXTRA_ALIASES = {"Figure AI": ("Figure",), "Oracle": ("Oracle",)}
-# Followed like a company blog, but a newsroom: its stories are about other
-# companies, so they are filed by the names in them, not under the outlet.
-PRESS = {"The Information"}
 PAGE_MARKER = "<!-- radar.site -->\n"
 WINDOWS_FILENAMES = {"con", "prn", "aux", "nul",
                      *(f"{prefix}{i}" for prefix in ("com", "lpt") for i in range(1, 10))}
@@ -120,7 +108,7 @@ def _roster() -> tuple[dict[str, Company], dict[Company, set[str]], set[str]]:
         for name in (label, *record.get("aliases", ())):
             by_name.setdefault(name.casefold(), company)
 
-    feeds = json.loads((CONFIG / "org_feeds.json").read_text(encoding="utf-8"))
+    feeds = followed.roster()
     feed_names = {feed["org"].strip() for feed in feeds if feed.get("org")}
     for name in sorted(feed_names | EXTRA_ALIASES.keys(), key=lambda s: (s.casefold(), s)):
         folded = name.casefold()
@@ -1031,12 +1019,69 @@ def published_titles(days: int = 30) -> list[str]:
             if digest._key_for(s) and _web_url(s["url"])]
 
 
+def _search_section() -> str:
+    state = followed.load_state()
+
+    def day(value: str) -> str:
+        return _time(datetime.fromisoformat(value).astimezone(JST))
+
+    vias = {"headline": "資金・買収などの見出し", "bench": "順位表", "mentions": "収集中の言及",
+            "providers": "OpenRouter の提供元一覧"}
+    boards = {"artificialanalysis": "Artificial Analysis", "arena": "arena.ai",
+              "designarena": "Design Arena", "openrouter": "OpenRouter のモデル"}
+
+    def listed(title: str, items: list[str], opened: bool = False) -> str:
+        if not items:
+            return ""
+        return (f'<details{" open" if opened else ""}><summary>{title} ({len(items)})</summary>'
+                f"<ul>{''.join(items)}</ul></details>")
+
+    parts = ["<h2>発信元の検索（週1回）</h2>"]
+    failed = state.get("failed")
+    if failed:
+        parts.append(f"<p><strong>直近の検索は失敗しました</strong>（{day(failed['at'])} · "
+                     f"{escape(failed['reason'])}）。次の回にやり直します。</p>")
+    notes = state.get("notes", {})
+    if state.get("last_run"):
+        said = [f"最後に終わった検索 {day(state['last_run'])}"]
+        if "headlines" in notes:
+            said.append(f"見出し {int(notes['headlines'])} 件（未読 {int(notes.get('unread', 0))}）")
+        if "boards" in notes:
+            said.append("順位表で読めたページ・件数: " + "、".join(
+                f"{label} {int(notes['boards'].get(key, 0))}" for key, label in boards.items()))
+        parts.append(f"<p>{' · '.join(said)}</p>")
+    else:
+        parts.append("<p>検索はまだ一度も終わっていません。</p>")
+    added = []
+    for entry in followed.roster():
+        if entry not in state.get("added", []):
+            continue
+        auto = entry.get("auto", {})
+        link = (_external_link(entry["url"], entry["org"])
+                if coverage.safe_url(entry["url"]) else escape(entry["org"]))
+        added.append(f"<li><strong>{link}</strong> · {escape(auto.get('added', ''))} · "
+                     f"{escape(vias.get(auto.get('via', '').split(':')[0], ''))}<br>"
+                     f'<span class="meta">{escape(auto.get("evidence", ""))}</span></li>')
+    missed = [f"<li><strong>{escape(m['name'])}</strong> · {escape(m['reason'])}<br>"
+              f'<span class="meta">{escape(m.get("evidence", ""))}</span></li>'
+              for m in sorted(state.get("missed", {}).values(), key=lambda m: m["name"].casefold())]
+    waiting = [f"<li>{escape(name)}</li>" for name in state.get("waiting", [])]
+    taken_off = [f"<li>{escape(r['name'])} · {day(r['at'])}</li>"
+                 for r in state.get("rejected", {}).values()]
+    parts += [listed("追加した発信元", added, opened=True), listed("追加しなかった候補と理由", missed),
+              listed("まだサイトを調べていない候補", waiting), listed("外した発信元", taken_off)]
+    parts.append("<p>検索が足した発信元を外すには、GitHub の Actions で radar を手で実行し、"
+                 "remove に社名を入れます（複数はカンマ区切り）。外した社名は二度と提案しません。</p>")
+    return "\n".join(p for p in parts if p)
+
+
 def _sources_page(states: dict, now: datetime, footer: str) -> str:
     from .sources.org_blogs import feeds
+    search = _search_section()
     runs = ("""<h2>定時の全収集（直近7日）</h2>
 <p>11:10と23:10（日本時間）に始まります。11:50・23:50までに終わらなければ「遅れ」です。</p>
 <ul id="run-list"></ul>
-<h2>発信元</h2>""" if 'id="run-data"' in footer else "")
+<h2>発信元</h2>""" if 'id="run-data"' in footer else "<h2>発信元</h2>")
     by_name, _, _ = _roster()
 
     def company_name(name: str) -> str:
@@ -1107,6 +1152,7 @@ def _sources_page(states: dict, now: datetime, footer: str) -> str:
     return _page("収集状況", f"""
 <nav><a href="index.html">← 企業別一覧</a></nav>
 <h1>発信元の収集状況</h1>
+{search}
 {runs}
 <p>{escape(summary)}</p>
 <p>日時は日本時間。件数は収集結果で、掲載件数とは別です。0件でも、一覧やフィードに載っていない発表がないとは言えません。遡りは最大30日です。</p>

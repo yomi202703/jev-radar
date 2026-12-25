@@ -1,0 +1,11 @@
+{
+  "lane": "ceee1f31-1",
+  "worktree": "~/Projects/investigate-source-discovery",
+  "contract": "contracts/ceee1f31-1.toml",
+  "contract_sha256": "f667bbcddcbabb1cf2397459ab48b12688a64a259cbbd5acbeeaf87978b7d603",
+  "base_commit": "ade30b908024c5b59fba862934b64d01c8ac4a43",
+  "opened_at": "2026-12-24T21:36:26Z",
+  "row_id": "t-ah-ceee1f3130d7b89c8c644672479b7340",
+  "spec": "docs/specs/source-discovery.md",
+  "admitted": "aa03d9b0b0c4f34d08af8b9ba4d077f4f3f5fcb3"
+}

@@ -123,6 +123,7 @@
         "xAI",
         "SpaceX Super Intelligence",
         "SpaceXSI",
+        "SpaceXAI",
         "Cursor",
         "Anysphere",
         "Grok"
@@ -945,26 +946,6 @@
       "models": []
     },
     {
-      "key": "research",
-      "label": "research",
-      "criteria": "",
-      "aliases": [
-        "research"
-      ],
-      "models": [
-        "grounding-dino-base",
-        "PowerMoE-3b",
-        "grounding-dino-tiny",
-        "MoLFormer-XL-both-10pct",
-        "open_llama_7b",
-        "ChatRex-7B",
-        "flowstate",
-        "EXAONE-Tabular",
-        "3b-de-ft-research_release",
-        "PowerLM-3b"
-      ]
-    },
-    {
       "key": "physical_superintelligence_lab",
       "label": "Physical Superintelligence Lab",
       "criteria": "",
@@ -972,20 +953,6 @@
         "Physical Superintelligence Lab"
       ],
       "models": []
-    },
-    {
-      "key": "and",
-      "label": "and",
-      "criteria": "",
-      "aliases": [
-        "and"
-      ],
-      "models": [
-        "larger_clap_music_and_speech",
-        "wav2vec2-large-xlsr-53-icelandic-ep30-967h",
-        "reformer-crime-and-punishment",
-        "prompt-task-and-complexity-classifier"
-      ]
     },
     {
       "key": "inclusionai",

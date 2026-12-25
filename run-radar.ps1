@@ -130,20 +130,5 @@ if ($Digest) {
         "DIGEST FAILED: $_" | Out-File -FilePath $log -Append -Encoding utf8
     }
 
-    # Weekly, on the morning pass: look for organisations the radar does not
-    # follow (leaderboard developers, names in the data, a ChatGPT question)
-    # and add the ones whose own site answers with a feed. `radar discover`
-    # skips itself until six days have passed, so calling it every morning is
-    # what makes it weekly. It opens the same Chrome profile, so it stays under
-    # the delivery lock. No Jev call. A failure is logged and fails nothing.
-    if ($Cadence -eq "slow") {
-        $ErrorActionPreference = "Continue"
-        & "$root\.venv\Scripts\python.exe" -m radar.cli discover --send 2>&1 |
-            Tee-Object -FilePath $log -Append
-        if ($LASTEXITCODE -ne 0) {
-            "DISCOVER FAILED: exit $LASTEXITCODE" | Out-File -FilePath $log -Append -Encoding utf8
-        }
-        $ErrorActionPreference = "Stop"
-    }
     $deliver.ReleaseMutex()
 }

@@ -152,6 +152,26 @@ CREATE TABLE IF NOT EXISTS translations (
   created_at TEXT NOT NULL
 );
 
+-- What `radar discover` read off each headline, so that a headline is paid for
+-- once (radar/discover_ai.py).
+CREATE TABLE IF NOT EXISTS headline_reads (
+  title      TEXT NOT NULL,
+  model      TEXT NOT NULL,
+  companies  TEXT NOT NULL,   -- JSON list of the company names in it
+  raised     TEXT NOT NULL,   -- JSON list: those it tells of money for
+  read_at    TEXT NOT NULL,
+  PRIMARY KEY (title, model)
+);
+
+-- Workers AI neurons spent, by the UTC day Cloudflare counts them in. The free
+-- allocation is one for the translation and the search together.
+CREATE TABLE IF NOT EXISTS ai_neurons (
+  day      TEXT NOT NULL,
+  use      TEXT NOT NULL,
+  neurons  REAL NOT NULL,
+  PRIMARY KEY (day, use)
+);
+
 -- The field-news pages (radar/field_news.py): the makers of every field of
 -- config/field_news_fields.json whose listing a run has read, and the product pages
 -- found in those listings. Names and addresses are bare for the headphones and
@@ -230,6 +250,26 @@ def iso_or_none(value: str | None) -> str | None:
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def utc_day() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def add_neurons(use: str, neurons: float) -> None:
+    with connect() as conn:
+        conn.execute("INSERT INTO ai_neurons (day, use, neurons) VALUES (?, ?, ?) "
+                     "ON CONFLICT (day, use) DO UPDATE SET neurons = neurons + excluded.neurons",
+                     (utc_day(), use, neurons))
+
+
+def neurons_by_day(since: str) -> dict[str, dict[str, float]]:
+    out: dict[str, dict[str, float]] = {}
+    with connect() as conn:
+        for day, use, neurons in conn.execute(
+                "SELECT day, use, neurons FROM ai_neurons WHERE day >= ?", (since,)):
+            out.setdefault(day, {})[use] = neurons
+    return out
 
 
 @dataclass

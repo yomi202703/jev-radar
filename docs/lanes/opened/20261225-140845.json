@@ -1,0 +1,11 @@
+{
+  "lane": "2fc1e7dc-1",
+  "worktree": "~/Projects/investigate-field-news-empty",
+  "contract": "contracts/2fc1e7dc-1.toml",
+  "contract_sha256": "d919b8ed535a3a0bfe2dc755143b1ea5f5e9dc210e97af4d248ca28d1c0632f1",
+  "base_commit": "3008b4cfbadae315c926d9f4a17760400d71a6d5",
+  "opened_at": "2026-12-25T05:08:45Z",
+  "row_id": "t-ah-2fc1e7dc9e10734311e340d31db85943",
+  "spec": "docs/specs/field-news-empty.md",
+  "admitted": "2435652c760510f9f21acc4c446b2749b6b7b9cd"
+}

@@ -1391,96 +1391,31 @@
       "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|Dragon Ribbon"
     },
     {
-      "name": "SHANLING",
-      "read": "html",
-      "lists": [
-        {
-          "url": "https://www.musinltd.com/portal/list/index.html?id=76&page={page}"
-        }
-      ],
-      "pages": "https://www.musinltd.com/portal/article/index.html?id=*&cid=76",
-      "fields": {
-        "name": "div.article-box h2",
-        "kind": "title",
-        "picture": {
-          "select": "div.article-box img",
-          "attr": "src",
-          "match": "/upload/(?!default/20230829/e328250523279)"
-        }
-      },
-      "kinds": {
-        "^HW": "headphones",
-        "^MTW": "wireless",
-        ".": "wired"
-      }
-    },
-    {
       "name": "iBasso",
-      "read": "html",
+      "read": "page",
+      "currency": "USD",
+      "pause": 20,
       "lists": [
         {
-          "url": "https://www.musinltd.com/portal/list/index.html?id=53&page={page}"
+          "url": "https://ibasso.com/products/"
         }
       ],
-      "pages": "https://www.musinltd.com/portal/article/index.html?id=*&cid=53",
-      "fields": {
-        "name": "div.article-box h2",
-        "kind": "title",
-        "picture": {
-          "select": "div.article-box img",
-          "attr": "src",
-          "match": "/upload/(?!default/20230829/e328250523279)"
-        }
-      },
-      "kinds": {
-        "^SR": "headphones",
-        ".": "wired"
-      }
-    },
-    {
-      "name": "OASEAR",
-      "read": "html",
-      "lists": [
-        {
-          "url": "https://www.musinltd.com/portal/list/index.html?id=451&page={page}"
-        }
+      "pages": [
+        "https://ibasso.com/product/am0*",
+        "https://ibasso.com/product/am0*/",
+        "https://www.ibasso.com/product/am0*",
+        "https://www.ibasso.com/product/am0*/",
+        "https://ibasso.com/product/it0*",
+        "https://ibasso.com/product/it0*/",
+        "https://www.ibasso.com/product/it0*",
+        "https://www.ibasso.com/product/it0*/"
       ],
-      "pages": "https://www.musinltd.com/portal/article/index.html?id=*&cid=451",
       "fields": {
-        "name": "div.article-box h2",
-        "kind": "title",
-        "picture": {
-          "select": "div.article-box img",
-          "attr": "src",
-          "match": "/upload/(?!default/20230829/e328250523279)"
-        }
+        "kind": "h1"
       },
       "kinds": {
         ".": "wired"
       }
-    },
-    {
-      "name": "TWISTURA",
-      "read": "html",
-      "lists": [
-        {
-          "url": "https://www.musinltd.com/twistura.html?page={page}"
-        }
-      ],
-      "pages": "https://www.musinltd.com/twistura/*.html",
-      "fields": {
-        "name": "div.article-box h2",
-        "kind": "title",
-        "picture": {
-          "select": "div.article-box img",
-          "attr": "src",
-          "match": "/upload/(?!default/20230829/e328250523279)"
-        }
-      },
-      "kinds": {
-        ".": "wired"
-      },
-      "skip": "(?i)cable|ケーブル|cushion|ear ?pad|イヤー?(ピース|チップ|パッド)|eartips?|ear tips|case|ケース|adapter|アダプタ|stand|スタンド|amp(lifier)?\\b|アンプ|\\bDAC\\b|比較表|プレ[ーイ]ヤー|\\bbag\\b|pouch|ポーチ|バッグ|(?i:allegro|^coda$|^ad-?1\\b)|^String$"
     },
     {
       "name": "Custom Art",
@@ -1902,23 +1837,31 @@
     },
     {
       "name": "Cleer",
-      "read": "html",
+      "read": "browser",
+      "currency": "CNY",
       "lists": [
         {
-          "url": "https://www.cleeraudio.jp/products/"
+          "url": "https://www.cleeraudio.cn/",
+          "browser": true,
+          "wait": "ul.navBanner_ul a[href*='/ProductDetails/']",
+          "within": "li.navBanner_ul_item",
+          "holding": "^\\S*耳机(\\s|$)"
         }
       ],
-      "pages": "https://www.cleeraudio.jp/products/*/",
+      "pages": "https://www.cleeraudio.cn/ProductDetails/*",
       "fields": {
-        "name": "h1",
-        "kind": "title",
+        "name": "h1 span.name",
+        "kind": "h1 span.name",
+        "price": [
+          "div.product_price"
+        ],
         "picture": {
-          "select": "img",
-          "attr": "src",
-          "match": "wp-content/uploads/[^\"]*\\.(jpg|png|webp)"
+          "select": "div.side_box img",
+          "attr": "src"
         }
       },
       "kinds": {
+        "^(ALPHA|NEXT|ENDURO|Clip)": "headphones",
         ".": "wireless"
       }
     },
@@ -1967,37 +1910,6 @@
         ".": "wired"
       },
       "exclude": "(about_us|form|privacy|news\\d*)\\.html$"
-    },
-    {
-      "name": "NUARL",
-      "read": "html",
-      "lists": [
-        {
-          "url": "https://nuarl.com/truewireless/"
-        },
-        {
-          "url": "https://nuarl.com/wired/"
-        }
-      ],
-      "pages": "https://nuarl.com/*/",
-      "fields": {
-        "title": "^([^｜]+)｜",
-        "kind": "title",
-        "picture": {
-          "select": "img",
-          "attr": "src",
-          "match": "topbg"
-        },
-        "price": [
-          "div.spec_info p.price"
-        ]
-      },
-      "kinds": {
-        "完全ワイヤレス": "wireless",
-        "有線": "wired",
-        ".": "wireless"
-      },
-      "exclude": "nuarl\\.com/(truewireless|wired|accessory|accessories|app|about|dealer|contact|backtomusic|discontinued|information|privacy|zh|en)/$"
     },
     {
       "name": "QoA",
@@ -3693,6 +3605,70 @@
         }
       ],
       "date": "2026-12-24"
+    },
+    {
+      "brand": "SHANLING",
+      "reason": "its distributor's site refuses GitHub's runners, and no other official site can be read",
+      "tried": [
+        {
+          "way": "the distributor's page on musinltd.com",
+          "met": "HTTP 200 from a desk; GitHub's runners are refused: the connection opens and is closed without an answer, to robots.txt as to the listing, in 7 of 7 jobs"
+        },
+        {
+          "way": "the maker's site en.shanling.com",
+          "met": "robots.txt forbids ClaudeBot"
+        },
+        {
+          "way": "the maker's site shanling.com",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-25"
+    },
+    {
+      "brand": "OASEAR",
+      "reason": "its distributor's site refuses GitHub's runners, and no other official site was found",
+      "tried": [
+        {
+          "way": "the distributor's page on musinltd.com",
+          "met": "HTTP 200 from a desk; GitHub's runners are refused: the connection opens and is closed without an answer, to robots.txt as to the listing, in 7 of 7 jobs"
+        },
+        {
+          "way": "another official site of the brand, searched for on the web",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-25"
+    },
+    {
+      "brand": "TWISTURA",
+      "reason": "its distributor's site refuses GitHub's runners, and its own site is a Shopify store",
+      "tried": [
+        {
+          "way": "the distributor's page on musinltd.com",
+          "met": "HTTP 200 from a desk; GitHub's runners are refused: the connection opens and is closed without an answer, to robots.txt as to the listing, in 7 of 7 jobs"
+        },
+        {
+          "way": "the maker's site twistura.com",
+          "met": "a Shopify store"
+        }
+      ],
+      "date": "2026-12-25"
+    },
+    {
+      "brand": "NUARL",
+      "reason": "its site refuses GitHub's runners, and no other official site was found",
+      "tried": [
+        {
+          "way": "the maker's site nuarl.com",
+          "met": "HTTP 200 from a desk; GitHub's runners are refused: the TCP connection is not opened in 15 s, in 7 of 7 jobs"
+        },
+        {
+          "way": "another official site of the brand, searched for on the web",
+          "met": "none found"
+        }
+      ],
+      "date": "2026-12-25"
     }
   ]
 }

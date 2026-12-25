@@ -21,7 +21,7 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urldefrag, urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from . import store
 from .paths import CONFIG
@@ -52,6 +52,10 @@ An entry holds:
 - ``name``: the maker's name, as the page shows it.
 - ``shopify`` (optional, true): the site is a Shopify store. No further Shopify store is added: a
   brand whose link leads to one is read from another page of its maker or distributor, or left out.
+- ``pause`` (optional): the seconds between one request and the next to the entry's site, where the
+  site asks for more than the 3 (iBasso's robots.txt asks for 20). On such a site a redirect is
+  followed after the same pause, and a page that gives nothing in its HTML is not shown in the
+  browser instead, as the browser asks a page's parts together.
 - Where its product addresses are (any of these, in one entry; ``*`` in a pattern stands for one or
   more characters other than ``/``; a link's query is dropped unless the listing page's pattern names
   one with ``?``):
@@ -65,7 +69,9 @@ An entry holds:
     address, or is gone), optionally ``pages`` (the shape of the product addresses; the entry's
     ``pages`` otherwise), ``within`` (the element the links are taken from), ``between`` (two
     elements: the links between them), ``cards`` (an element per product: the first link of each, for
-    colours that are separate addresses) and ``browser: true`` (the page is shown in the browser
+    colours that are separate addresses), ``holding`` (a pattern over an element's text: of the
+    ``within`` elements only those that match, for a menu whose headings alone tell products apart)
+    and ``browser: true`` (the page is shown in the browser
     first, with ``wait``, a CSS selector that must be present).
   - ``exclude`` (optional): a pattern over addresses that are left out.
   - ``colours`` (optional): ``of`` (a pattern over the address whose group 1 is the model) and ``strip``
@@ -116,7 +122,7 @@ An entry holds:
 - ``hosts`` (optional): further hosts the browser may reach.
 
 A change in how a product page is read (any key but those of where its addresses come from, ``name``,
-``news`` and ``shopify``; the order of ``kinds`` counts) makes each of the maker's pages due until it
+``news``, ``shopify`` and ``pause``; the order of ``kinds`` counts) makes each of the maker's pages due until it
 has been read by the changed entry; until then its product stays as it was.
 
 What a product page says is read as follows. The price is the amount after ¥ or ￥, or before 円; digits
@@ -130,7 +136,7 @@ give the lowest is shown; an amount is taken over オープン価格, and オー
 names; Shift_JIS, by any of its eight labels, as cp932, and EUC-JP with its ① and Ⅱ.
 
 What the runs read accumulates in radar's database (tables ``field_news_makers``,
-``field_news_products``, ``field_news_posts`` and ``field_news_rates``). A maker in two fields is kept
+``field_news_products``, ``field_news_posts``, ``field_news_rates`` and ``field_news_empty``). A maker in two fields is kept
 apart in each: the headphones are stored under the maker's and the pages' bare names, every other field
 under ``<id>|`` and the name. The field is no part of the stored entry. A listing is read on every
 run. A product page is read when its address first appears in the listing, then again once its last
@@ -139,7 +145,8 @@ most 150 a run for each site, the rest waiting for later runs, and a page due
 again comes before a page never read. Where one site serves two fields, its pages are taken from the
 fields in turn, among the pages due again and then among those never read.
 
-Sites are read side by side. To one site there is one request at a time, at least 3 seconds apart; the
+Sites are read side by side. To one site there is one request at a time, at least 3 seconds apart (more
+where an entry of the site gives a ``pause``); the
 requests a page shown in the browser makes for its own parts may be open together, and one browser page
 is open at a time. A site is a host: brands on one host are one site, and all Shopify stores together are
 one site. Makers that share a site are read one after another, and the run's summary gives each group's
@@ -171,9 +178,19 @@ read again with its shop page. The same holds for the request to the Sony Store.
 The yen rate of each other currency is stored when read; a run that cannot read one uses the last stored,
 and a currency never read shows its amount in its own currency, in no price range.
 
+A run keeps, for each maker with nothing on the page, since when that is so; having a product again ends
+it. Once a maker has stood empty for 3 days, each run names it, with since when and what the run met at
+its site, in one error annotation for all such makers, which the run's page on GitHub shows without its
+logs. It changes nothing else: the pages are written and the run's exit code is the same. The product
+page names no such maker.
+
 
 Guide: reading a maker (for whoever adds one; the run does not follow it)
 =========================================================================
+
+A site counts as readable only once it has answered the reader's own request in several separate jobs
+on GitHub's runners, each job's outbound address noted: that is where the runs ask it, the runners'
+addresses differ, and a site that answers from a desk may refuse them.
 
 The decision tree, drawn from the 34 makers that were tried:
 
@@ -216,7 +233,7 @@ The brands of the two fairs (2026-12-24), where the tree met more:
   for (MOONDROP: the maker's global site), and with none the brand is left out.
 - The link leads to a Shopify store: look for the maker's own page that is not one (SENNHEISER's
   professional site, ZMF headphones at a distributor, ROSESELSA's own site).
-- Many brands share one distributor's page template (mixwave, knicom, mimisola, aiuto, musin): each
+- Many brands share one distributor's page template (mixwave, knicom, mimisola, aiuto): each
   brand has its own entry, whose listing is the distributor's page of that brand. Brands on one host
   are one site.
 - A refusal (403, 429, 503) is not asked again: the way is written down as tried.
@@ -273,6 +290,8 @@ USER_AGENT = "Mozilla/5.0 (compatible; field-news maker reader)"
 RATES = "https://api.frankfurter.dev/v2/providers/ecb/rates?base={}&quotes=JPY"
 JST = timezone(timedelta(hours=9))
 PAUSE_S = 3.0           # between one request and the next
+MOVES = 5
+EMPTY_AFTER = timedelta(days=3)
 REREAD = timedelta(days=7)
 CAP = 150
 NEWS_CAP = 60
@@ -283,7 +302,7 @@ BROWSER_S = (LOAD_MS + FIELDS_MS + LEAVE_MS) // 1000
 MAX_PAGES = 60
 EARLIER = "これまでの製品"
 ADDRESS_KEYS = ("sitemap", "sitemaps", "pages", "feeds", "lists", "exclude", "colours")
-OTHER_KEYS = ("name", "news", "shopify")
+OTHER_KEYS = ("name", "news", "shopify", "pause")
 STORE_UNSHOWN = ("40", "50", "99")
 SIGNS = {"JPY": "¥", "USD": "$"}  # any other currency shows its code
 # What the browser does not load: pictures, fonts and media.
@@ -297,6 +316,18 @@ REFUSED, GONE, AGAIN, NOTHING, PARSE, CHARSET, TIME = "refused", "gone", "again"
 
 SHOPIFY = "Shopify stores"
 DATABASE = threading.Lock()
+
+
+class Moved(Exception):
+    def __init__(self, url: str):
+        super().__init__(url)
+        self.url = url
+
+
+class Stay(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        fp.close()
+        raise Moved(newurl)
 
 
 class ReadError(Exception):
@@ -594,13 +625,13 @@ def parse_page(maker: dict, html: str, url: str) -> dict:
 
 class Polite:
 
-    def __init__(self):
-        self.last, self.lock = None, threading.Lock()
+    def __init__(self, pause: float = 0.0):
+        self.last, self.lock, self.pause = None, threading.Lock(), pause
 
     def __enter__(self):
         self.lock.acquire()
         if self.last is not None:
-            time.sleep(max(0.0, self.last + PAUSE_S - time.monotonic()))
+            time.sleep(max(0.0, self.last + max(PAUSE_S, self.pause) - time.monotonic()))
         return self
 
     def __exit__(self, *exc):
@@ -619,14 +650,15 @@ class Budget:
         return self.left() >= need
 
 
-def download(url: str, deadline_s: float | None = None) -> tuple[bytes, str | None, str]:
+def download(url: str, deadline_s: float | None = None, follow: bool = True) -> tuple[bytes, str | None, str]:
     deadline_s = PLAIN_S if deadline_s is None else deadline_s
     started, box = time.monotonic(), {}
     asked = url if url.isascii() else quote(url, safe=string.punctuation)
 
     def work():
         try:
-            with urlopen(Request(asked, headers={"User-Agent": USER_AGENT}), timeout=deadline_s) as answer:
+            ask = urlopen if follow else build_opener(Stay).open
+            with ask(Request(asked, headers={"User-Agent": USER_AGENT}), timeout=deadline_s) as answer:
                 sock = getattr(getattr(answer.fp, "raw", None), "_sock", None)
                 chunks = []
                 while True:
@@ -680,6 +712,11 @@ class Reader:
         self.budget, self.begun = Budget(RUN_S), []
         self.shopify = {host_of(a) for m in makers if m.get("shopify") for a in addresses_of(m)}
         self.shopify_refused = None
+        self.pauses: dict[str, float] = {}
+        for m in makers:
+            for address in addresses_of(m) if m.get("pause") else []:
+                site = self.site(address)
+                self.pauses[site] = max(m["pause"], self.pauses.get(site, 0))
         self.gates: dict[str, Polite] = {}
         self.lock = threading.Lock()
         self.thread = None
@@ -692,7 +729,7 @@ class Reader:
     def _ask(self, url: str, ask):
         site = self.site(url)
         with self.lock:
-            gate = self.gates.setdefault(site, Polite())
+            gate = self.gates.setdefault(site, Polite(self.pauses.get(site, 0.0)))
         with gate:
             if site == SHOPIFY and self.shopify_refused:
                 raise ReadError(REFUSED, f"{url} not asked: {self.shopify_refused}")
@@ -710,10 +747,16 @@ class Reader:
 
     def fetch(self, url: str) -> tuple[bytes, str | None, str]:
         def ask():
-            self._begin(PLAIN_S, url)
-            return download(url)
+            self._begin(PLAIN_S, at)
+            return download(at, follow=self.site(at) not in self.pauses)
 
-        return self._ask(url, ask)
+        at = url
+        for _ in range(MOVES + 1):
+            try:
+                return self._ask(at, ask)
+            except Moved as moved:
+                at = moved.url
+        raise ReadError(AGAIN, f"too many redirects at {url}")
 
     def text(self, url: str) -> tuple[str, str]:
         body, charset, final = self.fetch(url)
@@ -1006,7 +1049,7 @@ def feed_addresses(reader: Reader, spec: dict) -> list[str]:
 
 
 def links_of(html: str, base: str, shape: list[re.Pattern], within: str | None = None, cards: str | None = None,
-             between: list[str] | None = None) -> list[str]:
+             between: list[str] | None = None, holding: str | None = None) -> list[str]:
     tree = Tree(html)
 
     def anchors(root: Node):
@@ -1033,7 +1076,8 @@ def links_of(html: str, base: str, shape: list[re.Pattern], within: str | None =
             if inside and node.tag == "a" and node.attrs.get("href"):
                 found += list(anchors(node))
         return found
-    return [u for root in (select(tree, within) if within else [tree.root]) for u in anchors(root)]
+    roots = select(tree, within) if within else [tree.root]
+    return [u for root in roots if not holding or re.search(holding, root.text()) for u in anchors(root)]
 
 
 def list_addresses(reader: Reader, maker: dict, spec: dict) -> list[str]:
@@ -1044,7 +1088,8 @@ def list_addresses(reader: Reader, maker: dict, spec: dict) -> list[str]:
 
         def one(url: str, item=item, own=own) -> list[str]:
             html = reader.browse(maker, url, item.get("wait")) if item.get("browser") else reader.text(url)[0]
-            return links_of(html, url, own, item.get("within"), item.get("cards"), item.get("between"))
+            return links_of(html, url, own, item.get("within"), item.get("cards"), item.get("between"),
+                            item.get("holding"))
 
         found += [u for u in paged(item["url"], item.get("first", 1), one) if u not in found]
     return found
@@ -1100,7 +1145,7 @@ def read_product(reader: Reader, maker: dict, url: str) -> tuple[dict, str]:
             html = reader.text(url)[0]
         return parse_page(maker, html, url), html
     except ReadError as error:
-        if way == "browser" or error.kind not in (NOTHING, PARSE, CHARSET):
+        if way == "browser" or reader.site(url) in reader.pauses or error.kind not in (NOTHING, PARSE, CHARSET):
             raise
     html = reader.browse(maker, url)
     return parse_page(maker, html, url), html
@@ -1166,6 +1211,7 @@ class Run:
         self.sites: list[tuple[str, float, int]] = []
         self.failed: dict[str, str] = {}
         self.refused: set[str] = set()
+        self.unasked: dict[str, str] = {}
         self.skipped: dict[str, dict[str, int]] = {}
         self.left = {"listings": 0, "pages": 0, "posts": 0}
         self.waiting = 0
@@ -1178,11 +1224,17 @@ class Run:
         self.skipped.setdefault(maker, {})
         self.skipped[maker][cause] = self.skipped[maker].get(cause, 0) + 1
 
+    def leave(self, maker: str, what: str, before: str):
+        if before or maker not in self.unasked:
+            self.unasked[maker] = (f"{what} not asked again, as the run's time was spent: {before}" if before
+                                   else f"{what} not asked, as the run's time was spent")
+
     def add(self, other: "Run"):
         self.read += other.read
         self.waiting += other.waiting
         self.failed.update(other.failed)
         self.refused |= other.refused
+        self.unasked.update(other.unasked)
         self.skipped.update(other.skipped)
         self.sites += other.sites
         for key, value in other.left.items():
@@ -1216,9 +1268,9 @@ def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
                     was["kinds"] = maker["kinds"]
                 conn.execute("UPDATE field_news_products SET read_by = ? WHERE maker = ? AND read_at IS NOT NULL"
                              " AND read_by IS NULL", (reading_of(was), key_of(maker)))
-    queue = [(maker, False) for maker in makers]
+    queue = [(maker, "") for maker in makers]
     while queue:
-        maker, again = queue.pop(0)
+        maker, before = queue.pop(0)
         name = key_of(maker)
         if name in run.refused:
             continue
@@ -1227,9 +1279,11 @@ def read_listings(reader: Reader, makers: list[dict], at: str, run: Run):
         except ReadError as error:
             if error.kind == TIME:
                 run.left["listings"] += 1 + len(queue)
+                for m, met_before in [(maker, before), *queue]:
+                    run.leave(key_of(m), "listing", met_before)
                 return
-            if error.kind == AGAIN and not again:
-                queue.append((maker, True))
+            if error.kind == AGAIN and not before:
+                queue.append((maker, error.why))
                 continue
             why = f"listing not read whole: {error.why}"
             if error.kind == REFUSED:
@@ -1311,9 +1365,9 @@ def store_gone(url: str, at: str, by: str):
 
 
 def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, str]], at: str, run: Run):
-    queue = [(m, u, False) for m, u in order]
+    queue = [(m, u, "") for m, u in order]
     while queue:
-        maker, url, again = queue.pop(0)
+        maker, url, before = queue.pop(0)
         name = key_of(maker)
         if name in run.refused:
             run.waiting += 1
@@ -1343,6 +1397,8 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
         except ReadError as error:
             if error.kind == TIME:
                 run.left["pages"] += 1 + len(queue)
+                for m, _, met_before in [(maker, url, before), *queue]:
+                    run.leave(key_of(m), "product pages", met_before)
                 return
             if error.kind == REFUSED:
                 refuse(reader, makers, run, maker, part + error.why)
@@ -1351,8 +1407,8 @@ def read_products(reader: Reader, makers: list[dict], order: list[tuple[dict, st
                 store_gone(key_of(maker, url), at, reading_of(maker))
                 run.done += 1
                 run.skip(name, "gone")
-            elif error.kind == AGAIN and not again:
-                queue.append((maker, url, True))
+            elif error.kind == AGAIN and not before:
+                queue.append((maker, url, part + error.why))
             else:
                 run.skip(name, part + cause_label(error))
             continue
@@ -1572,6 +1628,30 @@ def summary(makers: list[dict], run: Run, products: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def met(run: Run, name: str) -> str:
+    found = [run.failed[name]] if name in run.failed else []
+    if name in run.skipped:
+        found.append("skipped " + ", ".join(f"{n} {cause}" for cause, n in sorted(run.skipped[name].items())))
+    if name in run.unasked:
+        found.append(run.unasked[name])
+    return "; ".join(found) or "no request failed in this run"
+
+
+def stayed_empty(makers: list[dict], run: Run, having: set[str], now: datetime) -> list[str]:
+    empty = {key_of(m): m for m in makers if key_of(m) not in having}
+    with database() as conn:
+        since = {r["maker"]: r["since"] for r in conn.execute("SELECT maker, since FROM field_news_empty")}
+        conn.executemany("DELETE FROM field_news_empty WHERE maker = ?", [(name,) for name in since if name not in empty])
+        conn.executemany("INSERT INTO field_news_empty (maker, since) VALUES (?, ?)",
+                         [(name, now.isoformat()) for name in empty if name not in since])
+    return [f"{label_of(maker)}: since {datetime.fromisoformat(since[name]).astimezone(JST):%Y-%m-%d %H:%M} JST; {met(run, name)}"
+            for name, maker in empty.items() if name in since and now - datetime.fromisoformat(since[name]) >= EMPTY_AFTER]
+
+
+def annotation_text(text: str) -> str:
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
 def page_of(field: dict, fields: list[dict], products: list[dict]) -> str:
     links = f'<h2 aria-current="page">{escape(field["title"])}</h2>' + "".join(
         f'<a href="{escape(other["page"])}">{escape(other["title"])}</a>' for other in fields if other is not field)
@@ -1599,6 +1679,9 @@ def run(out: Path, now: datetime | None = None) -> int:
     for maker in makers:
         if key_of(maker) in done.failed:
             print(f"::warning title=field-news maker not read whole::{label_of(maker)}: {done.failed[key_of(maker)]}")
+    empty = stayed_empty(makers, done, {p["by"] for p in products}, now)
+    if empty:
+        print("::error title=field-news makers with nothing on the page for 3 days or more::" + annotation_text("\n".join(empty)))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
             handle.write(report)

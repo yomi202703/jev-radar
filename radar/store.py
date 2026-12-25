@@ -211,6 +211,12 @@ CREATE TABLE IF NOT EXISTS field_news_posts (
   open_price INTEGER,
   released  TEXT
 );
+-- A maker that has nothing on the page, and since the run of when; named as in
+-- field_news_makers. The row goes once the maker has a product or leaves the settings.
+CREATE TABLE IF NOT EXISTS field_news_empty (
+  maker     TEXT PRIMARY KEY,
+  since     TEXT NOT NULL
+);
 -- The yen rate of each currency as the last run that could read it saw it.
 CREATE TABLE IF NOT EXISTS field_news_rates (
   currency TEXT PRIMARY KEY,

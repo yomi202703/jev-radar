@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-cad60e1ce914a2d41005e949a6e559cc",
+  "spec": "docs/specs/source-discovery-certainty.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation 842185c7cda66d1026a1aff358215780288bbd11 t-ah-cad60e1ce914a2d41005e949a6e559cc DONE: Landed lane cad60e1c-1 at judged head 842185c7cda66d1026a1aff358215780288bbd11 (lane cad60e1c-1)",
+  "summary": "The weekly search adds the companies it finds by itself, with a model and a certainty set from the measurement of 2026-12-25.",
+  "summary_date": "2026-12-25",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation 842185c7cda66d1026a1aff358215780288bbd11 t-ah-cad60e1ce914a2d41005e949a6e559cc DONE: Landed lane cad60e1c-1 at judged head 842185c7cda66d1026a1aff358215780288bbd11 (lane cad60e1c-1)"
+}

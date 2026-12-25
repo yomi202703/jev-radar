@@ -1059,8 +1059,9 @@ def _search_section() -> str:
         auto = entry.get("auto", {})
         link = (_external_link(entry["url"], entry["org"])
                 if coverage.safe_url(entry["url"]) else escape(entry["org"]))
+        certainty = (f" · 公式サイトの確かさ {auto['certainty']:.2f}" if "certainty" in auto else "")
         added.append(f"<li><strong>{link}</strong> · {escape(auto.get('added', ''))} · "
-                     f"{escape(vias.get(auto.get('via', '').split(':')[0], ''))}<br>"
+                     f"{escape(vias.get(auto.get('via', '').split(':')[0], ''))}{certainty}<br>"
                      f'<span class="meta">{escape(auto.get("evidence", ""))}</span></li>')
     missed = [f"<li><strong>{escape(m['name'])}</strong> · {escape(m['reason'])}<br>"
               f'<span class="meta">{escape(m.get("evidence", ""))}</span></li>'

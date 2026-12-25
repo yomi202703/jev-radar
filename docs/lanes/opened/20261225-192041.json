@@ -1,0 +1,11 @@
+{
+  "lane": "cad60e1c-1",
+  "worktree": "~/Projects/investigate-source-discovery-certainty",
+  "contract": "contracts/cad60e1c-1.toml",
+  "contract_sha256": "99afaf933ea7cb13c0e20fcdc0e21bb3d3a337aa0ef6008c1329d00e3a9a1ce1",
+  "base_commit": "8217548adc2bb7c98cd757e798ec89575aaeadfb",
+  "opened_at": "2026-12-25T10:20:40Z",
+  "row_id": "t-ah-cad60e1ce914a2d41005e949a6e559cc",
+  "spec": "docs/specs/source-discovery-certainty.md",
+  "admitted": "bfe7dbb9adfcb1c3432306e8a668ac16b61b15b4"
+}

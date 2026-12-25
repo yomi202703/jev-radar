@@ -32,7 +32,7 @@ from html.parser import HTMLParser
 
 from .. import coverage, followed, store
 from ..paths import CONFIG
-from ..source_policy import NO_POST, is_github_release_url, is_known_non_article
+from ..source_policy import NO_POST, NOT_POST_WORDS, is_github_release_url, is_known_non_article
 from ..store import Item
 from .base import Source, get_text
 
@@ -437,6 +437,34 @@ def _own_date(url: str, page: str, places: set[tuple[str, str]], rostered: bool 
     return OWN if any(at not in taken for at in positions) else BORROWED
 
 
+_FILE_END = re.compile(r"\.[a-z0-9]{2,5}$", re.I)
+
+
+def _chosen(src: dict) -> bool:
+    return bool(src.get("auto") and src.get("post_dir"))
+
+
+def _names_listing(url: str) -> bool:
+    last = urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1].lower()
+    return last == "all" or last in NOT_POST_WORDS or bool(re.fullmatch(r"page-?\d+", last))
+
+
+def _links_beneath(url: str, page: str) -> bool:
+    own = urllib.parse.urlsplit(url)
+    under = own.path.rstrip("/") + "/"
+    links = _Links()
+    links.feed(page)
+    for href, _ in links.links:
+        try:
+            to = urllib.parse.urlsplit(urllib.parse.urljoin(url, href))
+        except ValueError:
+            continue
+        path = to.path.rstrip("/")
+        if to.netloc == own.netloc and path.startswith(under) and not _FILE_END.search(path):
+            return True
+    return False
+
+
 # An article page states its own date in one of four places, in descending
 # order of how much the publisher meant it: a standard meta tag, a <time>
 # element, its own JSON payload, or the byline in the visible text.
@@ -676,6 +704,8 @@ def _article_meta(url: str, site_title: str | None = None,
         facts["confirmed"] = bool(first) and not _apart(published, first)
         facts["own_date"] = OWN if published else _own_date(
             url, page, facts.get("places", set()), facts.get("rostered", False))
+        if facts.get("chosen"):
+            facts["listing"] = not published and _links_beneath(url, page)
     return (posted or _byline_date(page, byline_chars)), _summary(page), _own_title(page, site_title)
 
 
@@ -725,6 +755,29 @@ def _keep(src: dict, url: str, posted: str, summary: str | None, title: str | No
           confirmed: bool = False, own_date: int = OWN) -> None:
     try:
         _remember(url, posted, summary, title, confirmed, own_date)
+    except sqlite3.OperationalError as exc:
+        if "locked" not in str(exc).lower():
+            raise
+        _partial(src, "cache_locked", url)
+
+
+def _judged(src: dict) -> dict[str, bool]:
+    try:
+        with _CACHE_LOCK, store.connect() as conn:
+            return {r["url"]: bool(r["listing"])
+                    for r in conn.execute("SELECT url, listing FROM listing_checks")}
+    except sqlite3.OperationalError as exc:
+        if "locked" not in str(exc).lower():
+            raise
+        _partial(src, "cache_locked")
+        return {}
+
+
+def _keep_judged(src: dict, url: str, listing: bool) -> None:
+    try:
+        with _CACHE_LOCK, store.connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO listing_checks (url, listing) VALUES (?, ?)",
+                         (url, int(listing)))
     except sqlite3.OperationalError as exc:
         if "locked" not in str(exc).lower():
             raise
@@ -1402,6 +1455,8 @@ def _stored_key(url: str) -> str:
 def _not_listed_by_roster(src: dict, url: str) -> bool:
     if _is_excluded(src, url) or is_known_non_article(url):
         return True
+    if _chosen(src) and _names_listing(url):
+        return True
     prefix = src.get("post_prefix")
     if prefix and not urllib.parse.urlparse(url).path.startswith(
             (prefix,) if isinstance(prefix, str) else tuple(prefix)):
@@ -1601,6 +1656,8 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     if not candidates:
         raise Unreadable("no matching article links")
     rostered = bool(src.get("post_dir") or src.get("post_prefix"))
+    chosen = _chosen(src)
+    judged = _judged(src) if chosen else {}
     turn = src.get("_turn", False)
     path_dated = {url: _path_date(url) for url, _ in candidates}
     listed = {url for url, _ in candidates if path_dated[url] or _sane(dates.get(url))}
@@ -1649,6 +1706,10 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
         summary, own_title = entry.summary, entry.title
         current = entry.rules == RULES
         again = bool(cached) and not current and turn
+        if judged.get(clean):
+            _no_post(src, clean)
+            continue
+        ask = chosen and clean not in judged
         own = entry.own_date if current else OWN
         posted = (_dated(cached, entry.confirmed, card, hint) if cached and current
                   else cached or hint)
@@ -1665,13 +1726,20 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
         opened = False
         if again and src.get("render_posts") and clean not in drawn:
             pass
-        elif again or (not cached and probes < src.get("_probe_cap", MAX_PROBES)):
+        elif again or ((not cached or ask) and probes < src.get("_probe_cap", MAX_PROBES)):
             if not again:
                 probes += 1
-            facts = {"places": dated_places, "rostered": rostered}
+            facts = {"places": dated_places, "rostered": rostered, "chosen": chosen}
             meta = _article_meta(clean, site_title, headers,
                                  src.get("byline_chars", VISIBLE_HEAD), drawn.get(clean), facts)
-            if meta is not None:
+            if meta is not None and "listing" in facts:
+                _keep_judged(src, clean, facts["listing"])
+                if facts["listing"]:
+                    _no_post(src, clean)
+                    if not again:
+                        probes -= 1
+                    continue
+            if meta is not None and (again or not cached):
                 opened = True
                 probed, desc, name = meta
                 confirmed, own = facts.get("confirmed", False), facts.get("own_date", OWN)
@@ -1686,9 +1754,9 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
                         (clean, posted, summary, own_title, settled, own))
                 elif posted:
                     _keep(src, clean, posted, summary, own_title, settled, own)
-            elif not posted:
+            elif meta is None and not posted:
                 not_opened("article_fetch", clean)
-        elif posted is None:
+        elif posted is None or ask:
             not_opened("probe_limit", clean)
             src.setdefault("_held", set()).add(clean)
             # Keep scanning: later links may carry explicit index dates.
@@ -1734,7 +1802,26 @@ def _one(src: dict, cutoff: datetime, rendered: str | Exception | None = None) -
     return out
 
 
+def _judge_listings(src: dict) -> None:
+    judged = _judged(src)
+    headers = {"User-Agent": "jev-radar/1.0"} if src.get("honest_ua") else None
+    probes = 0
+    for url, *_ in src.get("_stored", ()):
+        listing = judged.get(url)
+        if listing is None and probes < src.get("_probe_cap", MAX_PROBES) \
+                and not _not_listed_by_roster(src, url):
+            probes += 1
+            facts = {"chosen": True}
+            if _article_meta(url, headers=headers, facts=facts) is not None and "listing" in facts:
+                listing = facts["listing"]
+                _keep_judged(src, url, listing)
+        if listing:
+            _no_post(src, url)
+
+
 def _judge_stored(src: dict) -> None:
+    if _chosen(src):
+        _judge_listings(src)
     index, feed = src.get("_index"), src.get("_feed")
 
     def borrowed(url: str, own: int | None) -> bool:
@@ -1824,6 +1911,18 @@ def _correct(fixes: list[tuple], no_posts: set[tuple[str, str]], held: set[str])
                 if metrics.get("blog") == blog:
                     conn.execute("UPDATE items SET metrics = ? WHERE id = ?",
                                  (json.dumps({**metrics, NO_POST: 1}, ensure_ascii=False), r["id"]))
+
+
+def _mark_ai_only() -> None:
+    names = sorted({e["name"] for e in followed.roster() if e.get("ai_only") and e.get("name")})
+    if not names:
+        return
+    with _CACHE_LOCK, store.connect() as conn:
+        conn.execute(
+            f"""UPDATE items SET metrics = json_set(metrics, '$.ai_only', 1)
+                 WHERE source = 'org_blogs'
+                   AND json_extract(metrics, '$.blog') IN ({",".join("?" * len(names))})
+                   AND COALESCE(json_extract(metrics, '$.ai_only'), 0) = 0""", names)
 
 
 def _verified_backfill(now: datetime) -> list[Item]:
@@ -1988,6 +2087,7 @@ def fetch_org_blogs(days: int = 4, *, source_coverage: dict | None = None) -> li
             no_posts.update((entry["name"], url) for url, *_ in stored.get(entry.get("name"), ())
                             if _not_listed_by_roster(entry, url))
     _correct(fixes, no_posts, held | {_stored_key(item.url) for item in items})
+    _mark_ai_only()
     logs = {key: {"status": row["status"], "count": row["count"], "reason": row["reason"]}
             for key, row in updates.items()}
     print(f"  org_blogs/coverage: {json.dumps(logs, sort_keys=True)}")

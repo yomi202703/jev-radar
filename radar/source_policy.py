@@ -2,6 +2,8 @@
 from urllib.parse import urlsplit
 
 NO_POST = "no_post"
+NOT_POST_WORDS = frozenset("""archive archives author authors categories category cookie cookies legal
+    page pages privacy tag tags terms topic topics""".split())
 
 
 def is_linuxdo_url(url: str) -> bool:

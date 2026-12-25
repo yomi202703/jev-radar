@@ -101,6 +101,13 @@ CREATE TABLE IF NOT EXISTS link_dates (
   own_date    INTEGER           -- 1: a date of its own; 0: only other posts' dates; -1: no date
 );
 
+-- Whether a page is a listing rather than a post, asked only for the entries
+-- whose place of posts the search chose.
+CREATE TABLE IF NOT EXISTS listing_checks (
+  url         TEXT PRIMARY KEY,
+  listing     INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS runs (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   source      TEXT NOT NULL,
@@ -164,6 +171,7 @@ CREATE TABLE IF NOT EXISTS headline_reads (
   companies  TEXT NOT NULL,   -- JSON list of the company names in it
   raised     TEXT NOT NULL,   -- JSON list: those it tells of money for
   read_at    TEXT NOT NULL,
+  question   INTEGER,         -- discover_ai.HEADLINE_QUESTION it answers; NULL stored before the column
   PRIMARY KEY (title, model)
 );
 
@@ -356,6 +364,8 @@ def init() -> None:
         for column in ("rules", "confirmed", "own_date"):
             if column not in have:
                 conn.execute(f"ALTER TABLE link_dates ADD COLUMN {column} INTEGER")
+        if "question" not in {r["name"] for r in conn.execute("PRAGMA table_info(headline_reads)")}:
+            conn.execute("ALTER TABLE headline_reads ADD COLUMN question INTEGER")
         if "entry" not in {r["name"] for r in conn.execute("PRAGMA table_info(field_news_makers)")}:
             conn.execute("ALTER TABLE field_news_makers ADD COLUMN entry TEXT")
         have = {r["name"] for r in conn.execute("PRAGMA table_info(field_news_products)")}

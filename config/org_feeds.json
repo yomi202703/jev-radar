@@ -3081,6 +3081,7 @@
     "org": "spotify",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "not_posts": [
       "/category/"
     ],
@@ -3100,6 +3101,7 @@
     "org": "precisely",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-10-13",
       "via": "data:mentions",
@@ -3115,6 +3117,7 @@
     "org": "Unity",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-10-13",
       "via": "data:mentions",
@@ -3126,17 +3129,54 @@
     "source_id": "s_auto_andreessenhorowitz",
     "kind": "org_blog",
     "name": "Andreessen Horowitz",
-    "url": "https://a16z.com/news",
+    "url": "https://a16z.com/news-content/",
     "org": "Andreessen Horowitz",
     "group_name": null,
     "enabled": 1,
-    "post_dir": "/podcast/",
+    "ai_only": 1,
+    "post_dir": [
+      "/",
+      "/announcement/",
+      "/newsletter/",
+      "/podcast/"
+    ],
     "auto": {
       "added": "2026-10-13",
       "via": "data:mentions",
       "found": "index with dated posts",
       "evidence": "28日で 8 件（news, theinformation）"
-    }
+    },
+    "not_posts": [
+      "/about",
+      "/ai",
+      "/american-dynamism",
+      "/bio-health",
+      "/books",
+      "/clf",
+      "/college-talent",
+      "/consumer",
+      "/disclosures",
+      "/enterprise",
+      "/fintech",
+      "/global",
+      "/growth",
+      "/infra",
+      "/jobs",
+      "/new-media",
+      "/newsletters",
+      "/offices",
+      "/perennial",
+      "/podcasts",
+      "/portfolio",
+      "/privacy-policy",
+      "/sitemap",
+      "/speedrun",
+      "/strategic-partnerships",
+      "/team",
+      "/terms-of-use"
+    ],
+    "lookback_days": 30,
+    "fixed": "2026-12-26"
   },
   {
     "source_id": "s_auto_asana",
@@ -3146,6 +3186,7 @@
     "org": "Asana",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "post_dir": "/inside-asana/",
     "auto": {
       "added": "2026-10-13",
@@ -3187,6 +3228,7 @@
     "org": "Sequoia",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-10-13",
       "via": "data:mentions",
@@ -3202,6 +3244,7 @@
     "org": "OCP",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-10-13",
       "via": "data:mentions",
@@ -3322,6 +3365,7 @@
     "org": "Hi3D",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "post_dir": "/blog/",
     "auto": {
       "added": "2026-10-30",
@@ -3338,6 +3382,7 @@
     "org": "Uber",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "post_dir": "/us/en/blog/",
     "auto": {
       "added": "2026-11-06",
@@ -3383,6 +3428,7 @@
     "org": "Palo Alto Networks",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-11-06",
       "via": "data:mentions",
@@ -3398,6 +3444,7 @@
     "org": "Cisco",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-11-06",
       "via": "data:mentions",
@@ -3413,6 +3460,7 @@
     "org": "Dropbox",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-11-06",
       "via": "data:mentions",
@@ -3428,6 +3476,7 @@
     "org": "DigitalOcean",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-11-06",
       "via": "data:mentions",
@@ -3527,6 +3576,7 @@
     "org": "Stripe",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-11-13",
       "via": "data:mentions",
@@ -3571,6 +3621,7 @@
     "org": "HubSpot",
     "group_name": null,
     "enabled": 1,
+    "ai_only": 1,
     "auto": {
       "added": "2026-11-13",
       "via": "data:mentions",

@@ -1,0 +1,12 @@
+{
+  "id": "t-ah-6bd9959fa114344c0c4af5b23d1e30bb",
+  "spec": "docs/specs/source-discovery-pages.md",
+  "status": "done",
+  "depends_on": [],
+  "reason": "Reconciliation c51f95b3784d78aa8993d5f2974949c6820ac7c2 t-ah-6bd9959fa114344c0c4af5b23d1e30bb DONE: Landed lane 6bd9959f-1 at judged head c51f95b3784d78aa8993d5f2974949c6820ac7c2 (lane 6bd9959f-1)",
+  "summary": "What is read from a company the weekly search adds is its posts, not listing pages, and a16z is read for more than its podcasts.",
+  "summary_date": "2026-12-25",
+  "session": "9e53b0c2-a4d1-433b-983f-a1cee4925b39",
+  "runtime": "claude",
+  "note": "Reconciliation c51f95b3784d78aa8993d5f2974949c6820ac7c2 t-ah-6bd9959fa114344c0c4af5b23d1e30bb DONE: Landed lane 6bd9959f-1 at judged head c51f95b3784d78aa8993d5f2974949c6820ac7c2 (lane 6bd9959f-1)"
+}

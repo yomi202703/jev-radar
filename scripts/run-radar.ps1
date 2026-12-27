@@ -26,8 +26,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $root
+$env:PYTHONPATH = Join-Path $root "src"
 
 $log = Join-Path $root "state\$Cadence.log"
 $stamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"

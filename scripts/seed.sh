@@ -8,7 +8,7 @@
 # the next run starts from this seed. Delete the cache entries first if you
 # want that to happen at once (`gh cache delete --all`).
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 PY=.venv/Scripts/python.exe
 [ -x "$PY" ] || PY=python3

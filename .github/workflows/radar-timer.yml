@@ -29,6 +29,9 @@ permissions:
   contents: read
   actions: write   # dispatch the next step or the full run
 
+env:
+  PYTHONPATH: src
+
 jobs:
   step:
     runs-on: ubuntu-latest

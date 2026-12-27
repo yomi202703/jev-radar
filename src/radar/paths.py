@@ -2,8 +2,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CONFIG = ROOT / "src" / "radar" / "tables"
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = Path(__file__).resolve().parent / "tables"
 OUT = ROOT / "out"
 STATE = ROOT / "state"
 DB = STATE / "radar.db"

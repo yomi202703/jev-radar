@@ -5,7 +5,7 @@ Two kinds of line go to `state/jev-ledger.jsonl`, which is never trimmed:
 - "billed": written here, by a wrapper around the SDK's `system_one` (sync and
   async). It cannot be skipped by a caller, so it is the count of what was paid
   for. It knows only the time, the tokens and which function asked.
-- "verdict" / "error": the copy of each per-call event (radar/events.py), which
+- "verdict" / "error": the copy of each per-call event (src/radar/events.py), which
   says what the call was about - phase, source and, where there is one, the
   item id. `radar cost --waste` follows that id to whether the item ever reached
   a digest.

@@ -6,7 +6,7 @@
 #
 # The environments `radar-wait-<minutes>m` are made once by the repository's
 # owner, each with a wait timer of that many minutes (ENVIRONMENTS in
-# radar/schedule.py). A step whose environment lacks its timer starts nothing.
+# src/radar/schedule.py). A step whose environment lacks its timer starts nothing.
 #
 # Outside the concurrency group `radar`, so that a wait holds up no collection.
 name: radar-timer

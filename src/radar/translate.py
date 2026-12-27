@@ -4,7 +4,7 @@ Added 2026-12-05 at the owner's word. Only titles are translated: bodies are
 never published, and a reader who opens an article has the browser's own
 translation. Each title is translated once and kept in `translations`, keyed by
 its exact text; the site shows the translation with the original one click
-away (radar/site.py).
+away (src/radar/site.py).
 
 The default is Gemma 4 (2026-12-05): on the same titles m2m100 turned
 科普向 into コップ and 美团 into 米団, and Gemma read them as a person would.

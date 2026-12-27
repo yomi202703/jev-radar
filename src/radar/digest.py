@@ -1,6 +1,6 @@
 """One subject, one day, one prompt.
 
-Since 2026-09-28 a conversation is a subject from `radar/topics.py` - agent
+Since 2026-09-28 a conversation is a subject from `src/radar/topics.py` - agent
 control, inference systems, robotics, UI/UX - not a company. The company split
 could not be read as one story (a model release, a workflow post and a paper
 that merely used Claude all landed under Anthropic), and it sent nothing no
@@ -52,7 +52,7 @@ delivery runs twice within it: the window answers what is recent, the table
 answers what has already gone.
 
 An automated reposter is left out, by poster rather than by post.
-`radar/authors.py` has the measurement and the reasoning.
+`src/radar/authors.py` has the measurement and the reasoning.
 
 Nothing is truncated. A company with more stories than fit in one conversation
 gets a second and a third, numbered, rather than losing the tail; the cap is

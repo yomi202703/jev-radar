@@ -41,7 +41,7 @@ $stamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 # and the one already running covers the same sources.
 #
 # This guards the run, not the profile, and the name says which - they were the
-# same name until 2026-09-27 and it cost a night's delivery. `radar/lock.py`
+# same name until 2026-09-27 and it cost a night's delivery. `src/radar/lock.py`
 # grew a probe for "is another process on the profile", which a child process
 # answers by looking at the mutex; with one name, every scheduled run saw the
 # mutex its own parent was holding, raised ProfileBusy in collect, and exited 1
@@ -79,7 +79,7 @@ if ($runExit -ne 0) {
     exit 1
 }
 
-# The events file keeps about a day and a half (radar/events.py trims it), so
+# The events file keeps about a day and a half (src/radar/events.py trims it), so
 # each hour is folded into state/jev-cost-hourly.json while it is still
 # whole. Reads files only; no Jev call. `radar cost` reports from both.
 $ErrorActionPreference = "Continue"

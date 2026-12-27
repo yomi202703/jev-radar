@@ -1,6 +1,6 @@
 """Official org blogs and tech reports - the old pipeline's `blogs` channel.
 
-121 blogs across 75 organizations, from `config/org_feeds.json` (the research-radar
+121 blogs across 75 organizations, from `src/radar/tables/org_feeds.json` (the research-radar
 roster). Only 3 of them publish RSS, so this does what the old collector did:
 fetch the index page, take same-domain links that look like articles, and keep
 the recent ones.
@@ -952,7 +952,7 @@ def _hf_items(src: dict, cutoff: datetime) -> list[Item]:
     return out
 
 
-# Every followed organisation's GitHub accounts, `config/github_orgs.json`
+# Every followed organisation's GitHub accounts, `src/radar/tables/github_orgs.json`
 # (2026-10-04). Some releases exist only as a repository: Anthropic's
 # fermats-last-theorem and formal-math, OpenAI's NavierStokesAndEuler, none with
 # a blog post. They reached the radar second-hand through Hacker News a month

@@ -10,11 +10,11 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 
 | 層 | 担当 | 実装 |
 |---|---|---|
-| 収集 | 各ソースから項目を取る | `radar/sources/`（公開フィードは HTTP、ログインが要るものは Playwright） |
-| 判定 | 読む価値（関連度）のみ | `radar/taxonomy.py` + `radar/classify.py` |
-| 配信 | 選別を通った記事を企業別のサイトに載せる | `radar/dedup.py` + `radar/digest.py` + `radar/site.py` |
+| 収集 | 各ソースから項目を取る | `src/radar/sources/`（公開フィードは HTTP、ログインが要るものは Playwright） |
+| 判定 | 読む価値（関連度）のみ | `src/radar/taxonomy.py` + `src/radar/classify.py` |
+| 配信 | 選別を通った記事を企業別のサイトに載せる | `src/radar/dedup.py` + `src/radar/digest.py` + `src/radar/site.py` |
 
-何も送らない（ChatGPT・Gemini に送るコードと、PC 用の `run-radar.ps1` はツリーに残っている）。
+何も送らない（ChatGPT・Gemini に送るコードと、PC 用の `scripts/run-radar.ps1` はツリーに残っている）。
 
 ## 使い方
 
@@ -27,7 +27,7 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 | `cost` | Jev の料金の内訳（Jev は呼ばない） |
 | `cost --waste` | 払った分の行き先を分ける |
 | `discover` | 未追跡の組織を探し、公式フィードを足す（Workers AI を使う。Jev は呼ばない） |
-| `orgs list\|add\|remove` | 組織の別名・製品名の名簿（`config/orgs.json`）。載っているだけでは追っている扱いにならない |
+| `orgs list\|add\|remove` | 組織の別名・製品名の名簿（`src/radar/tables/orgs.json`）。載っているだけでは追っている扱いにならない |
 | `login <site>` | ログインのためにブラウザを開く |
 | `status` | ソースごとの最終実行結果 |
 
@@ -39,7 +39,7 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 1社に絞れない比較・共同発表は「その他」に載る。記事の題名、日時、出典、トピック、元のリンクを表示する。
 `index.html` から企業別一覧と全記事タイムラインを開ける。HTTP で配信すると、企業別ダッシュボードでは企業名・記事タイトル、JST の掲載日、未閲覧で絞り込み、件数・最新更新・名前で並べ替えられる。記事を開くと同じブラウザ内でだけ閲覧済みになり、サイトの再生成ではリセットされない。タイムラインでは重複をまとめた記事を期間・出典・トピック・企業・タイトルで絞り込み、新しい順または注目度順に並べ替えられる。検索・絞り込み・並び順は URL で共有でき、企業別一覧は企業名のリンクだけを全社分表示し、記事はリンク先で読める。タイムラインは JavaScript が無効でも全件表示する。
 
-載せる記事は `radar/digest.py` が選ぶ。期間内の項目のうち、関連度が条件（下の「読む価値」）を満たすものと、公式ブログ・事例（`ai_only` の付いた会社は条件が要る）を取り、linux.do、NodeSeek、GitHub Releases のリンクは除く。同じ話は1件にまとめる。期間は投稿時刻で測り、公式ブログ・HF のトレンド・UI/UX・事例は取得時刻で測る。
+載せる記事は `src/radar/digest.py` が選ぶ。期間内の項目のうち、関連度が条件（下の「読む価値」）を満たすものと、公式ブログ・事例（`ai_only` の付いた会社は条件が要る）を取り、linux.do、NodeSeek、GitHub Releases のリンクは除く。同じ話は1件にまとめる。期間は投稿時刻で測り、公式ブログ・HF のトレンド・UI/UX・事例は取得時刻で測る。
 
 中国語の題名は `radar translate` が Cloudflare Workers AI で日本語に訳し（既定 `@cf/google/gemma-4-26b-a4b-it`、`RADAR_TRANSLATE_MODEL` で変更）、`translations` 表に一度だけ保存する。サイトは訳を既定で出し、各ページ上部の「表示」で原文に切り替えられる（選択はブラウザに残る）。訳すのは題名だけ。
 
@@ -58,7 +58,7 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 ### 設定
 
 1. secrets に `TYPESAFE_API_KEY`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` を入れる。下の `STATE_KEY` と合わせた四つのどれかが欠けると、実行は `RADAR_NOT_CONFIGURED` で失敗する。
-2. Git Bash で `./seed.sh` を一度走らせる。この PC の DB を暗号化して `seed` リリースに置き、鍵を `STATE_KEY` に入れる。鍵は表示も保存もしない。
+2. Git Bash で `./scripts/seed.sh` を一度走らせる。この PC の DB を暗号化して `seed` リリースに置き、鍵を `STATE_KEY` に入れる。鍵は表示も保存もしない。
 3. 題名の翻訳には `CLOUDFLARE_AI_TOKEN`（Workers AI だけを使えるトークン）も入れる。無ければ訳さずに進む。
 
 ## ソース
@@ -68,10 +68,10 @@ Jev は文章を生成しない。`choice` / `score` / `noul` という型付き
 | ~~`linuxdo`~~ | 新規収集・本文補完・記事掲載は停止。外部リンクのみ | 停止 |
 | `theinformation` | トップページと出版社の Atom フィード。トップページはログインが要り、Actions では読めない | 毎時・日次 |
 | `hf_trending` | HF のトレンド上位30モデルのうち作成30日以内（量子化版・アダプタは除く） | 日次 |
-| `org_blogs` | 公式ブログ（`config/org_feeds.json`）。RSS、一覧ページ、サイトマップ（`sitemap`）、JS 描画、HF のモデル公開、1ページに見出しごとに並ぶ変更履歴（`sections`）、見出しで区切れない変更履歴をパターンで区切る `blocks`（年の省略された日付は上の「October, 2026」見出しか並び順から年を補う）のいずれかで読む。加えて `config/github_orgs.json` の GitHub アカウントで期間内に作られた新規リポジトリ（`gh` のログインで GraphQL、既読は `state/github_seen.json`）。`ai_only` の付いた会社（名簿で印を書いた、AI が本業でない大手のエンタープライズ・半導体企業や、`radar discover` が以前に足した中の対象の広い会社と Hi3D。それに `radar discover` が足して封をした state に持つ会社）は、他のソースと同じ AI 関連度の判定を通った記事だけ届く。全収集の回は、印の無いまま保存した記事にも印を付ける（通らない記事はサイトから消えるが、行は残る） | 日次 |
+| `org_blogs` | 公式ブログ（`src/radar/tables/org_feeds.json`）。RSS、一覧ページ、サイトマップ（`sitemap`）、JS 描画、HF のモデル公開、1ページに見出しごとに並ぶ変更履歴（`sections`）、見出しで区切れない変更履歴をパターンで区切る `blocks`（年の省略された日付は上の「October, 2026」見出しか並び順から年を補う）のいずれかで読む。加えて `src/radar/tables/github_orgs.json` の GitHub アカウントで期間内に作られた新規リポジトリ（`gh` のログインで GraphQL、既読は `state/github_seen.json`）。`ai_only` の付いた会社（名簿で印を書いた、AI が本業でない大手のエンタープライズ・半導体企業や、`radar discover` が以前に足した中の対象の広い会社と Hi3D。それに `radar discover` が足して封をした state に持つ会社）は、他のソースと同じ AI 関連度の判定を通った記事だけ届く。全収集の回は、印の無いまま保存した記事にも印を付ける（通らない記事はサイトから消えるが、行は残る） | 日次 |
 | `cases` | AI を実務に使った組織の事例（ZenML LLMOps Database、AWS ML ブログ、Google Cloud、InfoQ、各社の技術ブログ） | 日次 |
 | ~~`news`~~ | Bloomberg Technology の新規収集を停止。既存記事は通常の掲載期間内で表示 | 停止 |
-| ~~`ux_blogs`~~ | UI/UX の記事フィード。2026-10-07 に廃止（名簿は `config/feeds.json` に残る） | — |
+| ~~`ux_blogs`~~ | UI/UX の記事フィード。2026-10-07 に廃止（名簿は `src/radar/tables/feeds.json` に残る） | — |
 
 arXiv・HF Papers・学術誌の収集は 2026-10-26 に廃止。YouTube は 2026-11-30 に廃止。
 
@@ -79,8 +79,8 @@ arXiv・HF Papers・学術誌の収集は 2026-10-26 に廃止。YouTube は 202
 
 ### ブラウザで読むソース
 
-`radar/sources/browser.py` が持っているのは「どの URL を、何のために開くか」だけで、
-ページの読み方は実行時に Jev が決める（`radar/ui_read.py`）。
+`src/radar/sources/browser.py` が持っているのは「どの URL を、何のために開くか」だけで、
+ページの読み方は実行時に Jev が決める（`src/radar/ui_read.py`）。
 
 1. 同じ形で繰り返されている要素を Jev に見せ、「1件の投稿にあたるのはどれか」を選ばせる
 2. その中の本文・パーマリンク・日時を選ばせる
@@ -123,10 +123,10 @@ GitHub の定時実行（`radar.yml`）が、毎時の回の中で週1回呼ぶ�
 - 順位表（Artificial Analysis、arena.ai、Design Arena、OpenRouter のモデル一覧）
 - OpenRouter の推論提供元一覧
 
-追っていると数えるのは、その会社の発信元が `config/org_feeds.json`・`config/feeds.json`・
-`config/github_orgs.json` のどれかで有効なときだけ。公式サイトの候補は、OpenRouter の一覧にポリシーの
+追っていると数えるのは、その会社の発信元が `src/radar/tables/org_feeds.json`・`src/radar/tables/feeds.json`・
+`src/radar/tables/github_orgs.json` のどれかで有効なときだけ。公式サイトの候補は、OpenRouter の一覧にポリシーの
 URL がある会社はそのホスト、無い会社は Wikidata とモデルの推測の両方から集め、ページの本文を読んだモデルが
-1つ選ぶ。確かさが `config/discover.json` の基準に届き、そのサイトで180日以内の投稿がある RSS か、
+1つ選ぶ。確かさが `src/radar/tables/discover.json` の基準に届き、そのサイトで180日以内の投稿がある RSS か、
 180日以内の日付付きの記事が3本以上ある一覧が読めたものだけを足す（週10件まで）。
 見出しから資金や買収の当事者を挙げるモデル（`subject_model`）と公式サイトを選ぶモデル（`site_model`）は、
 どちらも題名を訳すのと同じ `@cf/google/gemma-4-26b-a4b-it`、確かさの基準（`certainty`）は
@@ -150,20 +150,20 @@ RSS の無いサイトでは、記事の置き場（一覧がリンクする記�
 基準が `null` の間は何も足さず、候補を並べるだけにする。並べた候補は、基準を入れた後の検索で改めて判定する。
 
 検索が足した発信元から載せるのは、AI の記事だけ。封をした state の行は `ai_only` の付いたものとして読み
-（state は書き換えない）、`config/org_feeds.json` の行は、そこに `ai_only` を書いたものだけがそうなる。
+（state は書き換えない）、`src/radar/tables/org_feeds.json` の行は、そこに `ai_only` を書いたものだけがそうなる。
 
 足した発信元はリポジトリに書かず、封をした state に持つ。サイトの「収集状況」に、足したものと根拠、
 足さなかったものと理由が出る。検索が足した発信元を外すときは、GitHub の Actions で radar を手で実行し、
 remove に社名を入れる（複数はカンマ区切り）。外した社名は二度と提案しない。手で足した行は remove では
-外れないので、`config/org_feeds.json` で止める。
+外れないので、`src/radar/tables/org_feeds.json` で止める。
 
 モデルと基準は測定で決める。GitHub の Actions で measure-models を手で実行すると（入力はない）、
-`config/discover_measure.json` の社名と見出しでモデルごとの正解・誤り・該当なしと neurons がログに出る。
+`src/radar/tables/discover_measure.json` の社名と見出しでモデルごとの正解・誤り・該当なしと neurons がログに出る。
 収集も公開もせず、state も変えない。
 
 ## 判定
 
-### 読む価値（`radar/taxonomy.py`）
+### 読む価値（`src/radar/taxonomy.py`）
 
 1項目につき1リクエストで1問。
 
@@ -187,7 +187,7 @@ linux.do は外部リンクのみ。スレッド一覧と本文の取得は実�
 
 ### 重複
 
-`radar/dedup.py` が論文 ID・正規化URL・正規化タイトルで同じ話を1つのクラスタに束ねる。Jev は使わない。
+`src/radar/dedup.py` が論文 ID・正規化URL・正規化タイトルで同じ話を1つのクラスタに束ねる。Jev は使わない。
 論文 ID は項目自身の URL からだけ読む（本文の引用から読むと、まとめ投稿が別々の論文を束ねてしまう）。
 
 ## 費用
@@ -204,13 +204,13 @@ Jev は入力 $0.042/MTok（出力は無料）。
 記録は2つ。`state/jev-events.jsonl` は古い行から削る。`state/jev-ledger.jsonl` は消さない。
 後者には SDK の呼び出しそのものを包んで書く「請求」の行（呼び出した関数名つき）と、
 項目 id つきの判定の行が入る。請求と判定の差が、項目に結び付かない呼び出しの額になる
-（`radar/jev_ledger.py`）。
+（`src/radar/jev_ledger.py`）。
 
 手で Jev を呼ぶ作業は、見積りを出して持ち主の了承を得てから行う。
 
 ## APIキー
 
-手元で動かすときは、`radar/paths.py` が `.env`（このディレクトリ）と `../API.env` を読み、`JEV_API_KEY` を
+手元で動かすときは、`src/radar/paths.py` が `.env`（このディレクトリ）と `../API.env` を読み、`JEV_API_KEY` を
 SDK が見る `TYPESAFE_API_KEY` に写す。
 
 ## まだやっていないこと
@@ -219,7 +219,7 @@ SDK が見る `TYPESAFE_API_KEY` に写す。
 
 ### 技術レーダー（engineering.html）
 
-既存のAIニュースとは別ページ。利用者指定の組織・プロジェクトと先行追加したプロジェクトを分野に分けて表示する。定期公開時に `config/engineering_sources.json` の公式RSS・公式ニュース一覧などを確認（GitHub Releasesは収集せず、リポジトリは参照リンクのみ）し、Jevの判定やメール配信には送らない。
+既存のAIニュースとは別ページ。利用者指定の組織・プロジェクトと先行追加したプロジェクトを分野に分けて表示する。定期公開時に `src/radar/tables/engineering_sources.json` の公式RSS・公式ニュース一覧などを確認（GitHub Releasesは収集せず、リポジトリは参照リンクのみ）し、Jevの判定やメール配信には送らない。
 
 - 公開日は元サイトを採用する。公式一覧に日付がない場合は同一発行元の記事ページを最大7件だけ確認する。取得日を公開日の代わりにしない。古い記事、求人、開発版は対象外。
 - 公式サイトしか確認できていないものは「参照のみ」。取得失敗を0件・更新なしとは扱わない。ニュース一覧の一部しか読めなかった場合は「一部取得」。

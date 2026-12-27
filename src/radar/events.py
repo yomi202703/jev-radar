@@ -39,7 +39,7 @@ def emit(kind: str, **fields: Any) -> None:
     global _since_check
     line = json.dumps({"t": now(), "kind": kind, **fields}, ensure_ascii=False)
     if kind in ("verdict", "error"):
-        # This file is trimmed; the ledger is not. See radar/jev_ledger.py.
+        # This file is trimmed; the ledger is not. See src/radar/jev_ledger.py.
         jev_ledger.write(kind, phase=fields.get("phase"), source=fields.get("source"),
                          item=fields.get("item_id"), tok=int(fields.get("input_tokens") or 0))
     try:

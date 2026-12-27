@@ -3,7 +3,7 @@
 Two independent records are read, so that no figure rests on one route:
 
 - `state/jev-events.jsonl`: one line per Jev request, written by the code path
-  that stores the verdict (radar/events.py). Per call: phase, source, tokens.
+  that stores the verdict (src/radar/events.py). Per call: phase, source, tokens.
 - `state/fast.log` / `state/slow.log`: the run logs, where each step prints its
   own `input_tokens=N` total. Summed per JST day, they are the check on the
   events: a caller that bills without emitting shows up as a gap between them.
@@ -13,7 +13,7 @@ The events file is trimmed to its last 12,000 lines once it passes 20,000
 a day can lose its morning before it ends, and folding whole days would never
 see one whole. `--archive` therefore folds every JST hour still wholly in the
 file into `state/jev-cost-hourly.json`, and the report reads an hour from there
-once the events no longer hold all of it. run-radar.ps1 calls it after every
+once the events no longer hold all of it. scripts/run-radar.ps1 calls it after every
 run, so each hour is saved many times before it can be trimmed. Nothing here
 calls Jev.
 """

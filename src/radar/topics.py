@@ -6,8 +6,8 @@ a paper that merely used Claude, and everything no rostered company stood
 behind - 392 of 815 gate-passing items in one measured day, universities and
 individuals - was not sent at all.
 
-The list is `config/taxonomy_topics.json`, the instruction
-`config/taxonomy_topics_instructions.txt`. Both came out of five rounds of the
+The list is `src/radar/tables/taxonomy_topics.json`, the instruction
+`src/radar/tables/taxonomy_topics_instructions.txt`. Both came out of five rounds of the
 same loop on 2026-09-28: Jev judged two days (9/25, 9/26), ChatGPT graded a
 fresh random 80 of them against the list, and its critique became the next
 list. Graded accuracy of the final one-pass form was 70/80 in round 4 and 70/80

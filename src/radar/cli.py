@@ -458,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         from .lock import profile_busy
         print("== collect ==")
         # Collecting is the one step that opens the browser, and until now it
-        # was the one step with no lock of its own: it relied on `run-radar.ps1`
+        # was the one step with no lock of its own: it relied on `scripts/run-radar.ps1`
         # holding the mutex around the whole script. That made the lock mean two
         # things at once, and a child process could not tell its own parent from
         # a stranger. So the profile is locked here, by the process that opens
@@ -470,7 +470,7 @@ def main(argv: list[str] | None = None) -> int:
         # need no browser, and the next hour collects what this one did not. The
         # alternative, failing the whole run, is what cost the delivery on the
         # night of 2026-09-27.
-        # Since 2026-09-30 run-radar.ps1 releases the run lock before the
+        # Since 2026-09-30 scripts/run-radar.ps1 releases the run lock before the
         # digest, so an hourly pass can start while a delivery holds the
         # profile for hours. It then collects everything that needs no browser
         # (the APIs, the feeds) instead of nothing: on 2026-09-30

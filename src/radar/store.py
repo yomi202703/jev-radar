@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS sent_digests (
 );
 CREATE INDEX IF NOT EXISTS idx_sent_digests_at ON sent_digests(attempted_at);
 
--- Japanese renderings of Chinese titles shown on the site (radar/translate.py),
+-- Japanese renderings of Chinese titles shown on the site (src/radar/translate.py),
 -- keyed by the exact title so each one is paid for once.
 CREATE TABLE IF NOT EXISTS translations (
   src        TEXT PRIMARY KEY,
@@ -164,7 +164,7 @@ CREATE TABLE IF NOT EXISTS translations (
 );
 
 -- What `radar discover` read off each headline, so that a headline is paid for
--- once (radar/discover_ai.py).
+-- once (src/radar/discover_ai.py).
 CREATE TABLE IF NOT EXISTS headline_reads (
   title      TEXT NOT NULL,
   model      TEXT NOT NULL,
@@ -184,8 +184,8 @@ CREATE TABLE IF NOT EXISTS ai_neurons (
   PRIMARY KEY (day, use)
 );
 
--- The field-news pages (radar/field_news.py): the makers of every field of
--- config/field_news_fields.json whose listing a run has read, and the product pages
+-- The field-news pages (src/radar/field_news.py): the makers of every field of
+-- src/radar/tables/field_news_fields.json whose listing a run has read, and the product pages
 -- found in those listings. Names and addresses are bare for the headphones and
 -- begin with "<field id>|" for any other field.
 CREATE TABLE IF NOT EXISTS field_news_makers (

@@ -15,10 +15,10 @@ __pycache__/
 !/.gitattributes
 !/README.md
 !/requirements.txt
-!/run-radar.ps1
-!/seed.sh
-!/radar/
-!/config/
+!/scripts/run-radar.ps1
+!/scripts/seed.sh
+!/src/radar/
+!/src/radar/tables/
 !/.github/
 !/tests/
 

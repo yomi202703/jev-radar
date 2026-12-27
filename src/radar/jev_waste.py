@@ -41,7 +41,7 @@ from .events import LOG, PRICE_PER_MTOK
 from .jev_ledger import LEDGER
 
 JST = timezone(timedelta(hours=9))
-DIGEST_HOURS = 24          # run-radar.ps1 -DigestHours default
+DIGEST_HOURS = 24          # scripts/run-radar.ps1 -DigestHours default
 ORDER = ["no item", "repeat", "delivered", "sent as story", "never sent", "automated",
          "Jev dropped", "subject not sent", "judged late", "pending", "no digest ran", "unexplained"]
 AVOIDABLE = {"repeat", "never sent", "automated", "judged late", "no digest ran", "unexplained"}

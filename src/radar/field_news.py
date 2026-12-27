@@ -33,19 +33,19 @@ reads the product pages that are due and writes the page of every field into ``D
 product read so far. When no field lists a product, nothing is written.
 ``python -m radar.cli field-news --guide`` prints this text and, after it, the brands each field leaves out.
 
-``config/field_news_fields.json`` holds one setting per field under ``fields``, in the order of the pages'
+``src/radar/tables/field_news_fields.json`` holds one setting per field under ``fields``, in the order of the pages'
 links: ``id``, ``title``, ``eyebrow``, ``lead`` (the line of text), ``kinds`` (each kind with its label,
 in the order of the chips), ``fairs`` (whose exhibitor databases name its makers), ``makers`` (the file
-under ``config/`` that holds its makers) and ``page`` (the file written). A further field is added by
+under ``src/radar/tables/`` that holds its makers) and ``page`` (the file written). A further field is added by
 its setting and its file of makers alone.
 
 A field's file of makers holds one entry per maker under ``makers``, and the brands tried without an entry
 under ``left_out``: ``brand``, ``reason``, ``tried`` (each way, with what it ``met``) and ``date``.
 
-``config/field_news_brands.json`` holds the 180 brands the exhibitor database of 秋のヘッドフォン祭 and
+``src/radar/tables/field_news_brands.json`` holds the 180 brands the exhibitor database of 秋のヘッドフォン祭 and
 ポタフェス gives a website: each with its fairs and its own link where it has one (``entry``: the name of
 its entry where that is spelt otherwise). Each of them has one entry or one ``left_out`` in the
-headphones' file, ``config/field_news.json``.
+headphones' file, ``src/radar/tables/field_news.json``.
 
 An entry holds:
 
@@ -241,7 +241,7 @@ The brands of the two fairs (2026-12-24), where the tree met more:
 
 The first 34 makers tried, each with the branch it took (2026-12-14); those left out are listed after
 this text:
-Readable (an entry in ``config/field_news.json``):
+Readable (an entry in ``src/radar/tables/field_news.json``):
 
 - ASHIDAVOX: the maker's shop (ashidavox.shop, Shopify). Sitemap index, child sitemaps ``sitemap_products_*``, ``html``. The name and the kind come from the product title; ear pads, cables, plugs and microphones are left out by ``skip``. Price ¥ from the price block.
 - NICEHCK: its Japanese site has no product sitemap; the listing page /earphones/ read in its HTML (``within`` the entry body), ``html``. The pages carry no ``og:image``, so the picture is the first image of the entry body. No price on the pages: 価格表示なし. Every product there is a wired earphone.
@@ -278,7 +278,7 @@ Tried and not among the two fairs' brands:
 def guide() -> str:
     lines = [GUIDE, "Left out (``left_out``), with every way tried and what it met:"]
     for field in field_settings():
-        lines += ["", f"{field['id']} (config/{field['makers']}):", ""]
+        lines += ["", f"{field['id']} (src/radar/tables/{field['makers']}):", ""]
         for item in field_file(field)["left_out"]:
             ways = "; ".join(f"{t['way']}: {t['met']}" for t in item["tried"])
             lines.append(f"- {item['brand']}: {item['reason']}. {ways} ({item['date']})")

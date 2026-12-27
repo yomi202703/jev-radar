@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG = ROOT / "config"
+CONFIG = ROOT / "src" / "radar" / "tables"
 OUT = ROOT / "out"
 STATE = ROOT / "state"
 DB = STATE / "radar.db"

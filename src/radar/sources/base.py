@@ -32,7 +32,7 @@ class Source:
     cadence: str = "slow"
 
 
-INTERMEDIATES = {"sky.cs.berkeley.edu": CONFIG / "certs" / "sky.cs.berkeley.edu.pem"}
+INTERMEDIATES = {"sky.cs.berkeley.edu": CONFIG / "sky.cs.berkeley.edu.pem"}
 
 
 def tls_context(host: str) -> ssl.SSLContext | None:

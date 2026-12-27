@@ -8,7 +8,7 @@
 # the next run starts from this seed. Delete the cache entries first if you
 # want that to happen at once (`gh cache delete --all`).
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 PY=.venv/Scripts/python.exe
 [ -x "$PY" ] || PY=python3
@@ -38,6 +38,6 @@ if gh release view seed >/dev/null 2>&1; then
   gh release upload seed "$tmp/state.enc" --clobber
 else
   gh release create seed "$tmp/state.enc" --title seed \
-    --notes "Encrypted starting state for the Actions runs (see seed.sh)."
+    --notes "Encrypted starting state for the Actions runs (see scripts/seed.sh)."
 fi
 echo "seed: $(stat -c %s "$tmp/state.enc") bytes uploaded, STATE_KEY set"

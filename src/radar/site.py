@@ -77,7 +77,7 @@ class Article:
     topic: str
     score: float
     also: tuple[tuple[str, str], ...]
-    ja: str | None = None  # Japanese rendering of a Chinese title (radar/translate.py)
+    ja: str | None = None  # Japanese rendering of a Chinese title (src/radar/translate.py)
 
 
 def _token(text: str) -> str:

@@ -1,6 +1,6 @@
 """The one lock that says "a browser is using the profile".
 
-`run-radar.ps1` has held a named mutex since the hourly and the daily pass
+`scripts/run-radar.ps1` has held a named mutex since the hourly and the daily pass
 started overlapping: both drive a browser on `state/browser-profile/`, and two
 browsers cannot hold one user data directory. A run that arrives while another
 is working gives up rather than queues.

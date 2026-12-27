@@ -503,7 +503,7 @@ class TimeTests(Case):
         self.assertEqual(len(self.page([maker])), run.read)
         with patch.object(fn, "CONFIG", Path(self.tmp.name)):
             (Path(self.tmp.name) / "field_news.json").write_text(json.dumps({"makers": [maker]}))
-            shutil.copy(Path(__file__).parents[1] / "config" / "field_news_fields.json", self.tmp.name)
+            shutil.copy(Path(fn.__file__).parent / "tables" / "field_news_fields.json", self.tmp.name)
             (Path(self.tmp.name) / "field_news_speakers.json").write_text(json.dumps({"makers": []}))
             out = Path(self.tmp.name) / "out"
             with patch.object(fn, "rates", return_value={"JPY": 1.0}), patch.object(fn, "RUN_S", 0.0):
@@ -684,7 +684,7 @@ class DeployTests(unittest.TestCase):
         step = step[:step.index("\n      #")] if "\n      #" in step else step
         found = re.search(r"wranglerVersion:\s*[\"']?(\d+)", step)
         self.assertTrue(found and int(found.group(1)) >= 4, step)
-        config = (root / "config/field-news.wrangler.jsonc").read_text(encoding="utf-8")
+        config = (root / "deploy/field-news.wrangler.jsonc").read_text(encoding="utf-8")
         self.assertRegex(re.sub(r"//.*", "", config), r'"preview_urls"\s*:\s*false')
 
 

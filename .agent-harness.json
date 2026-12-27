@@ -3,5 +3,6 @@
   "repository": "yomi202703/jev-radar",
   "remote": "origin",
   "main_branch": "main",
-  "landing_mode": "pr"
+  "landing_mode": "pr",
+  "form": true
 }

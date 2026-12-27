@@ -160,7 +160,7 @@ FEED_SOURCES = [
     # `ux_blogs` (UI/UX writing: NN/g, UX Collective, Figma, Smashing, Baymard,
     # JP design notes) was withdrawn on 2026-10-07 at the owner's word
     # ("UI/UXを廃止しよう"): the radar was more than the owner could read.
-    # Its roster stays in config/feeds.json; registering it brings it back.
+    # Its roster stays in src/radar/tables/feeds.json; registering it brings it back.
     # `ai_writers` (seven AI newsletters) was added and withdrawn on 2026-09-29
     # at the owner's word, before it had collected a single item.
     # Organisations' own accounts of how they built and ran AI in their work,
@@ -172,5 +172,5 @@ FEED_SOURCES = [
     # where it lags. Delivered weekly, one conversation per domain; see
     # topics.judge_cases and digest.CASE_WEEKDAY.
     Source("cases", fetch_cases,
-           note="AI deployment case studies (ZenML LLMOps DB, AWS ML customer posts, InfoQ talks, non-AI engineering blogs); config/feeds.json"),
+           note="AI deployment case studies (ZenML LLMOps DB, AWS ML customer posts, InfoQ talks, non-AI engineering blogs); src/radar/tables/feeds.json"),
 ]

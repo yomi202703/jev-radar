@@ -3257,16 +3257,16 @@
     "kind": "org_blog",
     "name": "Xingchen AGI Lab（星辰通用人工智能实验室）",
     "url": "https://www.teleai.com.cn/learnMore",
-    "org": "Xingchen AGI Lab（星辰通用人工智能实验室）",
-    "group_name": null,
+    "org": "China Telecom",
+    "group_name": "XingChen AGI Lab",
     "enabled": 1,
-    "post_dir": "/learnMore/",
     "auto": {
       "added": "2026-10-20",
       "via": "bench:openrouter",
       "found": "index with dated posts",
       "evidence": "added 2026-10-17"
-    }
+    },
+    "post_prefix": "/learnMore/newsDetail"
   },
   {
     "source_id": "s_auto_moondream",
@@ -3949,5 +3949,27 @@
     "enabled": 1,
     "post_dir": "/blog/",
     "added": "2026-12-25"
+  },
+  {
+    "source_id": "s_hf_xingchen-agi",
+    "kind": "org_blog",
+    "name": "XingChen-AGI on Hugging Face",
+    "url": "https://huggingface.co/XingChen-AGI",
+    "org": "China Telecom",
+    "group_name": "XingChen-AGI",
+    "enabled": 1,
+    "hf_author": "XingChen-AGI",
+    "added": "2026-12-31"
+  },
+  {
+    "source_id": "s_hf_tele-ai",
+    "kind": "org_blog",
+    "name": "Tele-AI on Hugging Face",
+    "url": "https://huggingface.co/Tele-AI",
+    "org": "China Telecom",
+    "group_name": "TeleAI",
+    "enabled": 1,
+    "hf_author": "Tele-AI",
+    "added": "2026-12-31"
   }
 ]

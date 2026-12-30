@@ -1205,6 +1205,38 @@
         "Weight Space Labs",
         "WeightSpaceLabs"
       ]
+    },
+    {
+      "key": "china-telecom",
+      "label": "China Telecom",
+      "criteria": "中国電信（China Telecom）、中電信人工智能科技、TeleAI、星辰通用人工智能実験室。Xingシリーズ、TeleChat、TeleAgent、TeleMM、TeleOCR。",
+      "aliases": [
+        "China Telecom",
+        "中国电信",
+        "中国電信",
+        "中國電信",
+        "中电信人工智能",
+        "TeleAI",
+        "Tele-AI",
+        "XingChen-AGI",
+        "Xingchen AGI Lab",
+        "星辰通用人工智能实验室",
+        "teleai.com.cn"
+      ],
+      "models": [
+        "Xing4.1-Flash",
+        "Xing4.1-Preview",
+        "Xing4.0-29B-A4B",
+        "Xing4.0-29B-Intent",
+        "Xing-VL2.0",
+        "Xing-Audio4.0",
+        "Xing-Image2.0",
+        "Xing-Video2.0",
+        "TeleChat",
+        "TeleAgent",
+        "TeleMM",
+        "TeleOCR-Parse"
+      ]
     }
   ]
 }

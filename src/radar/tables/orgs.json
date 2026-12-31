@@ -1237,6 +1237,180 @@
         "TeleMM",
         "TeleOCR-Parse"
       ]
+    },
+    {
+      "key": "river-ai",
+      "label": "River AI",
+      "criteria": "個人所有AI、個人化・継続学習、SFT/RL学習基盤、River Pilot、River-1-Base。",
+      "aliases": [
+        "River AI",
+        "river.ai",
+        "riverai-org",
+        "River Pilot",
+        "River-1-Base"
+      ],
+      "models": [
+        "River-1-Base",
+        "river-decider-v0"
+      ]
+    },
+    {
+      "key": "openclaw",
+      "label": "OpenClaw",
+      "criteria": "OpenClaw Foundation。ローカル・常駐型の個人AIエージェント。",
+      "aliases": [
+        "OpenClaw",
+        "OpenClaw Foundation",
+        "openclaw.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "lindy",
+      "label": "Lindy",
+      "criteria": "個人・仕事用AIアシスタント。メール、カレンダー、ブラウザー操作、定期タスク。",
+      "aliases": [
+        "Lindy AI",
+        "lindy.ai",
+        "Lindy Assistant"
+      ],
+      "models": []
+    },
+    {
+      "key": "rabbit",
+      "label": "rabbit",
+      "criteria": "rabbit inc.。個人向けAI端末・エージェントOS、rabbit r1、rabbit OS3、DLAM。",
+      "aliases": [
+        "rabbit inc.",
+        "rabbit.tech",
+        "rabbit r1",
+        "rabbitOS",
+        "rabbit OS3",
+        "DLAM"
+      ],
+      "models": []
+    },
+    {
+      "key": "letta",
+      "label": "Letta",
+      "criteria": "MemGPTから発展した状態保持・継続学習エージェントと記憶基盤。",
+      "aliases": [
+        "Letta",
+        "MemGPT",
+        "letta.ai",
+        "letta.com",
+        "Letta Code"
+      ],
+      "models": []
+    },
+    {
+      "key": "mem0",
+      "label": "Mem0",
+      "criteria": "AIエージェントの長期記憶・個人化基盤。",
+      "aliases": [
+        "Mem0",
+        "Mem0 AI",
+        "mem0.ai",
+        "mem0ai",
+        "Mem0 Dream",
+        "OpenMemory"
+      ],
+      "models": []
+    },
+    {
+      "key": "zep",
+      "label": "Zep",
+      "criteria": "AIエージェントの時間知識グラフ、文脈・記憶基盤。",
+      "aliases": [
+        "Zep AI",
+        "getzep.com",
+        "getzep",
+        "Graphiti",
+        "Zep Memory"
+      ],
+      "models": []
+    },
+    {
+      "key": "supermemory",
+      "label": "Supermemory",
+      "criteria": "エージェントの長期記憶・継続学習、共有コンテキスト。",
+      "aliases": [
+        "Supermemory",
+        "supermemory.ai",
+        "supermemoryai"
+      ],
+      "models": []
+    },
+    {
+      "key": "browser-use",
+      "label": "Browser Use",
+      "criteria": "ウェブ操作エージェント、Browser Harness、常駐Browser Use Box。",
+      "aliases": [
+        "Browser Use",
+        "browser-use.com",
+        "browser-use/browser-use",
+        "Browser Harness",
+        "Browser Use Box"
+      ],
+      "models": []
+    },
+    {
+      "key": "genspark",
+      "label": "Genspark",
+      "criteria": "個人向けSuper Agent、AI Workspace、SecondBrain。",
+      "aliases": [
+        "Genspark",
+        "genspark.ai",
+        "Genspark Super Agent"
+      ],
+      "models": []
+    },
+    {
+      "key": "flowith",
+      "label": "Flowith",
+      "criteria": "個人向けAI作業空間・自律実行Agent Flo、Agent Neo。",
+      "aliases": [
+        "Flowith",
+        "flowith.io",
+        "Flowith Agent Neo",
+        "Agent Flo"
+      ],
+      "models": []
+    },
+    {
+      "key": "pally",
+      "label": "Pally",
+      "criteria": "テキスト経由で動く個人AIアシスタント、記憶・連携・自動化。",
+      "aliases": [
+        "Pally AI",
+        "pally.com",
+        "Pally assistant",
+        "Pally"
+      ],
+      "models": []
+    },
+    {
+      "key": "martin-ai",
+      "label": "Martin AI",
+      "criteria": "trymartin.comの個人AIアシスタント。メール、予定、通話、常駐タスク。",
+      "aliases": [
+        "Martin AI",
+        "trymartin.com",
+        "Martin Pro",
+        "Martin Assistant"
+      ],
+      "models": []
+    },
+    {
+      "key": "nanoclaw",
+      "label": "NanoClaw",
+      "criteria": "nanocoaiのコンテナ分離された自分用常駐AIエージェント。",
+      "aliases": [
+        "NanoClaw",
+        "nanoclaw.dev",
+        "nanocoai"
+      ],
+      "models": []
     }
   ]
 }

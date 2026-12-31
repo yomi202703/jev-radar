@@ -655,6 +655,54 @@
     "XingChen-AGI",
     "Tele-AI"
    ]
+  },
+  {
+   "org": "River AI",
+   "gh": [
+    "riverai-org"
+   ]
+  },
+  {
+   "org": "OpenClaw",
+   "gh": [
+    "openclaw"
+   ]
+  },
+  {
+   "org": "Letta",
+   "gh": [
+    "letta-ai"
+   ]
+  },
+  {
+   "org": "Mem0",
+   "gh": [
+    "mem0ai"
+   ]
+  },
+  {
+   "org": "Zep",
+   "gh": [
+    "getzep"
+   ]
+  },
+  {
+   "org": "Supermemory",
+   "gh": [
+    "supermemoryai"
+   ]
+  },
+  {
+   "org": "Browser Use",
+   "gh": [
+    "browser-use"
+   ]
+  },
+  {
+   "org": "NanoClaw",
+   "gh": [
+    "nanocoai"
+   ]
   }
  ]
 }

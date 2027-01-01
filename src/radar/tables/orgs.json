@@ -1411,6 +1411,370 @@
         "nanocoai"
       ],
       "models": []
+    },
+    {
+      "key": "mirendil",
+      "label": "Mirendil",
+      "criteria": "AI研究の自動化、Fern、Lor。",
+      "aliases": [
+        "Mirendil",
+        "mirendil.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "ineffable-intelligence",
+      "label": "Ineffable Intelligence",
+      "criteria": "David Silverによる経験からの強化学習・超知能研究。",
+      "aliases": [
+        "Ineffable Intelligence",
+        "ineffable.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "ami-labs",
+      "label": "AMI Labs",
+      "criteria": "Advanced Machine Intelligence。Yann LeCunらの世界モデル研究。",
+      "aliases": [
+        "AMI Labs",
+        "amilabs.xyz",
+        "Advanced Machine Intelligence Labs"
+      ],
+      "models": []
+    },
+    {
+      "key": "recursive-superintelligence",
+      "label": "Recursive Superintelligence",
+      "criteria": "再帰的自己改善型AI、Flint。Ricursive Intelligenceとは別組織。",
+      "aliases": [
+        "Recursive Superintelligence",
+        "recursive.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "core-automation",
+      "label": "Core Automation",
+      "criteria": "AI研究・学習アルゴリズムの自動化、Corebox。",
+      "aliases": [
+        "Core Automation",
+        "coreauto.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "humans",
+      "label": "Humans&",
+      "criteria": "人間協働型AI、Ampersand、Persimmon、Boba。",
+      "aliases": [
+        "Humans&",
+        "humansand.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "emulate",
+      "label": "Emulate (World Models)",
+      "criteria": "元DeepMind Genie研究者による世界モデル企業。生物組織モデル企業Emulateとは別。",
+      "aliases": [
+        "Emulate (World Models)",
+        "emulate.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "elorian",
+      "label": "Elorian",
+      "criteria": "視覚推論、マルチモーダルモデルGlimpse。",
+      "aliases": [
+        "Elorian",
+        "elorian.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "cursive-ai",
+      "label": "Cursive AI",
+      "criteria": "Olivier Hénaff、Talfan EvansらのAI研究・基盤モデル。",
+      "aliases": [
+        "Cursive AI",
+        "cursive.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "ricursive-intelligence",
+      "label": "Ricursive Intelligence",
+      "criteria": "AIによる半導体設計、Rippleモデル。Recursive Superintelligenceとは別組織。",
+      "aliases": [
+        "Ricursive Intelligence",
+        "ricursive.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "periodic-labs",
+      "label": "Periodic Labs",
+      "criteria": "AI科学研究、自律実験、材料研究、Periodic Neon。",
+      "aliases": [
+        "Periodic Labs",
+        "periodic.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "arda-industries",
+      "label": "Arda Industries",
+      "criteria": "製造工程・工場設計の自動化。",
+      "aliases": [
+        "Arda Industries",
+        "arda.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "embo",
+      "label": "Embo AI",
+      "criteria": "Danijar Hafnerらによるロボット世界モデル、Cortex。EMBO（生命科学組織）とは別。",
+      "aliases": [
+        "Embo AI",
+        "embo.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "inherent-labs",
+      "label": "Inherent Labs",
+      "criteria": "AI科学者、論文再現・科学研究自動化。",
+      "aliases": [
+        "Inherent Labs",
+        "inherentlabs.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "hiverge",
+      "label": "Hiverge",
+      "criteria": "アルゴリズム発見・最適化。",
+      "aliases": [
+        "Hiverge",
+        "hiverge.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "empirical-machines",
+      "label": "Empirical Machines",
+      "criteria": "実験データに基づく科学研究AI。",
+      "aliases": [
+        "Empirical Machines",
+        "empiricalmachines.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "vertical",
+      "label": "Vertical (buildvertical.ai)",
+      "criteria": "自律型AIエンジニア、物理シミュレーション。",
+      "aliases": [
+        "Vertical (buildvertical.ai)",
+        "buildvertical.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "applied-compute",
+      "label": "Applied Compute",
+      "criteria": "企業専用AI学習、強化学習・推論基盤、Ari、AC2。",
+      "aliases": [
+        "Applied Compute",
+        "appliedcompute.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "inferact",
+      "label": "Inferact",
+      "criteria": "vLLM創業者らによるLLM推論基盤。",
+      "aliases": [
+        "Inferact",
+        "inferact.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "gradium",
+      "label": "Gradium",
+      "criteria": "リアルタイム音声モデル、Phonon。",
+      "aliases": [
+        "Gradium",
+        "gradium.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "epochal",
+      "label": "Epochal AI",
+      "criteria": "予測AI、Time Portal、Live Search。Epoch AIとは別。",
+      "aliases": [
+        "Epochal AI",
+        "epochal.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "remanence",
+      "label": "Remanence",
+      "criteria": "継続学習・企業向けモデル訓練。",
+      "aliases": [
+        "Remanence",
+        "remanencelabs.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "pramaana-labs",
+      "label": "Pramaana Labs",
+      "criteria": "形式検証・信頼性・形式推論スタック。",
+      "aliases": [
+        "Pramaana Labs",
+        "pramaanalabs.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "concept",
+      "label": "Concept (concept.dev)",
+      "criteria": "企業向けエージェントOperatorおよびOpera-1。一般名詞のconceptとは区別。",
+      "aliases": [
+        "Concept (concept.dev)",
+        "concept.dev"
+      ],
+      "models": []
+    },
+    {
+      "key": "blackstar-computers",
+      "label": "Blackstar Computers",
+      "criteria": "AIネイティブなコンピューター、OS・ハードウェア。",
+      "aliases": [
+        "Blackstar Computers",
+        "blackstar.inc"
+      ],
+      "models": []
+    },
+    {
+      "key": "first-person-labs",
+      "label": "First Person Labs",
+      "criteria": "個人のモデル・記憶・プライバシー、Second（2.computer）。",
+      "aliases": [
+        "First Person Labs",
+        "fpl.company",
+        "2.computer",
+        "First Person Labs PBC"
+      ],
+      "models": []
+    },
+    {
+      "key": "worktrace-ai",
+      "label": "Worktrace AI",
+      "criteria": "業務分析・業務エージェント。",
+      "aliases": [
+        "Worktrace AI",
+        "worktrace.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "magicpath",
+      "label": "MagicPath",
+      "criteria": "AIによるUI・プロダクトデザイン。",
+      "aliases": [
+        "MagicPath",
+        "magicpath.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "mindfort-ai",
+      "label": "MindFort AI",
+      "criteria": "セキュリティ研究・評価・自律診断エージェント。",
+      "aliases": [
+        "MindFort AI",
+        "mindfort.ai"
+      ],
+      "models": []
+    },
+    {
+      "key": "preference-model",
+      "label": "Preference Model (AI Lab)",
+      "criteria": "強化学習環境・学習データ基盤、Karotte。一般の選好モデルとは区別。",
+      "aliases": [
+        "Preference Model (AI Lab)",
+        "preferencemodel.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "thoughtful-lab",
+      "label": "Thoughtful Lab",
+      "criteria": "Karina Nguyenによる専門業務AI・事後学習研究。",
+      "aliases": [
+        "Thoughtful Lab",
+        "thoughtfullab.org"
+      ],
+      "models": []
+    },
+    {
+      "key": "safe-superintelligence",
+      "label": "Safe Superintelligence",
+      "criteria": "Ilya Sutskeverらによる安全な超知能研究。",
+      "aliases": [
+        "Safe Superintelligence",
+        "ssi.inc",
+        "Safe Superintelligence Inc."
+      ],
+      "models": []
+    },
+    {
+      "key": "physical-intelligence",
+      "label": "Physical Intelligence",
+      "criteria": "ロボット基盤モデル、π0、π0.5、π0.6。",
+      "aliases": [
+        "Physical Intelligence",
+        "pi.website"
+      ],
+      "models": []
+    },
+    {
+      "key": "latent-labs",
+      "label": "Latent Labs",
+      "criteria": "タンパク質・抗体設計、Latent-X・Latent-Y。",
+      "aliases": [
+        "Latent Labs",
+        "latentlabs.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "chai-discovery",
+      "label": "Chai Discovery",
+      "criteria": "分子・創薬設計、Chaiモデル。",
+      "aliases": [
+        "Chai Discovery",
+        "chaidiscovery.com"
+      ],
+      "models": []
+    },
+    {
+      "key": "mantic",
+      "label": "Mantic",
+      "criteria": "AIによる未来予測・予測性能評価。",
+      "aliases": [
+        "Mantic",
+        "mantic.com"
+      ],
+      "models": []
     }
   ]
 }

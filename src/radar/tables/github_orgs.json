@@ -703,6 +703,72 @@
    "gh": [
     "nanocoai"
    ]
+  },
+  {
+   "org": "Recursive Superintelligence",
+   "gh": [
+    "recursive-oss"
+   ]
+  },
+  {
+   "org": "Humans&",
+   "gh": [
+    "HumansAnd"
+   ]
+  },
+  {
+   "org": "Hiverge",
+   "gh": [
+    "hiverge"
+   ]
+  },
+  {
+   "org": "Applied Compute",
+   "gh": [
+    "Applied-Compute"
+   ]
+  },
+  {
+   "org": "Inferact",
+   "gh": [
+    "Inferact"
+   ]
+  },
+  {
+   "org": "Gradium",
+   "gh": [
+    "gradium-ai"
+   ]
+  },
+  {
+   "org": "Pramaana Labs",
+   "gh": [
+    "pramaana-labs"
+   ]
+  },
+  {
+   "org": "Preference Model (AI Lab)",
+   "gh": [
+    "preferencemodel"
+   ]
+  },
+  {
+   "org": "MagicPath",
+   "gh": [
+    "MagicPathAI"
+   ]
+  },
+  {
+   "org": "Physical Intelligence",
+   "gh": [
+    "Physical-Intelligence"
+   ]
+  },
+  {
+   "org": "Chai Discovery",
+   "gh": [
+    "chaidiscovery"
+   ]
   }
  ]
 }
